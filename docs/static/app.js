@@ -15,7 +15,12 @@
   let staticCache = { overview: null, profiles: null, clients: null, forensic: null, aiKb: null };
 
   const $ = (id) => document.getElementById(id);
-  const fmtMln = (v) => `${(Number(v || 0) / 1e6).toFixed(2).replace(".", ",")} млн ₽`;
+  const ADMIN_NAMES = { "ADM-1": "Соколова Е.", "ADM-2": "Морозова А.", "ADM-3": "Волкова Н.", "ADM-4": "Кузнецова И." };
+  const ACC_NAMES = { "ACC-1": "Белова О.", "ACC-2": "Орлова Т.", "ACC-3": "Захарова М." };
+  const fmtMln = (v) =>
+    `${(Number(v || 0) / 1e6).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} млн ₽`;
+  const fmtMln1 = (v) =>
+    `${(Number(v || 0) / 1e6).toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} млн ₽`;
   const fmtRub = (v) => `${Math.round(Number(v || 0)).toLocaleString("ru-RU")} ₽`;
   const fmtInt = (v) => Math.round(Number(v || 0)).toLocaleString("ru-RU");
   const esc = (s) =>
@@ -342,8 +347,8 @@
     $("ovKpis").innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Выручка за 2026 год (без НДС)</div>
-        <div class="kpi-value">${(m.revenue_no_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽</div>
-        <div class="kpi-foot"><span>С НДС 22%: ${(m.revenue_with_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽</span><span>·</span><span>${fmtInt(DATA.full_v2.accounting.upds_scanned)} УПД</span></div>
+        <div class="kpi-value">${fmtMln1(m.revenue_no_vat_rub)}</div>
+        <div class="kpi-foot"><span>С НДС 22%: ${fmtMln1(m.revenue_with_vat_rub)}</span><span>·</span><span>${fmtInt(DATA.full_v2.accounting.upds_scanned)} УПД</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Выявленные операционные потери</div>
@@ -412,7 +417,10 @@
         <tbody>
           ${bodyHtml}
           <tr style="background:var(--surface-subtle);font-weight:700">
-            <td colspan="2">Итого (прямой P&L эффект до налога на прибыль)</td>
+            <td colspan="2">
+              Итого база расчёта (до налога на прибыль)
+              <div class="cell-sub" style="font-weight:400">Операционные потери ${fmtMln(DATA.roi.total_addressable_ops_loss_rub)} + линейный ФОТ рутины ${fmtMln(DATA.roi.linear_routine_payroll_rub)}</div>
+            </td>
             <td class="num mono">${fmtMln(sumBase)}</td>
             <td class="num mono">${((sumSave / sumBase) * 100).toFixed(1)}%</td>
             <td class="num mono" style="color:var(--green)">+${fmtMln(sumSave)}</td>
@@ -436,11 +444,12 @@
           {
             label: "Выручка без НДС (млн ₽)",
             data: ms.map((x) => +(x.revenue_no_vat_rub / 1e6).toFixed(1)),
-            backgroundColor: "#dbeafe",
-            borderColor: "#2563eb",
+            backgroundColor: "rgba(219, 234, 254, 0.85)",
+            borderColor: "#3b82f6",
             borderWidth: 1,
             borderRadius: 4,
             yAxisID: "y",
+            order: 2,
           },
           {
             type: "line",
@@ -448,10 +457,14 @@
             data: ms.map((x) => +(x.admin_acc_losses_rub / 1e6).toFixed(2)),
             borderColor: "#dc2626",
             backgroundColor: "#dc2626",
-            borderWidth: 2,
-            pointRadius: 3.5,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: "#ffffff",
+            pointBorderColor: "#dc2626",
+            pointBorderWidth: 2,
             tension: 0.25,
             yAxisID: "y1",
+            order: 1,
           },
         ],
       },
@@ -541,7 +554,10 @@
     document.querySelectorAll("#adminFilterCards .kpi-card").forEach((c) => c.classList.toggle("selected", c.dataset.selectAtab === activeAdminTab));
 
     if (activeAdminTab === "leaks") {
-      const rows = adm.sample_price_leaks.filter((x) => !q || `${x.order_code} ${x.sku_code} ${x.admin_id} ${x.order_date}`.toLowerCase().includes(q));
+      const rows = adm.sample_price_leaks.filter((x) => {
+        const hay = `${x.order_code} ${x.sku_code} ${x.admin_id} ${ADMIN_NAMES[x.admin_id] || ""} ${x.order_date}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
       $("adminTableWrap").innerHTML = `
         <table>
           <thead><tr><th>Номер заказа</th><th>Дата</th><th>Менеджер</th><th>Номенклатура</th><th class="num">Скидка к прайсу</th><th class="num">Факт. маржа</th><th class="num">Потеря маржи</th></tr></thead>
@@ -550,7 +566,7 @@
               (x) => `<tr class="row-link" data-open-kind="order" data-open-id="${x.order_id}">
                 <td class="mono"><strong>${esc(x.order_code)}</strong></td>
                 <td class="mono">${esc(x.order_date)}</td>
-                <td><span class="badge ${x.admin_id === "ADM-4" ? "red" : "neutral"}">${esc(x.admin_id)}</span></td>
+                <td class="nowrap"><span class="badge ${x.admin_id === "ADM-4" ? "red" : "neutral"}">${esc(x.admin_id)} · ${esc(ADMIN_NAMES[x.admin_id] || "")}</span></td>
                 <td class="mono">${esc(x.sku_code)}</td>
                 <td class="num mono" style="color:var(--red)">-${x.disc_pct}%</td>
                 <td class="num mono">${x.fact_margin_pct}%</td>
@@ -566,7 +582,10 @@
         missing_flexo_corona_activation: "Нет коронации для печати",
         vague_intake_spec_text: "Размытое ТЗ из чата",
       };
-      const rows = adm.sample_bad_specs.filter((x) => !q || `${x.order_code} ${x.sku_code} ${x.admin_id}`.toLowerCase().includes(q));
+      const rows = adm.sample_bad_specs.filter((x) => {
+        const hay = `${x.order_code} ${x.sku_code} ${x.admin_id} ${ADMIN_NAMES[x.admin_id] || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
       $("adminTableWrap").innerHTML = `
         <table>
           <thead><tr><th>Номер заказа</th><th>Номенклатура</th><th>Менеджер</th><th class="num">Объём, кг</th><th>Причина блокировки</th></tr></thead>
@@ -575,7 +594,7 @@
               (x) => `<tr class="row-link" data-open-kind="order" data-open-id="${x.order_id}">
                 <td class="mono"><strong>${esc(x.order_code)}</strong></td>
                 <td class="mono">${esc(x.sku_code)}</td>
-                <td>${esc(x.admin_id)}</td>
+                <td class="nowrap">${esc(x.admin_id)} · ${esc(ADMIN_NAMES[x.admin_id] || "")}</td>
                 <td class="num mono">${fmtInt(x.planned_kg)}</td>
                 <td>${x.errors.map((e) => `<span class="badge red">${esc(errNames[e] || e)}</span>`).join(" ")}</td>
               </tr>`
@@ -773,7 +792,7 @@
             .join("")}</tbody>
         </table>`;
     } else if (activeAccTab === "weight") {
-      const rows = acc.sample_weight_underbill.filter((x) => !q || `${x.upd_code} ${x.accountant_id} ${x.ship_date}`.toLowerCase().includes(q));
+      const rows = acc.sample_weight_underbill.filter((x) => !q || `${x.upd_code} ${x.accountant_id} ${ACC_NAMES[x.accountant_id] || ""} ${x.ship_date}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
           <thead><tr><th>Номер УПД</th><th>Дата</th><th>Бухгалтер</th><th class="num">В счёте, кг</th><th class="num">На весах, кг</th><th class="num">Перевес</th><th class="num">Недовыставлено</th></tr></thead>
@@ -782,7 +801,7 @@
               (x) => `<tr class="row-link" data-open-kind="upd" data-open-id="${x.upd_id}">
                 <td class="mono"><strong>${esc(x.upd_code)}</strong></td>
                 <td class="mono">${esc(x.ship_date)}</td>
-                <td>${esc(x.accountant_id)}</td>
+                <td class="nowrap">${esc(x.accountant_id)} · ${esc(ACC_NAMES[x.accountant_id] || "")}</td>
                 <td class="num mono">${x.invoiced_kg.toFixed(1)}</td>
                 <td class="num mono" style="font-weight:600">${x.actual_kg.toFixed(1)}</td>
                 <td class="num mono">+${x.diff_kg} кг (+${x.diff_pct}%)</td>
@@ -864,7 +883,7 @@
       director: {
         title: "Управленческий отчёт Генерального директора (итоги 2026 года)",
         metrics: [
-          ["Выручка (без НДС)", `${(DATA.meta.revenue_no_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽`, "5 088 УПД"],
+          ["Выручка (без НДС)", fmtMln1(DATA.meta.revenue_no_vat_rub), "5 088 УПД"],
           ["Адресные потери", fmtMln(DATA.roi.total_addressable_ops_loss_rub), "4,31% от выручки"],
           ["Возврат прибыли / год", `+${fmtMln(sc.annual_run_rate_rub)}`, `Payback ${sc.payback_months} мес`],
           ["Высвобождение кэша", `+${fmtMln(sc.working_capital_release_rub)}`, "Разово из оборотки"],
@@ -907,7 +926,7 @@
       production: {
         title: "Отчёт Начальника производства (брак, смены и перевес)",
         metrics: [
-          ["Выработка День / Ночь", `${exe.day_avg_kgh} / ${exe.night_avg_kgh} кг/ч`, `Ночью ниже на ${exe.night_productivity_drop_pct}%`],
+          ["Выработка День / Ночь", `${Number(exe.day_avg_kgh).toFixed(1).replace(".", ",")} / ${Number(exe.night_avg_kgh).toFixed(1).replace(".", ",")}`, `кг/ч · ночью ниже на ${exe.night_productivity_drop_pct}%`],
           ["Брак бригады BR-3", `${exe.brigade_summary["BR-3"].avg_scrap_pct}%`, `Норма по остальным: 3,4%`],
           ["Ночные аномалии кВт·ч", `${exe.offbook_suspect_count} смен`, `Оценка: ${fmtMln(exe.offbook_est_rub)}`],
           ["Рулонный перевес", `${fmtInt(exe.giveaway_kg)} кг`, `Потери сырья: ${fmtMln(exe.giveaway_est_rub)}`],
@@ -1021,28 +1040,34 @@
 
   /* ---------- 6. ROI CALCULATOR ---------- */
   async function updateRoiSim() {
-    const rev = Number($("slRev").value);
+    const rawRev = Number($("slRev").value);
     const capex = Number($("slCapex").value);
     const opex = Number($("slOpex").value);
-    $("lblRev").textContent = `${fmtInt(rev)} млн ₽`;
+    const baseRevMln = DATA.meta.revenue_no_vat_rub / 1e6;
+    const isBaseline = Math.abs(rawRev - Math.round(baseRevMln)) === 0 && Math.abs(capex - 4.8) < 0.05 && Math.abs(opex - 1.2) < 0.05;
+    const rev = isBaseline ? baseRevMln : rawRev;
+
+    $("lblRev").textContent = `${rev.toLocaleString("ru-RU", { minimumFractionDigits: isBaseline ? 1 : 0, maximumFractionDigits: 1 })} млн ₽`;
     $("lblCapex").textContent = `${capex.toFixed(1).replace(".", ",")} млн ₽`;
     $("lblOpex").textContent = `${opex.toFixed(1).replace(".", ",")} млн ₽`;
 
-    const res = await api("/api/roi/simulate", {
-      method: "POST",
-      body: JSON.stringify({ annual_revenue_mln: rev, capex_mln: capex, opex_mln: opex }),
-    });
+    const res = isBaseline
+      ? DATA.roi
+      : await api("/api/roi/simulate", {
+          method: "POST",
+          body: JSON.stringify({ annual_revenue_mln: rev, capex_mln: capex, opex_mln: opex }),
+        });
     const sc = res.scenarios;
     $("roiCompareTable").innerHTML = `
       <table>
-        <thead><tr><th>Показатель</th><th class="num">Консервативный</th><th class="num">Реалистичный</th><th class="num">Оптимистичный</th></tr></thead>
+        <thead><tr><th>Показатель</th><th class="num">Консерв.</th><th class="num">Реалистичный</th><th class="num">Оптимист.</th></tr></thead>
         <tbody>
-          <tr><td>Возврат прибыли (Run-Rate / год)</td><td class="num mono">+${fmtMln(sc.conservative.annual_run_rate_rub)}</td><td class="num mono" style="color:var(--green);font-weight:700">+${fmtMln(sc.realistic.annual_run_rate_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.annual_run_rate_rub)}</td></tr>
-          <tr><td>Доля от годовой выручки</td><td class="num mono">${sc.conservative.annual_run_rate_pct_revenue}%</td><td class="num mono" style="font-weight:600">${sc.realistic.annual_run_rate_pct_revenue}%</td><td class="num mono">${sc.optimistic.annual_run_rate_pct_revenue}%</td></tr>
-          <tr><td>Срок окупаемости (Payback)</td><td class="num mono">${sc.conservative.payback_months} мес</td><td class="num mono" style="color:var(--primary);font-weight:700">${sc.realistic.payback_months} мес</td><td class="num mono">${sc.optimistic.payback_months} мес</td></tr>
-          <tr><td>Чистый эффект за 36 мес</td><td class="num mono">+${fmtMln(sc.conservative.three_year_net_rub)}</td><td class="num mono" style="font-weight:600">+${fmtMln(sc.realistic.three_year_net_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.three_year_net_rub)}</td></tr>
-          <tr><td>3-летний ROI (до налога 25%)</td><td class="num mono">${sc.conservative.three_year_roi_pct}%</td><td class="num mono" style="font-weight:600">${sc.realistic.three_year_roi_pct}%</td><td class="num mono">${sc.optimistic.three_year_roi_pct}%</td></tr>
-          <tr><td>Высвобождение оборотки (разово)</td><td class="num mono">+${fmtMln(sc.conservative.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.realistic.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.working_capital_release_rub)}</td></tr>
+          <tr><td>Возврат прибыли / год</td><td class="num mono">+${fmtMln(sc.conservative.annual_run_rate_rub)}</td><td class="num mono" style="color:var(--green);font-weight:700">+${fmtMln(sc.realistic.annual_run_rate_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.annual_run_rate_rub)}</td></tr>
+          <tr><td>Доля от выручки</td><td class="num mono">${sc.conservative.annual_run_rate_pct_revenue}%</td><td class="num mono" style="font-weight:600">${sc.realistic.annual_run_rate_pct_revenue}%</td><td class="num mono">${sc.optimistic.annual_run_rate_pct_revenue}%</td></tr>
+          <tr><td>Срок окупаемости</td><td class="num mono">${sc.conservative.payback_months} мес</td><td class="num mono" style="color:var(--primary);font-weight:700">${sc.realistic.payback_months} мес</td><td class="num mono">${sc.optimistic.payback_months} мес</td></tr>
+          <tr><td>Чистый эффект (36 мес)</td><td class="num mono">+${fmtMln(sc.conservative.three_year_net_rub)}</td><td class="num mono" style="font-weight:600">+${fmtMln(sc.realistic.three_year_net_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.three_year_net_rub)}</td></tr>
+          <tr><td>3-летний ROI (до налога)</td><td class="num mono">${sc.conservative.three_year_roi_pct}%</td><td class="num mono" style="font-weight:600">${sc.realistic.three_year_roi_pct}%</td><td class="num mono">${sc.optimistic.three_year_roi_pct}%</td></tr>
+          <tr><td>Высвобождение кэша</td><td class="num mono">+${fmtMln(sc.conservative.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.realistic.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.working_capital_release_rub)}</td></tr>
         </tbody>
       </table>`;
 
@@ -1331,6 +1356,12 @@
     document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => runQuery(b.dataset.q)));
 
     ["slRev", "slCapex", "slOpex"].forEach((id) => $(id).addEventListener("input", updateRoiSim));
+    $("btnResetRoi").onclick = () => {
+      $("slRev").value = 1757;
+      $("slCapex").value = 4.8;
+      $("slOpex").value = 1.2;
+      updateRoiSim();
+    };
 
     $("btnConfirmAllPays").onclick = async () => {
       const list = DATA.full_v2.accounting.sample_auto_matched;

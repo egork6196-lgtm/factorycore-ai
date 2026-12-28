@@ -181,7 +181,7 @@
                 <div class="panel-title" id="adminTableTitle">Заказы со снижением цены ниже прайса (&gt;5,5%)</div>
                 <div class="panel-sub">Кликните по строке, чтобы открыть карточку заказа, исходное сообщение клиента и связанные УПД</div>
               </div>
-              <input type="text" id="adminSearch" class="search-input" placeholder="Поиск по номеру заказа, SKU, админу..." />
+              <input type="text" id="adminSearch" class="search-input" placeholder="Поиск по № заказа, SKU, фамилии..." />
             </div>
             <div class="tab-strip" id="adminTabs">
               <button class="tab-link active" data-atab="leaks">Утечка маржи</button>
@@ -253,7 +253,7 @@
               <h1 class="page-title">Управленческие отчёты по отделам</h1>
               <p class="page-desc">Персональный лист контроля для каждого руководителя: факты, отклонения от нормы и действия</p>
             </div>
-            <div style="display:flex;gap:8px">
+            <div class="page-header-actions">
               <button class="btn" onclick="window.print()">Печать / PDF</button>
               <button class="btn btn-primary" id="btnSendCurrentRoleTg">Отправить в Telegram</button>
             </div>
@@ -324,28 +324,31 @@
             </div>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-roi">
             <div class="panel">
-              <div class="panel-head"><div class="panel-title">Параметры целевого предприятия</div></div>
+              <div class="panel-head">
+                <div class="panel-title">Параметры предприятия</div>
+                <button class="btn btn-ghost btn-sm" id="btnResetRoi">Сброс</button>
+              </div>
               <div class="panel-body">
                 <div class="slider-group">
-                  <label><span>Годовая выручка (без НДС)</span><strong class="mono" id="lblRev">1 757 млн ₽</strong></label>
-                  <input type="range" id="slRev" min="300" max="5000" step="50" value="1757" />
+                  <label><span>Годовая выручка (без НДС)</span><strong class="mono" id="lblRev">1 757,3 млн ₽</strong></label>
+                  <input type="range" id="slRev" min="300" max="5000" step="1" value="1757" />
                 </div>
                 <div class="slider-group">
                   <label><span>Стоимость внедрения (CAPEX)</span><strong class="mono" id="lblCapex">4,8 млн ₽</strong></label>
-                  <input type="range" id="slCapex" min="1.5" max="15.0" step="0.3" value="4.8" />
+                  <input type="range" id="slCapex" min="1.5" max="15.0" step="0.1" value="4.8" />
                 </div>
                 <div class="slider-group" style="margin-bottom:0">
                   <label><span>Ежегодная поддержка (OPEX / год)</span><strong class="mono" id="lblOpex">1,2 млн ₽</strong></label>
-                  <input type="range" id="slOpex" min="0.4" max="3.6" step="0.2" value="1.2" />
+                  <input type="range" id="slOpex" min="0.4" max="3.6" step="0.1" value="1.2" />
                 </div>
               </div>
             </div>
 
             <div class="panel">
               <div class="panel-head"><div class="panel-title">Сравнение 3 сценариев окупаемости</div></div>
-              <div class="table-wrap" id="roiCompareTable"></div>
+              <div class="table-wrap table-compact" id="roiCompareTable"></div>
             </div>
           </div>
 
