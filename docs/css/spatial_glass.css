@@ -1,0 +1,1373 @@
+/* ==========================================================================
+   FactoryCore v4 — Apple visionOS & Liquid Glass Spatial Anti-CRM System
+   4-Layer Optical Materials + Size-Specific Optical Typography + Fluid Springs
+   Dual Environment: Spatial Daylight (Default) & Space Black Titanium
+   ========================================================================== */
+
+:root,
+[data-theme="daylight"] {
+  --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Apple Fluid Physics */
+  --apple-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --apple-bounce: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --ease-out-fast: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Daylight Environment & Vibrancy Labels */
+  --env-fallback: #ebe8e1;
+  --ink-1: #11141a;
+  --ink-2: rgba(24, 30, 42, 0.74);
+  --ink-3: rgba(34, 42, 58, 0.54);
+  --ink-on-accent: #ffffff;
+
+  /* 4-Layer Optical Glass Materials (Daylight) */
+  --glass-window-bg: rgba(255, 255, 255, 0.56);
+  --glass-thick-bg: rgba(255, 255, 255, 0.74);
+  --glass-regular-bg: rgba(255, 255, 255, 0.62);
+  --glass-thin-bg: rgba(255, 255, 255, 0.44);
+  --glass-pill-bg: rgba(255, 255, 255, 0.68);
+  --glass-well-bg: rgba(15, 23, 42, 0.048);
+  --glass-well-hover: rgba(15, 23, 42, 0.08);
+
+  --specular-top: rgba(255, 255, 255, 0.92);
+  --specular-bottom: rgba(255, 255, 255, 0.26);
+  --specular-rim: rgba(255, 255, 255, 0.58);
+  --hairline-outer: rgba(15, 23, 42, 0.07);
+  --spotlight-color: rgba(255, 255, 255, 0.55);
+
+  --shadow-window: 0 34px 90px -18px rgba(18, 24, 38, 0.20), 0 10px 28px -8px rgba(18, 24, 38, 0.08);
+  --shadow-float: 0 20px 48px -12px rgba(18, 24, 38, 0.16), 0 4px 14px rgba(18, 24, 38, 0.06);
+  --shadow-pill: 0 12px 32px -8px rgba(18, 24, 38, 0.14), 0 2px 8px rgba(18, 24, 38, 0.05);
+
+  /* Apple Vibrant Semantic Pigments */
+  --sys-blue: #0071e3;
+  --sys-blue-glow: rgba(0, 113, 227, 0.24);
+  --sys-green: #179c49;
+  --sys-green-soft: rgba(23, 156, 73, 0.14);
+  --sys-green-glow: rgba(48, 209, 88, 0.28);
+  --sys-amber: #c96a04;
+  --sys-amber-soft: rgba(245, 158, 11, 0.16);
+  --sys-red: #d92d27;
+  --sys-red-soft: rgba(239, 68, 68, 0.14);
+  --sys-red-glow: rgba(255, 69, 58, 0.26);
+  --sys-violet: #6e56cf;
+
+  /* Canvas / SVG Stream Contrast */
+  --pipe-track: rgba(15, 23, 42, 0.10);
+  --pipe-edge: rgba(255, 255, 255, 0.72);
+  --sankey-base: rgba(15, 23, 42, 0.09);
+  --drum-bg: rgba(255, 255, 255, 0.78);
+  --drum-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.10), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="titanium"] {
+  --env-fallback: #090c12;
+  --ink-1: #f5f7fb;
+  --ink-2: rgba(226, 232, 245, 0.74);
+  --ink-3: rgba(186, 198, 220, 0.52);
+  --ink-on-accent: #ffffff;
+
+  --glass-window-bg: rgba(18, 23, 33, 0.54);
+  --glass-thick-bg: rgba(22, 27, 39, 0.76);
+  --glass-regular-bg: rgba(24, 30, 44, 0.58);
+  --glass-thin-bg: rgba(30, 38, 56, 0.44);
+  --glass-pill-bg: rgba(26, 33, 48, 0.68);
+  --glass-well-bg: rgba(255, 255, 255, 0.055);
+  --glass-well-hover: rgba(255, 255, 255, 0.095);
+
+  --specular-top: rgba(255, 255, 255, 0.30);
+  --specular-bottom: rgba(255, 255, 255, 0.07);
+  --specular-rim: rgba(255, 255, 255, 0.15);
+  --hairline-outer: rgba(0, 0, 0, 0.55);
+  --spotlight-color: rgba(140, 185, 255, 0.18);
+
+  --shadow-window: 0 40px 100px -16px rgba(0, 0, 0, 0.72), 0 12px 32px rgba(0, 0, 0, 0.48);
+  --shadow-float: 0 24px 56px -10px rgba(0, 0, 0, 0.62), 0 6px 18px rgba(0, 0, 0, 0.38);
+  --shadow-pill: 0 16px 38px -8px rgba(0, 0, 0, 0.56);
+
+  --sys-blue: #0a84ff;
+  --sys-blue-glow: rgba(10, 132, 255, 0.34);
+  --sys-green: #30d158;
+  --sys-green-soft: rgba(48, 209, 88, 0.16);
+  --sys-green-glow: rgba(48, 209, 88, 0.34);
+  --sys-amber: #ff9f0a;
+  --sys-amber-soft: rgba(255, 159, 10, 0.17);
+  --sys-red: #ff453a;
+  --sys-red-soft: rgba(255, 69, 58, 0.17);
+  --sys-red-glow: rgba(255, 69, 58, 0.34);
+  --sys-violet: #bf5af2;
+
+  --pipe-track: rgba(255, 255, 255, 0.09);
+  --pipe-edge: rgba(255, 255, 255, 0.22);
+  --sankey-base: rgba(255, 255, 255, 0.08);
+  --drum-bg: rgba(12, 16, 24, 0.72);
+  --drum-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--env-fallback);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  font-optical-sizing: auto;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.svg-optical-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ==================== SPATIAL ENVIRONMENT STAGE ==================== */
+.spatial-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-plate {
+  position: absolute;
+  inset: -3%;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.65s var(--apple-spring), transform 1.2s var(--apple-spring);
+  will-change: opacity, transform;
+}
+
+.bg-plate-daylight {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(255, 249, 235, 0.65), transparent 52%),
+    radial-gradient(circle at 82% 26%, rgba(214, 232, 252, 0.55), transparent 50%),
+    url("../assets/bg_daylight.jpg");
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.bg-plate-titanium {
+  background-image:
+    radial-gradient(circle at 24% 22%, rgba(29, 58, 108, 0.44), transparent 52%),
+    radial-gradient(circle at 78% 72%, rgba(74, 46, 98, 0.24), transparent 54%),
+    url("../assets/bg_titanium.jpg");
+  opacity: 0;
+  transform: scale(1.05);
+}
+
+[data-theme="titanium"] .bg-plate-daylight {
+  opacity: 0;
+  transform: scale(1.05);
+}
+[data-theme="titanium"] .bg-plate-titanium {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+/* Subtle Breathing Ambient Light Caustics Behind Glass */
+.caustic-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.42;
+  animation: causticFloat 18s ease-in-out infinite alternate;
+}
+.caustic-orb-1 {
+  width: 44vw;
+  height: 44vw;
+  top: -10vw;
+  left: 8vw;
+  background: radial-gradient(circle, rgba(56, 152, 255, 0.26), transparent 70%);
+}
+.caustic-orb-2 {
+  width: 38vw;
+  height: 38vw;
+  bottom: -8vw;
+  right: 10vw;
+  background: radial-gradient(circle, rgba(48, 209, 88, 0.20), transparent 70%);
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+.caustic-orb-3 {
+  width: 32vw;
+  height: 32vw;
+  top: 32vh;
+  left: 42vw;
+  background: radial-gradient(circle, rgba(255, 179, 64, 0.18), transparent 70%);
+  animation-duration: 27s;
+}
+
+@keyframes causticFloat {
+  0%   { transform: translate3d(-2%, -2%, 0) scale(1); }
+  100% { transform: translate3d(3%, 2.5%, 0) scale(1.08); }
+}
+
+.spatial-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 58%, rgba(10, 14, 22, 0.12) 100%);
+}
+
+/* ==================== 4-LAYER APPLE LIQUID GLASS SURFACES ==================== */
+.glass-window {
+  position: relative;
+  background: var(--glass-window-bg);
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(185%);
+  border-radius: 34px;
+  box-shadow:
+    inset 0 1.5px 0 var(--specular-top),
+    inset 0 -1px 0 var(--specular-bottom),
+    inset 0 0 0 0.85px var(--specular-rim),
+    0 0 0 0.5px var(--hairline-outer),
+    var(--shadow-window);
+}
+
+.glass-card {
+  position: relative;
+  background: var(--glass-regular-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1.5px 0 var(--specular-top),
+    inset 0 -1px 0 var(--specular-bottom),
+    inset 0 0 0 0.75px var(--specular-rim),
+    0 0 0 0.5px var(--hairline-outer),
+    var(--shadow-float);
+  transition:
+    transform 0.36s var(--apple-spring),
+    box-shadow 0.36s var(--apple-spring),
+    background 0.3s var(--apple-spring);
+  overflow: hidden;
+}
+
+/* Cursor-reactive Specular Spotlight Rim */
+.glass-card::before,
+.glass-pill-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+.glass-card:hover::before,
+.glass-pill-dock:hover::before {
+  opacity: 0.75;
+}
+
+.glass-card.is-interactive {
+  cursor: pointer;
+}
+.glass-card.is-interactive:hover {
+  transform: translateY(-3px) scale(1.008);
+}
+.glass-card.is-interactive:active {
+  transform: scale(0.982);
+  transition-duration: 90ms;
+}
+
+/* Hero Refractive Wet-Edge Glass (Progressive Enhancement) */
+.glass-refractive {
+  background: var(--glass-thick-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    inset 0 1.75px 0 var(--specular-top),
+    inset 0 -1px 1px var(--specular-bottom),
+    inset 0 0 0 1px var(--specular-rim),
+    0 0 0 0.5px var(--hairline-outer),
+    var(--shadow-float);
+}
+
+.glass-pill-dock {
+  position: relative;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  backdrop-filter: blur(26px) saturate(190%);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1.5px 0 var(--specular-top),
+    inset 0 -1px 0 var(--specular-bottom),
+    inset 0 0 0 0.85px var(--specular-rim),
+    0 0 0 0.5px var(--hairline-outer),
+    var(--shadow-pill);
+}
+
+/* ==================== APPLE OPTICAL TYPOGRAPHY ==================== */
+.t-hero-num {
+  font-size: clamp(2.25rem, 3.3vw, 3.45rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-title-xl {
+  font-size: clamp(1.5rem, 2vw, 2.05rem);
+  font-weight: 650;
+  letter-spacing: -0.026em;
+  line-height: 1.12;
+}
+
+.t-title-md {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.24;
+}
+
+.t-body {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  line-height: 1.42;
+}
+
+.t-caption {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.006em;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+
+.t-micro {
+  font-size: 0.75rem;
+  font-weight: 550;
+  letter-spacing: 0.014em;
+  line-height: 1.25;
+  color: var(--ink-3);
+}
+
+/* ==================== MATERIALIZE ENTRANCE MOTION ==================== */
+@keyframes glassMaterialize {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.955);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.materialize {
+  animation: glassMaterialize 0.44s var(--apple-spring) both;
+}
+.delay-1 { animation-delay: 55ms; }
+.delay-2 { animation-delay: 110ms; }
+.delay-3 { animation-delay: 165ms; }
+
+@keyframes cardFlyOut {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.91);
+    filter: blur(8px);
+  }
+}
+.is-flying-out {
+  animation: cardFlyOut 0.3s var(--apple-spring) forwards;
+  pointer-events: none;
+}
+
+/* ==================== SPATIAL SHELL & FLOATING ORNAMENT ==================== */
+.spatial-root {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 24px 26px;
+  gap: 18px;
+}
+
+.top-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px 7px 16px;
+  width: min(1240px, 100%);
+  z-index: 30;
+  flex-wrap: wrap;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: conic-gradient(from 140deg, #0a84ff, #30d158, #6e56cf, #0a84ff);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 0 16px var(--sys-blue-glow);
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.brand-orb::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.brand-title {
+  font-size: 0.9375rem;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.live-pulse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--sys-green-soft);
+  color: var(--sys-green);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: livePulse 2.2s infinite;
+}
+@keyframes livePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.65); }
+  70%  { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+}
+
+.ornament-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==================== BUTTONS, PILLS & SEGMENTED CONTROLS ==================== */
+.glass-btn {
+  appearance: none;
+  border: none;
+  background: var(--glass-well-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  font-size: 0.84rem;
+  font-weight: 560;
+  letter-spacing: -0.008em;
+  padding: 8px 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 var(--specular-bottom), 0 0 0 0.5px var(--specular-rim);
+  transition: transform 0.14s var(--ease-out-fast), background 0.2s ease, box-shadow 0.2s ease;
+}
+.glass-btn:hover {
+  background: var(--glass-well-hover);
+}
+.glass-btn:active {
+  transform: scale(0.96);
+}
+.glass-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.glass-btn-primary {
+  background: var(--sys-blue);
+  color: var(--ink-on-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 8px 22px -4px var(--sys-blue-glow);
+}
+.glass-btn-primary:hover {
+  background: #0077ed;
+  filter: brightness(1.05);
+}
+
+.glass-btn-emerald {
+  background: var(--sys-green);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 20px -4px var(--sys-green-glow);
+}
+.glass-btn-emerald:hover {
+  filter: brightness(1.06);
+}
+
+.glass-btn-danger {
+  background: var(--sys-red-soft);
+  color: var(--sys-red);
+}
+.glass-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.glass-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-well-bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  gap: 2px;
+}
+
+.glass-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sf);
+  font-size: 0.8125rem;
+  font-weight: 560;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.26s var(--apple-spring);
+  white-space: nowrap;
+}
+.glass-seg-btn:hover {
+  color: var(--ink-1);
+}
+.glass-seg-btn.is-active {
+  background: var(--glass-thick-bg);
+  color: var(--ink-1);
+  box-shadow:
+    inset 0 1px 0 var(--specular-top),
+    0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.role-select-pill {
+  appearance: none;
+  border: none;
+  background: var(--glass-thick-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 7px 30px 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--specular-top), 0 2px 8px rgba(0, 0, 0, 0.08);
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+.role-select-pill option {
+  background: #161b26;
+  color: #f5f7fb;
+}
+
+/* ==================== 3D TACTILE ROLLING DRUM ODOMETER ==================== */
+.odometer {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.odometer-box {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: var(--drum-bg);
+  box-shadow: var(--drum-shadow);
+  gap: 1px;
+}
+
+.odo-digit-col {
+  display: inline-block;
+  height: 1.06em;
+  overflow: hidden;
+  vertical-align: bottom;
+  position: relative;
+}
+
+.odo-ribbon {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.68s var(--apple-spring);
+  will-change: transform;
+}
+
+.odo-ribbon span {
+  height: 1.06em;
+  line-height: 1.06em;
+  display: block;
+  text-align: center;
+}
+
+.odo-static {
+  display: inline-block;
+  line-height: 1.06em;
+}
+
+/* ==================== SPATIAL LOGIN PORTAL ==================== */
+.portal-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.portal-window {
+  width: min(980px, 100%);
+  padding: 36px 38px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.portal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.portal-nodes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+}
+
+.portal-node-box {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.node-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 620;
+}
+.node-tag.tag-flow {
+  background: rgba(10, 132, 255, 0.14);
+  color: var(--sys-blue);
+}
+.node-tag.tag-ai {
+  background: rgba(110, 86, 207, 0.15);
+  color: var(--sys-violet);
+}
+
+.role-launch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.role-launch-btn {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: var(--glass-well-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  padding: 13px 16px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--specular-bottom);
+  transition: transform 0.22s var(--apple-spring), background 0.2s ease, box-shadow 0.22s ease;
+}
+.role-launch-btn:hover {
+  background: var(--glass-thick-bg);
+  transform: translateX(4px);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--shadow-pill);
+}
+.role-launch-btn:active {
+  transform: scale(0.98);
+}
+
+.role-avatar-chip {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: var(--glass-thick-bg);
+  box-shadow: inset 0 1px 0 var(--specular-top);
+  flex-shrink: 0;
+}
+
+.portal-quick-auth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--glass-well-hover);
+  flex-wrap: wrap;
+}
+
+.glass-input {
+  border: none;
+  outline: none;
+  background: var(--glass-well-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  font-size: 0.88rem;
+  padding: 10px 15px;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--specular-rim);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+.glass-input::placeholder {
+  color: var(--ink-3);
+}
+.glass-input:focus {
+  background: var(--glass-thick-bg);
+  box-shadow: 0 0 0 2px var(--sys-blue), var(--shadow-pill);
+}
+
+/* ==================== MAIN SPATIAL WORKSPACE CANVAS ==================== */
+.spatial-workspace {
+  width: min(1240px, 100%);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.workspace-window {
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ==================== NODE 1: LIQUID RELAY AUTOPILOT PIPELINE ==================== */
+.pipeline-stage {
+  position: relative;
+  padding: 22px 20px 18px;
+  border-radius: 26px;
+  background: var(--glass-well-bg);
+  box-shadow: inset 0 1px 0 var(--specular-bottom);
+  overflow: hidden;
+}
+
+.pipeline-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 210px;
+}
+
+.pipeline-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pipeline-nodes-row {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.pipe-station {
+  margin: 0 auto;
+  width: min(230px, 96%);
+  padding: 15px 16px;
+  border-radius: 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.34s var(--apple-spring), box-shadow 0.34s var(--apple-spring);
+}
+.pipe-station:hover,
+.pipe-station.is-focused {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    inset 0 1.5px 0 var(--specular-top),
+    0 0 0 1.5px var(--sys-blue),
+    var(--shadow-float);
+}
+
+.pipe-station.is-pulsing {
+  animation: stationFlash 0.55s var(--apple-spring);
+}
+@keyframes stationFlash {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.065); box-shadow: 0 0 28px var(--sys-blue-glow); }
+  100% { transform: scale(1); }
+}
+
+.station-ring {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  font-weight: 650;
+  background: var(--glass-thick-bg);
+  box-shadow:
+    inset 0 1.5px 0 var(--specular-top),
+    0 6px 16px rgba(0, 0, 0, 0.12);
+  position: relative;
+}
+.station-ring.ring-emerald {
+  color: var(--sys-green);
+  box-shadow: inset 0 1.5px 0 var(--specular-top), 0 0 20px var(--sys-green-glow);
+}
+.station-ring.ring-blue {
+  color: var(--sys-blue);
+  box-shadow: inset 0 1.5px 0 var(--specular-top), 0 0 20px var(--sys-blue-glow);
+}
+
+/* Live Intake Injector Bar */
+.injector-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--glass-regular-bg);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--shadow-pill);
+  flex-wrap: wrap;
+}
+
+.injector-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  appearance: none;
+  border: none;
+  background: var(--glass-well-bg);
+  color: var(--ink-2);
+  font-family: var(--font-sf);
+  font-size: 0.77rem;
+  font-weight: 550;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s var(--apple-spring);
+}
+.preset-chip:hover {
+  background: var(--glass-thick-bg);
+  color: var(--ink-1);
+  transform: translateY(-1px);
+}
+
+/* Z+1 Intercepted Exceptions Deck */
+.exceptions-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.exception-capsule {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.exc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 630;
+}
+.exc-pill.tone-critical {
+  background: var(--sys-red-soft);
+  color: var(--sys-red);
+}
+.exc-pill.tone-warning {
+  background: var(--sys-amber-soft);
+  color: var(--sys-amber);
+}
+.exc-pill.tone-ok {
+  background: var(--sys-green-soft);
+  color: var(--sys-green);
+}
+
+.xray-diff {
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: var(--glass-well-bg);
+  font-size: 0.83rem;
+  line-height: 1.42;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* ==================== NODE 2: SPATIAL EXECUTIVE AI COPILOT ==================== */
+.copilot-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+/* Central Pulse Lens Orb */
+.pulse-orb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px;
+  position: relative;
+}
+
+.pulse-lens-torus {
+  position: relative;
+  width: 304px;
+  height: 304px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  background: radial-gradient(
+    circle at 35% 25%,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.05) 62%,
+    rgba(10, 132, 255, 0.08) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    inset 0 2px 3px var(--specular-top),
+    inset 0 -3px 8px rgba(10, 132, 255, 0.14),
+    inset 0 0 0 1px var(--specular-rim),
+    var(--shadow-window);
+}
+
+.pulse-torus-svg {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  pointer-events: none;
+  animation: slowOrbitSpin 38s linear infinite;
+}
+@keyframes slowOrbitSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.side-orbit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Sculptural Instruments Row (Liquid Cylinder, Radial Gauge, Radar Bars) */
+.instruments-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.instrument-card {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Vertical Glass Liquid Cylinder */
+.liquid-cylinder {
+  width: 44px;
+  height: 102px;
+  border-radius: 22px;
+  background: var(--glass-well-bg);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1px var(--specular-rim);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.liquid-fill {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border-radius: 0 0 19px 19px;
+  background: linear-gradient(180deg, rgba(10, 180, 255, 0.88), rgba(0, 113, 227, 0.65));
+  box-shadow: 0 -2px 10px rgba(10, 180, 255, 0.45);
+  transition: height 0.8s var(--apple-spring);
+}
+.liquid-fill::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+/* Fluid Glass Sankey River Stage */
+.sankey-stage {
+  position: relative;
+  padding: 20px 22px 18px;
+  border-radius: 28px;
+  background: var(--glass-well-bg);
+  box-shadow: inset 0 1px 0 var(--specular-bottom);
+  overflow: hidden;
+}
+
+.sankey-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.sankey-svg-wrap {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  user-select: none;
+}
+
+.sankey-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Optical Magnifying Loupe Floating Over Sankey River */
+.sankey-loupe {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -108%);
+  padding: 12px 16px;
+  border-radius: 20px;
+  min-width: 225px;
+  z-index: 10;
+  transition: opacity 0.2s ease, left 0.12s var(--ease-out-fast), top 0.12s var(--ease-out-fast);
+}
+
+.sankey-lens-ring {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--specular-top);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28), transparent 68%);
+  -webkit-backdrop-filter: blur(2px) saturate(160%);
+  backdrop-filter: blur(2px) saturate(160%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  transition: left 0.09s linear, top 0.09s linear, opacity 0.2s ease;
+}
+
+/* ==================== DETACHED APPLE INTELLIGENCE AI DOCK ==================== */
+.ai-dock-wrap {
+  width: min(940px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 25;
+}
+
+.ai-holo-answer {
+  padding: 20px 24px;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ai-answer-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-bar-row {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.83rem;
+}
+
+.ai-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--glass-well-bg);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.ai-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sys-blue), #38bdf8);
+  transition: width 0.65s var(--apple-spring);
+}
+.ai-bar-fill.is-alert {
+  background: linear-gradient(90deg, var(--sys-amber), var(--sys-red));
+}
+
+.ai-capsule-bar {
+  padding: 9px 11px 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+.ai-capsule-bar::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(90deg, rgba(10, 132, 255, 0.55), rgba(191, 90, 242, 0.45), rgba(48, 209, 88, 0.5), rgba(255, 159, 10, 0.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.ai-wave-canvas {
+  width: 56px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.ai-prompt-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  font-size: 0.95rem;
+  font-weight: 480;
+  min-width: 180px;
+}
+.ai-prompt-input::placeholder {
+  color: var(--ink-2);
+}
+
+.ai-quick-orbit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* ==================== FLOATING OPTICAL MODALS & TOASTS ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(10, 14, 22, 0.36);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 11vh 20px 24px;
+  animation: fadeBackdrop 0.22s ease both;
+}
+@keyframes fadeBackdrop {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-lens {
+  width: min(640px, 100%);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.search-hit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.search-hit-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: var(--glass-well-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sf);
+  padding: 11px 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.18s var(--apple-spring);
+}
+.search-hit-item:hover,
+.search-hit-item.is-selected {
+  background: var(--glass-thick-bg);
+  transform: translateX(3px);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--shadow-pill);
+}
+
+.glass-toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.glass-toast {
+  padding: 12px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-weight: 560;
+}
+
+/* Progressive SVG Refraction on Hero Surfaces (Chromium) */
+@supports (backdrop-filter: url(#liquid-refraction)) {
+  .glass-refractive {
+    backdrop-filter: blur(22px) saturate(190%) url(#liquid-refraction);
+  }
+}
+
+/* Accessibility: Reduced Transparency & Reduced Motion */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-window, .glass-card, .glass-pill-dock, .pulse-lens-torus {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--env-fallback);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .portal-nodes-grid,
+  .copilot-stage-grid,
+  .exceptions-deck,
+  .instruments-strip {
+    grid-template-columns: 1fr;
+  }
+  .pipeline-canvas-wrap {
+    height: auto;
+  }
+  .pipeline-nodes-row {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 10px 0;
+  }
+}

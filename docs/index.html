@@ -1,22 +1,47 @@
-<!doctype html>
-<html lang="ru">
+<!DOCTYPE html>
+<html lang="ru" data-theme="daylight">
 <head>
   <meta name="fc-mode" content="static" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FactoryCore — ООО «УралПолимерПак»</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F172A'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='600' fill='%23FFFFFF'%3EFC%3C/text%3E%3C/svg%3E" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FactoryCore Spatial AI — Автопилот заявок и ИИ-ассистент руководителя</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230A84FF'/%3E%3Cstop offset='100%25' stop-color='%2330D158'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230B0E14'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/tokens.css?v=3" />
-  <link rel="stylesheet" href="./css/base.css?v=3" />
-  <link rel="stylesheet" href="./css/components.css?v=3" />
-  <link rel="stylesheet" href="./css/screens.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/spatial_glass.css?v=4" />
 </head>
 <body>
-  <div id="app"></div>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=3"></script>
+  <!-- WWDC 2025 / iOS 26 Progressive Optical Refraction Filter -->
+  <svg class="svg-optical-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="liquid-refraction" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.009 0.013" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2.2" result="softNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="11" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Living Spatial Environment Backdrop (Daylight & Space Black Titanium) -->
+  <div class="spatial-stage" aria-hidden="true">
+    <div class="bg-plate bg-plate-daylight"></div>
+    <div class="bg-plate bg-plate-titanium"></div>
+    <div class="caustic-orb caustic-orb-1"></div>
+    <div class="caustic-orb caustic-orb-2"></div>
+    <div class="caustic-orb caustic-orb-3"></div>
+    <div class="spatial-vignette"></div>
+  </div>
+
+  <!-- Main Spatial Application Mount -->
+  <div id="app" class="spatial-root"></div>
+
+  <!-- Floating Glass Toast Stack -->
+  <div id="toastStack" class="glass-toast-stack" aria-live="polite"></div>
+
+  <!-- Floating Optical Modal Mount (⌘K Lens / Telegram Bridge / Context Lens) -->
+  <div id="modalMount"></div>
+
+  <script type="module" src="./js/spatial_app.js?v=4"></script>
 </body>
 </html>

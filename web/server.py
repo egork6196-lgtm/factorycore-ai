@@ -33,6 +33,7 @@ app = FastAPI(title="FactoryCore AI — Платформа автоматиза�
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/css", StaticFiles(directory=STATIC_DIR / "css", check_dir=False), name="css")
 app.mount("/js", StaticFiles(directory=STATIC_DIR / "js", check_dir=False), name="js")
+app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets", check_dir=False), name="assets")
 app.mount("/charts", StaticFiles(directory=CHARTS_DIR), name="charts")
 
 profile = EnterpriseProfile.load(PROFILE_PATH)
