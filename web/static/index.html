@@ -3,476 +3,496 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FactoryCore AI v2.0 — Платформа автоматизации производства и бэктест 342 883 строк</title>
+  <title>FactoryCore — Учёт заявок, сверка бухгалтерии и управленческие отчёты</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./static/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-  <!-- Layered Atmospheric Background -->
-  <div class="bg-aurora"></div>
-  <div class="bg-dotgrid"></div>
-
-  <!-- Floating Glass Header -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-lockup">
-        <div class="brand-orb">FC</div>
-        <div>
-          <div class="brand-name">
-            FactoryCore AI <span class="ver-pill">CORE v2.0</span>
-          </div>
-          <div class="brand-sub" id="headerEnterprise">ООО «УралПолимерПак» · 2026</div>
-        </div>
-      </div>
-
-      <!-- Segmented Primary Nav -->
-      <nav class="seg-nav" id="primaryNav">
-        <button class="seg-btn active" data-view="overview">📊 Обзор & ROI</button>
-        <button class="seg-btn" data-view="admin">📋 Админ</button>
-        <button class="seg-btn" data-view="accounting">🧾 Бухгалтер</button>
-        <button class="seg-btn" data-view="roles">👔 Отчёты</button>
-        <button class="seg-btn" data-view="backtest">🧪 Бэктест</button>
-        <button class="seg-btn" data-view="adapt">⚙️ TG & Адаптация</button>
-      </nav>
-
-      <div class="header-meta">
-        <span class="status-chip" id="chipDb"><span class="pulse-dot"></span>342 761 строк</span>
-        <button class="status-chip clickable" id="chipTg" title="Настроить Telegram-бот для директора и глав отделов">📲 Telegram: Готов</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="page-wrap">
-    <!-- ==================== VIEW 1: OVERVIEW & ROI ==================== -->
-    <section class="view active" id="view-overview">
-      <div class="hero-bento">
-        <!-- Hero ROI Bento -->
-        <div class="bento accent-emerald">
-          <div class="bento-head">
-            <div>
-              <div class="eyebrow">● КОНТРФАКТУАЛЬНЫЙ БЭКТЕСТ 2026 · 342 761 ГРЯЗНАЯ ЗАПИСЬ</div>
-              <div class="bento-sub">Сколько ООО «УралПолимерПак» сэкономило/заработало бы, внедрив FactoryCore AI 12 месяцев назад</div>
-            </div>
-            <div class="seg-control" id="roiScenarioSeg">
-              <button class="seg-option" data-scen="conservative">Консервативный</button>
-              <button class="seg-option active" data-scen="realistic">Реалистичный</button>
-              <button class="seg-option" data-scen="optimistic">Оптимистичный</button>
-            </div>
-          </div>
-
-          <div class="hero-number" id="heroRunRate">+39.55 млн ₽ / год</div>
-          <div style="font-size:13px;color:var(--text-2)" id="heroSubline">
-            Возврат 2.52% от выручки 1 755.4 млн ₽ · Строго без двойного счёта и без включения времени руководителей в кэш-ROI
-          </div>
-
-          <div class="hero-metrics-strip" id="heroMetricsStrip"></div>
-        </div>
-
-        <!-- Data Quality Gauge Ring Bento -->
-        <div class="bento accent-cyan">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">🧹 Индекс чистоты базы (Data Quality)</div>
-              <div class="bento-sub">Обязательный пред-аудит до расчёта любых KPI</div>
-            </div>
-            <span class="tag amber">READ-ONLY</span>
-          </div>
-          <div class="gauge-wrap">
-            <div class="ring-box">
-              <svg class="ring-svg" viewBox="0 0 120 120">
-                <defs>
-                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#22d3ee" />
-                    <stop offset="100%" stop-color="#10b981" />
-                  </linearGradient>
-                </defs>
-                <circle class="ring-track" cx="60" cy="60" r="50"></circle>
-                <circle class="ring-progress" id="dqRingArc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="81"></circle>
-              </svg>
-              <div class="ring-center">
-                <div class="ring-val" id="dqScoreVal">74.1%</div>
-                <div class="ring-lbl">DQ Health</div>
-              </div>
-            </div>
-            <div class="dq-mini-grid" id="dqMiniGrid"></div>
-          </div>
-          <div style="margin-top:12px;font-size:11.5px;color:var(--muted)" id="dqFooterHint">
-            Ядро v2 автоматически исключает незакрытые смены (&gt;14 ч) и NULL kWh из расчётов OEE, не искажая отчёты директору.
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Executive Pillar KPIs -->
-      <div class="grid-4" id="overviewPillars"></div>
-
-      <!-- Interactive Charts Row -->
-      <div class="grid-2">
-        <div class="bento">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">📈 Помесячная выручка и потери (Янв–Дек 2026)</div>
-              <div class="bento-sub">Сезонность РФ + летний скачок цен на полимерное сырьё Q2–Q3</div>
-            </div>
-            <span class="tag cyan">12 мес · Live</span>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chartMonthly"></canvas>
-            <img class="chart-img-fallback" id="fbMonthly" src="./charts/03_monthly_revenue_and_losses.png" style="display:none" alt="Monthly chart" />
-          </div>
-        </div>
-
-        <div class="bento">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">💰 Статьи потерь vs Возврат по выбранному сценарию</div>
-              <div class="bento-sub">Динамически пересчитывается при переключении сценария ROI</div>
-            </div>
-            <span class="tag emerald" id="chartLossScenTag">Реалистичный</span>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chartLosses"></canvas>
-            <img class="chart-img-fallback" id="fbLosses" src="./charts/02_losses_and_savings_breakdown.png" style="display:none" alt="Losses chart" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Zero-Hallucination Executive AI Analyst Dock -->
-      <div class="bento accent-cyan">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">🤖 Zero-Hallucination ИИ-аналитик директора (SQL-верификация на 342 761 строке)</div>
-            <div class="bento-sub">100% точность цифр (60/60 на бенчмарке) · Каждое число подтверждено исполненным READ-ONLY SQL за ~0.8 мс</div>
-          </div>
-          <span class="tag emerald">0 галлюцинаций · p50 0.82 мс</span>
-        </div>
-
-        <div class="ai-dock">
-          <div class="ai-log" id="aiLog"></div>
-          <div class="prompt-chips">
-            <button class="prompt-chip" data-ai-q="Какая выручка и тоннаж отгрузки за весь год?">📊 Выручка 2026</button>
-            <button class="prompt-chip" data-ai-q="Сколько мы подарили клиентам на перевесе за весь год?">⚖️ Потери на перевесе УПД</button>
-            <button class="prompt-chip" data-ai-q="Кто из менеджеров больше всех демпинговал и сливал маржу в июле?">📉 Антирейтинг админов (июль)</button>
-            <button class="prompt-chip" data-ai-q="Сколько ошибок НДС 22% и перевыставленных УПД было за год?">🧾 Ошибки НДС 22% (425-ФЗ)</button>
-            <button class="prompt-chip" data-ai-q="Какая бригада даёт больше всего брака за год?">♻️ Аномалия бригады Громова</button>
-            <button class="prompt-chip" data-ai-q="Сколько подозрительных ночных смен по кВт·ч за год?">🌙 Ночные левые смены</button>
-            <button class="prompt-chip" data-ai-q="Сколько безнадёжной дебиторки списали за год?">💳 Безнадёжная ПДЗ</button>
-          </div>
-          <div style="display:flex;gap:10px">
-            <input id="aiQuestionInput" type="text" placeholder="Задайте любой вопрос по заводу (например: «Сколько неразнесённых платежей в октябре?»)" />
-            <button class="btn btn-primary" id="btnAiAsk">Спросить ИИ →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: ADMIN WORKSPACE ==================== -->
-    <section class="view" id="view-admin">
-      <div class="grid-4" id="adminKpis"></div>
-
-      <!-- Live Dirty WhatsApp Order Parser Sandbox -->
-      <div class="grid-asym">
-        <div class="bento accent-cyan">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">💬 Живой парсер грязных заявок (WhatsApp / Telegram / Email → 1С)</div>
-              <div class="bento-sub">Реальный движок ядра v2: проверяет клиента по 484 карточкам, SKU-матрицу, втулку, коронацию и маржу</div>
-            </div>
-            <span class="tag cyan">LIVE API</span>
-          </div>
-
-          <div class="prompt-chips" style="margin-bottom:10px">
-            <button class="prompt-chip" data-wa="ООО АгроПак-Урал: срочно нужен стрейч 500мм 23мкм, 150 рулонов (~2400 кг), втулка 76мм, безнал">✅ Чистая заявка</button>
-            <button class="prompt-chip" data-wa="Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только чуть потолще, оплатим налом в пятницу">🚫 Размытая («потолще»)</button>
-            <button class="prompt-chip" data-wa="ТД УралЛогистик просит стрейч 500мм 23мкм 120 рулонов, но на втулке 152мм срочно!">🚫 Ошибка втулки Ø152</button>
-            <button class="prompt-chip" data-wa="АО ПищеПром: флексопечать 6 цветов 600мм 50мкм, 2200 кг, отсрочка">⚠️ Флексо без коронации</button>
-          </div>
-
-          <textarea id="waInput" placeholder="Вставьте сюда грязную заявку клиента из WhatsApp или почты...">Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только чуть потолще, оплатим налом в пятницу</textarea>
-          <div style="margin-top:10px;display:flex;justify-content:flex-end">
-            <button class="btn btn-primary" id="btnParseWa">⚡ Проверить и разобрать заявку</button>
-          </div>
-          <div id="waResultBox" style="margin-top:14px"></div>
-        </div>
-
-        <!-- Admin Margin Dumping Anti-Rating -->
-        <div class="bento">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">📉 Антирейтинг администраторов (утечка маржи и SLA)</div>
-              <div class="bento-sub">Выявлено автоматически по 4 208 заказам с учётом индекса сырья</div>
-            </div>
-          </div>
-          <div id="adminLeaderboardBox"></div>
-        </div>
-      </div>
-
-      <!-- Filterable Admin Registry -->
-      <div class="bento">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">🔎 Реестр перехваченных ошибок Администратора (кликните по строке для досье БД)</div>
-            <div class="bento-sub">Каждая запись кликабельна — открывает сырые строки БД и связанный чат WhatsApp</div>
-          </div>
-          <div class="seg-control" id="adminSubSeg">
-            <button class="seg-option active" data-asub="leaks">📉 Демпинг / прайс</button>
-            <button class="seg-option" data-asub="specs">⚠️ Кривые ТЗ</button>
-            <button class="seg-option" data-asub="dups">📋 Дубли заявок</button>
-            <button class="seg-option" data-asub="clients">👥 Дубли клиентов 1С</button>
-          </div>
-        </div>
-        <div class="table-wrap" id="adminTableWrap"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 3: ACCOUNTING WORKSPACE ==================== -->
-    <section class="view" id="view-accounting">
-      <div class="grid-4" id="accKpis"></div>
-
-      <div class="bento" style="margin-bottom:18px">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">🏦 Центр 3-сторонней сверки Бухгалтера (Заказ ↔ Весы ↔ УПД/НДС 22% ↔ Банк)</div>
-            <div class="bento-sub">Кликните по любой строке, чтобы открыть полное аудиторское досье (УПД, заказ, платежи, претензии)</div>
-          </div>
-          <div class="seg-control" id="accSubSeg">
-            <button class="seg-option active" data-bsub="payments">🏦 Авторазноска 3-х лиц</button>
-            <button class="seg-option" data-bsub="weight">⚖️ Перевес УПД</button>
-            <button class="seg-option" data-bsub="vat">🧾 Ошибки НДС 22%</button>
-            <button class="seg-option" data-bsub="overlimit">💳 Стоп-лист ПДЗ</button>
-            <button class="seg-option" data-bsub="cash">💵 Нал-утечки</button>
-          </div>
-        </div>
-        <div class="table-wrap" id="accTableWrap"></div>
-      </div>
-
-      <div class="bento">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">📊 Статистика участка Бухгалтерии по сотрудникам</div>
-            <div class="bento-sub">Распределение ошибок НДС 22%/20%, недовыставленного веса и отгрузок сверх лимита</div>
-          </div>
-        </div>
-        <div class="table-wrap" id="accLeaderboardWrap"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 4: EXECUTIVE ROLE REPORTS ==================== -->
-    <section class="view" id="view-roles">
-      <div class="bento accent-cyan" style="margin-bottom:18px">
-        <div class="bento-head" style="margin-bottom:0">
-          <div>
-            <div class="bento-title">👔 Персональные управленческие отчёты для 5 руководящих должностей</div>
-            <div class="bento-sub">Каждый руководитель видит строго свои KPI, узкие места и готовый дайджест для Telegram</div>
-          </div>
-          <div class="seg-control" id="roleSeg">
-            <button class="seg-option active" data-role="director">🏢 Ген. директор</button>
-            <button class="seg-option" data-role="accountant">🧾 Главный бухгалтер</button>
-            <button class="seg-option" data-role="sales">📈 РОП</button>
-            <button class="seg-option" data-role="production">🏭 Нач. производства</button>
-            <button class="seg-option" data-role="warehouse">📦 Нач. склада</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="roleReportContainer"></div>
-    </section>
-
-    <!-- ==================== VIEW 5: BACKTEST LAB v1 -> v2 ==================== -->
-    <section class="view" id="view-backtest">
-      <div class="grid-4" id="btKpis"></div>
-
-      <div class="grid-2">
-        <div class="bento">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">🧪 Эволюция точности ядра: v1 (сырое) → v2 (Dev) → v2 (Unseen Holdout 10 мес)</div>
-              <div class="bento-sub">Проверка на ~300 000 невиденных строках доказывает отсутствие переобучения</div>
-            </div>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chartV1V2"></canvas>
-            <img class="chart-img-fallback" id="fbV1V2" src="./charts/01_v1_vs_v2_accuracy.png" style="display:none" alt="v1 vs v2 chart" />
-          </div>
-        </div>
-
-        <div class="bento">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">📋 Таблица Precision / Recall / F1 по всем 8 детекторам</div>
-              <div class="bento-sub">Полный аудит на Dev-выборке (43k) и 10-месячном Holdout (256k)</div>
-            </div>
-          </div>
-          <div class="table-wrap" id="btCompareTable"></div>
-        </div>
-      </div>
-
-      <div class="bento">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">🛠️ Инженерный журнал сбоев софта v1 → v2 (CORE_FAILURE_NOTES.md)</div>
-            <div class="bento-sub">Все 8 реальных ошибок, пойманных на 2-месячной выборке, и как они архитектурно устранены в боевом ядре v2</div>
-          </div>
-          <span class="tag emerald">8/8 устранено</span>
-        </div>
-        <div class="grid-2" id="failureCardsGrid" style="margin-bottom:0"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 6: ADAPTATION & TELEGRAM ==================== -->
-    <section class="view" id="view-adapt">
-      <div class="grid-2">
-        <!-- Multi-Enterprise Interactive ROI Simulator -->
-        <div class="bento accent-emerald">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">🎛️ Калькулятор адаптации под любое реальное предприятие</div>
-              <div class="bento-sub">Подставьте выручку и бюджет целевого завода — ядро пересчитает ROI в реальном времени</div>
-            </div>
-            <span class="tag emerald">LIVE API</span>
-          </div>
-
-          <div class="slider-row">
-            <label><span>Годовая выручка завода (без НДС)</span><span class="mono" id="lblRev">1 755 млн ₽</span></label>
-            <input type="range" id="slRev" min="300" max="5000" step="50" value="1755" />
-          </div>
-          <div class="slider-row">
-            <label><span>Бюджет внедрения (CAPEX)</span><span class="mono" id="lblCapex">4.8 млн ₽</span></label>
-            <input type="range" id="slCapex" min="1.5" max="15.0" step="0.3" value="4.8" />
-          </div>
-          <div class="slider-row">
-            <label><span>Годовая поддержка (OPEX/год)</span><span class="mono" id="lblOpex">1.2 млн ₽</span></label>
-            <input type="range" id="slOpex" min="0.4" max="3.6" step="0.2" value="1.2" />
-          </div>
-
-          <div class="grid-3" id="customRoiOut" style="margin-top:16px;margin-bottom:0"></div>
-        </div>
-
-        <!-- Ready-to-Connect Telegram Bot Bridge -->
-        <div class="bento accent-cyan">
-          <div class="bento-head">
-            <div>
-              <div class="bento-title">📲 Telegram-мост для директора и глав отделов</div>
-              <div class="bento-sub">Готовая интеграция — вставьте токен @BotFather, чтобы получать сводки и тревоги в реальный Telegram</div>
-            </div>
-            <span class="tag cyan" id="tgPanelBadge">Ожидает токен</span>
-          </div>
-
-          <div style="display:grid;gap:11px">
-            <div>
-              <label style="font-size:11.5px;color:var(--text-2);font-weight:700;display:block;margin-bottom:4px">Bot Token (от @BotFather)</label>
-              <input id="tgBotToken" type="password" placeholder="1234567890:AAF..." />
-            </div>
-            <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px">
-              <div>
-                <label style="font-size:11.5px;color:var(--text-2);font-weight:700;display:block;margin-bottom:4px">Chat ID (личный или группа)</label>
-                <input id="tgChatId" type="text" placeholder="Например: 512345678" />
-              </div>
-              <div>
-                <label style="font-size:11.5px;color:var(--text-2);font-weight:700;display:block;margin-bottom:4px">Утренняя сводка (час)</label>
-                <input id="tgScheduleHour" type="number" min="6" max="22" value="8" />
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-              <button class="btn btn-primary" id="btnSaveTg">💾 Сохранить конфиг</button>
-              <button class="btn btn-emerald" id="btnSendTgTest">📨 Отправить сводку директора сейчас</button>
-            </div>
-            <div id="tgResultBanner" style="font-size:12.5px;min-height:22px"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Profile JSON Comparison (Adaptability Proof) -->
-      <div class="bento">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title">🧩 Архитектура быстрой адаптации: 1 ядро → разные отрасли через JSON-профиль</div>
-            <div class="bento-sub">Чтобы подключить новый завод (металлообработка, пищёвка, мебель), вы создаёте профиль JSON без переписывания ядра Python</div>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-bottom:0">
-          <div>
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--cyan)">Активный профиль: profiles/ural_polimer_pak.json</div>
-            <pre class="json-pre" id="activeProfileJson" style="max-height:310px"></pre>
-          </div>
-          <div>
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--emerald-bright)">Шаблон адаптации: profiles/template_custom_plant.json (Металлообработка)</div>
-            <pre class="json-pre" id="templateProfileJson" style="max-height:310px"></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Premium Multi-Column Enterprise Footer -->
-  <footer class="app-footer">
-    <div class="footer-inner">
-      <div class="footer-col">
-        <div class="brand-lockup" style="margin-bottom:10px">
-          <div class="brand-orb" style="width:32px;height:32px;font-size:12px">FC</div>
-          <div class="brand-name" style="font-size:14.5px">FactoryCore AI <span class="ver-pill">v2.0</span></div>
-        </div>
-        <p>
-          Адаптируемое B2B-ядро автоматизации Администратора, Бухгалтера и управленческой отчётности
-          поверх действующих 1С/CRM производственных предприятий РФ (строго READ-ONLY аналитика + контур контроля потерь).
-        </p>
-      </div>
-
-      <div class="footer-col">
-        <h4>Модули ядра (core/)</h4>
-        <ul>
-          <li><span class="tag cyan">DQ</span> data_quality.py — пред-аудит грязи</li>
-          <li><span class="tag cyan">ADM</span> admin_engine.py — ТЗ, маржа, дубли</li>
-          <li><span class="tag cyan">ACC</span> accounting_engine.py — 3-way, НДС 22%</li>
-          <li><span class="tag cyan">EXE</span> executive_engine.py — 5 ролей + ROI</li>
-          <li><span class="tag cyan">SQL</span> ai_analyst.py — 0 галлюцинаций</li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Верификация бэктеста</h4>
-        <ul>
-          <li>📦 База: <strong class="mono">342 761</strong> грязных строк</li>
-          <li>🧪 Holdout (10 мес): <strong class="mono">100.0%</strong> авторазноска</li>
-          <li>🤖 ИИ-тест: <strong class="mono">60/60 (100%)</strong> · 0.82 мс</li>
-          <li>⏱️ Полный прогон v2: <strong class="mono">3.8 сек</strong></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Адаптация & Интеграция</h4>
-        <p style="margin-bottom:8px">
-          Этап внедрения: 7-дневный офлайн ретро-бэктест на обезличенной CSV/1С-выгрузке → Shadow Mode (Read-Only) → Боевой запуск + Telegram.
-        </p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <span class="tag emerald">425-ФЗ НДС 22%</span>
-          <span class="tag indigo">Zero Leakage</span>
-          <span class="tag muted">Telegram Ready</span>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>FactoryCore AI · ООО «УралПолимерПак» (Полигон 2026) · Контур: Админ + Бухгалтер + Руководство</span>
-      <span>SQLite READ-ONLY Engine · 11 взаимосвязанных таблиц · Воспроизводимый seed=42</span>
-    </div>
-  </footer>
-
-  <!-- Slide-Over Forensic Inspector Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer-panel" id="drawerPanel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+  <div class="app-layout">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside class="sidebar">
       <div>
-        <div class="eyebrow" style="margin-bottom:2px">FORENSIC RECORD INSPECTOR</div>
-        <h3 id="drawerTitle" style="font-size:17px;font-weight:800">Аудит записи БД</h3>
+        <div class="org-box">
+          <div class="org-logo">FC</div>
+          <div>
+            <div class="org-name">ООО «УралПолимерПак»</div>
+            <div class="org-sub">ИНН 6671089412 · 2026</div>
+          </div>
+        </div>
+
+        <div class="nav-section-title">Операционная работа</div>
+        <button class="nav-btn active" data-view="overview">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Сводка директора
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="admin">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+            Заявки и Админ
+          </span>
+          <span class="nav-count" id="cntAdmin">—</span>
+        </button>
+
+        <button class="nav-btn" data-view="accounting">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2H4z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+            Бухгалтерия и Сверка
+          </span>
+          <span class="nav-count" id="cntAcc">—</span>
+        </button>
+
+        <button class="nav-btn" data-view="roles">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Отчёты по отделам
+          </span>
+        </button>
+
+        <div class="nav-section-title">Аналитика и система</div>
+        <button class="nav-btn" data-view="query">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Запрос к базе (SQL)
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="roi">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Экономика и ROI
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="audit">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Аудит ядра (v1 → v2)
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="settings">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Настройки и Telegram
+          </span>
+        </button>
       </div>
-      <button class="btn btn-sm" id="btnCloseDrawer">✕ Закрыть</button>
+
+      <div class="sidebar-foot">
+        <div class="db-status"><span class="dot-green"></span>База 2026 подключена</div>
+        <div class="mono" id="sidebarRows">342 761 записей · Read-Only</div>
+        <div>Ядро FactoryCore v2.1</div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN COLUMN ==================== -->
+    <div class="main-col">
+      <main class="page-content">
+        <!-- ==================== 1. СВОДКА ДИРЕКТОРА ==================== -->
+        <section class="view active" id="view-overview">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Сводка директора</h1>
+              <p class="page-desc">Финансовые потери и потенциал возврата по данным учёта 2026 года (342 761 записей без двойного счёта)</p>
+            </div>
+            <div class="seg" id="overviewScenarioSeg">
+              <button class="seg-btn" data-scen="conservative">Консервативный</button>
+              <button class="seg-btn active" data-scen="realistic">Реалистичный</button>
+              <button class="seg-btn" data-scen="optimistic">Оптимистичный</button>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="ovKpis"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Выручка и выявленные операционные потери по месяцам</div>
+                <div class="panel-sub">Синие столбцы — выручка без НДС (млн ₽), красная линия — потери контура Админ + Бухгалтерия (млн ₽)</div>
+              </div>
+              <span class="badge neutral">2026 год · 12 месяцев</span>
+            </div>
+            <div class="panel-body">
+              <div class="chart-box"><canvas id="chartOverviewMonthly"></canvas></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Где предприятие теряет деньги — структура потерь и расчёт возврата</div>
+                <div class="panel-sub">Отсортировано по убыванию потерь · Нажмите «Открыть», чтобы перейти к конкретным документам</div>
+              </div>
+              <span class="badge blue" id="ovScenBadge">Сценарий: Реалистичный</span>
+            </div>
+            <div class="table-wrap" id="ovLossTable"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. ЗАЯВКИ И АДМИНИСТРАТОР ==================== -->
+        <section class="view" id="view-admin">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Заявки и рабочее место Администратора</h1>
+              <p class="page-desc">Проверка входящих заявок до передачи в производство, контроль маржи и очистка дублей клиентов</p>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="adminFilterCards"></div>
+
+          <!-- Live Order Intake Checker -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Проверка входящей заявки из WhatsApp или почты</div>
+                <div class="panel-sub">Вставьте сырой текст от клиента — система разберёт реквизиты, проверит ширину/толщину/втулку и подсветит риск брака</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" data-wa="ООО АгроПак-Урал: срочно нужен стрейч 500мм 23мкм, 150 рулонов (~2400 кг), втулка 76мм, безнал">Пример: чистая заявка</button>
+                <button class="btn btn-sm" data-wa="Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только чуть потолще, оплатим налом в пятницу">Пример: «как в прошлый раз»</button>
+                <button class="btn btn-sm" data-wa="ТД УралЛогистик просит стрейч 500мм 23мкм 120 рулонов, но на втулке 152мм срочно!">Пример: неверная втулка</button>
+                <button class="btn btn-sm" data-wa="АО ПищеПром: флексопечать 6 цветов 600мм 50мкм, 2200 кг, отсрочка">Пример: флексо без коронации</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="grid-2" style="margin-bottom:0">
+                <div>
+                  <label style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px">Текст сообщения клиента</label>
+                  <textarea id="waInput">Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только чуть потолще, оплатим налом в пятницу</textarea>
+                  <div style="margin-top:10px;display:flex;justify-content:flex-end">
+                    <button class="btn btn-primary" id="btnParseWa">Разобрать и проверить заявку</button>
+                  </div>
+                </div>
+                <div id="waResultCard"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Table + Manager Summary -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="adminTableTitle">Заказы со снижением цены ниже прайса (&gt;5,5%)</div>
+                <div class="panel-sub">Кликните по строке, чтобы открыть карточку заказа, исходное сообщение клиента и связанные УПД</div>
+              </div>
+              <input type="text" id="adminSearch" class="search-input" placeholder="Поиск по номеру заказа, SKU, админу..." />
+            </div>
+            <div class="tab-strip" id="adminTabs">
+              <button class="tab-link active" data-atab="leaks">Утечка маржи</button>
+              <button class="tab-link" data-atab="specs">Ошибки спецификаций</button>
+              <button class="tab-link" data-atab="dups">Дубли заявок</button>
+              <button class="tab-link" data-atab="clients">Дубли клиентов 1С</button>
+            </div>
+            <div class="table-wrap" id="adminTableWrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Сводка по администраторам (4 сотрудника)</div>
+                <div class="panel-sub">Количество заказов, потерянная маржа от демпинга, ошибки спецификаций и нарушения SLA</div>
+              </div>
+            </div>
+            <div class="table-wrap" id="adminStaffTable"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. БУХГАЛТЕРИЯ И СВЕРКА ==================== -->
+        <section class="view" id="view-accounting">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Бухгалтерия и 3-сторонняя сверка</h1>
+              <p class="page-desc">Сверка «Заказ ↔ Факт вес весов ↔ УПД (НДС 22% / ЕАЭС 0%) ↔ Банковские выписки и платежи 3-х лиц»</p>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="accFilterCards"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="accTableTitle">Автоматически сопоставленные платежи (включая 3-х лиц и опечатки)</div>
+                <div class="panel-sub">Кликните по строке, чтобы открыть полную карточку УПД, привязанных оплат и претензий ТОРГ-2</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input type="text" id="accSearch" class="search-input" placeholder="Поиск по № УПД, клиенту, сумме..." />
+                <button class="btn btn-primary btn-sm" id="btnConfirmAllPays">Подтвердить все на странице</button>
+              </div>
+            </div>
+            <div class="tab-strip" id="accTabs">
+              <button class="tab-link active" data-btab="payments">Авторазноска банка</button>
+              <button class="tab-link" data-btab="weight">Весовой разрыв УПД</button>
+              <button class="tab-link" data-btab="vat">Ошибки НДС 22% и УПД</button>
+              <button class="tab-link" data-btab="overlimit">Стоп-лист и ПДЗ</button>
+              <button class="tab-link" data-btab="cash">Наличные расхождения</button>
+            </div>
+            <div class="table-wrap" id="accTableWrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Нагрузка и ошибки по участку бухгалтерии</div>
+                <div class="panel-sub">Показатели по 3 бухгалтерам первичной документации и банка</div>
+              </div>
+            </div>
+            <div class="table-wrap" id="accStaffTable"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. ОТЧЁТЫ ПО ОТДЕЛАМ ==================== -->
+        <section class="view" id="view-roles">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Управленческие отчёты по отделам</h1>
+              <p class="page-desc">Персональный лист контроля для каждого руководителя: факты, отклонения от нормы и действия</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="window.print()">Печать / PDF</button>
+              <button class="btn btn-primary" id="btnSendCurrentRoleTg">Отправить в Telegram</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="tab-strip" id="roleTabs">
+              <button class="tab-link active" data-role="director">Генеральный директор</button>
+              <button class="tab-link" data-role="accountant">Главный бухгалтер</button>
+              <button class="tab-link" data-role="sales">Руководитель отдела продаж</button>
+              <button class="tab-link" data-role="production">Начальник производства</button>
+              <button class="tab-link" data-role="warehouse">Начальник склада</button>
+            </div>
+            <div class="panel-body" id="roleSheetBody"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. ЗАПРОС К БАЗЕ (SQL-АНАЛИТИК) ==================== -->
+        <section class="view" id="view-query">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Запрос к базе предприятия</h1>
+              <p class="page-desc">Ответы строятся строго через READ-ONLY SQL по 342 761 записям (0 галлюцинаций, проверено на 60 тестах)</p>
+            </div>
+          </div>
+
+          <div class="grid-chat">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Типовые вопросы руководителей</div></div>
+              <div class="panel-body">
+                <div class="q-list">
+                  <button class="q-item" data-q="Какая выручка и тоннаж отгрузки за весь год?">Выручка и тоннаж за 2026 год</button>
+                  <button class="q-item" data-q="Сколько мы подарили клиентам на перевесе за весь год?">Потери на перевесе в УПД (весовые)</button>
+                  <button class="q-item" data-q="Кто из менеджеров больше всех демпинговал и сливал маржу в июле?">Демпинг менеджеров в июле</button>
+                  <button class="q-item" data-q="Сколько ошибок НДС 22% и перевыставленных УПД было за год?">Ошибки НДС 22% и перевыпуск УПД</button>
+                  <button class="q-item" data-q="Сколько безнадёжной дебиторки списали за год?">Безнадёжная дебиторка и стоп-лист</button>
+                  <button class="q-item" data-q="Сколько неразнесённых банковских платежей было за год?">Зависшие платежи в банке</button>
+                  <button class="q-item" data-q="Покажи утечки по наличным и кассе за год">Расхождения по наличной кассе</button>
+                  <button class="q-item" data-q="Какая бригада даёт больше всего брака за год?">Брак по производственным бригадам</button>
+                  <button class="q-item" data-q="Сколько подозрительных ночных смен по кВт·ч за год?">Ночная просадка и кВт·ч/кг</button>
+                  <button class="q-item" data-q="Сколько рулонов на складе не пропикано по QR за год?">Ошибки сканирования QR на складе</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div class="panel-title">Диалог с аналитической базой</div>
+                <span class="badge green">60/60 точность · 0.82 мс</span>
+              </div>
+              <div class="panel-body">
+                <div class="chat-feed" id="chatFeed"></div>
+                <div style="display:flex;gap:8px">
+                  <input type="text" id="queryInput" placeholder="Введите вопрос, например: «Сколько ошибок НДС 22% в марте?»" />
+                  <button class="btn btn-primary" id="btnAskQuery">Выполнить</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. ЭКОНОМИКА И ROI ==================== -->
+        <section class="view" id="view-roi">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Экономика внедрения и калькулятор ROI</h1>
+              <p class="page-desc">Подставьте параметры любого целевого предприятия — расчёт идёт по честной помесячной кривой внедрения (до налога на прибыль)</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Параметры целевого предприятия</div></div>
+              <div class="panel-body">
+                <div class="slider-group">
+                  <label><span>Годовая выручка (без НДС)</span><strong class="mono" id="lblRev">1 757 млн ₽</strong></label>
+                  <input type="range" id="slRev" min="300" max="5000" step="50" value="1757" />
+                </div>
+                <div class="slider-group">
+                  <label><span>Стоимость внедрения (CAPEX)</span><strong class="mono" id="lblCapex">4,8 млн ₽</strong></label>
+                  <input type="range" id="slCapex" min="1.5" max="15.0" step="0.3" value="4.8" />
+                </div>
+                <div class="slider-group" style="margin-bottom:0">
+                  <label><span>Ежегодная поддержка (OPEX / год)</span><strong class="mono" id="lblOpex">1,2 млн ₽</strong></label>
+                  <input type="range" id="slOpex" min="0.4" max="3.6" step="0.2" value="1.2" />
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Сравнение 3 сценариев окупаемости</div></div>
+              <div class="table-wrap" id="roiCompareTable"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Накопленный чистый кэш-эффект за 36 месяцев (млн ₽)</div>
+                <div class="panel-sub">Месяцы 1–3: интеграция (0% эффекта), месяцы 4–8: плавный выход на мощность, с 9-го месяца: 100% Run-Rate</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-box"><canvas id="chartRoiCurve"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. АУДИТ ЯДРА (v1 -> v2) ==================== -->
+        <section class="view" id="view-audit">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Аудит качества ядра (v1 → v2.1) и чистота данных</h1>
+              <p class="page-desc">Доказательная база для техдиректора: сырое ядро v1 проверено на 2 мес, баги исправлены, v2.1 проверено на 10 невиденных месяцах</p>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="auditKpis"></div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Точность детекторов: сырой v1 vs боевой v2.1 (Holdout)</div>
+                  <div class="panel-sub">Проверка на ~300 000 невиденных записей без утечки данных</div>
+                </div>
+              </div>
+              <div class="table-wrap" id="auditDetectorsTable"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Аудит «грязи» в исходной базе (Data Quality)</div>
+                  <div class="panel-sub">Ошибки человеческого фактора, которые ядро изолирует перед расчётом KPI</div>
+                </div>
+              </div>
+              <div class="table-wrap" id="auditDqTable"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Журнал 8 ключевых сбоев софта v1 и как они исправлены в v2.1</div>
+                <div class="panel-sub">Полная версия с ID строк и ограничениями v2.1 хранится в output/CORE_FAILURE_NOTES.md</div>
+              </div>
+            </div>
+            <div class="table-wrap" id="auditBugsTable"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. НАСТРОЙКИ И TELEGRAM ==================== -->
+        <section class="view" id="view-settings">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Профиль предприятия и подключение Telegram</h1>
+              <p class="page-desc">Адаптация ядра под другой завод через справочник параметров без переписывания кода</p>
+            </div>
+            <div class="seg" id="profileSwitchSeg">
+              <button class="seg-btn active" data-prof="active">ООО «УралПолимерПак» (Полимеры)</button>
+              <button class="seg-btn" data-prof="template">ООО «УралМеталлРезка» (Шаблон)</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Подключение Telegram-бота для руководителей</div></div>
+              <div class="panel-body">
+                <div style="display:grid;gap:12px">
+                  <div>
+                    <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Токен бота (от @BotFather)</label>
+                    <input type="password" id="tgBotToken" placeholder="1234567890:AAF..." />
+                  </div>
+                  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px">
+                    <div>
+                      <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Chat ID (личный или группа)</label>
+                      <input type="text" id="tgChatId" placeholder="512345678" />
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Час утренней сводки</label>
+                      <input type="number" id="tgScheduleHour" min="6" max="22" value="8" />
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-primary" id="btnSaveTg">Сохранить настройки</button>
+                    <button class="btn" id="btnSendTgTest">Отправить тестовую сводку</button>
+                  </div>
+                  <div id="tgStatusLine" style="font-size:12.5px;color:var(--muted)"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Предпросмотр утренней сводки в Telegram</div></div>
+              <div class="panel-body">
+                <div class="tg-preview">
+                  <div class="tg-bubble" id="tgPreviewBubble"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="profileCardTitle">Правила контроля и матрица номенклатуры</div>
+                <div class="panel-sub">Эти параметры задают поведение всего ядра (допуски, НДС, кредитный лимит, минимальную маржу)</div>
+              </div>
+            </div>
+            <div class="panel-body" id="profileHumanView"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Minimal Enterprise Footer -->
+      <footer class="footer">
+        <div>FactoryCore v2.1 · ООО «УралПолимерПак» · База 2026 (342 761 строк, READ-ONLY)</div>
+        <div>
+          <a href="https://github.com/egork6196-lgtm/factorycore-ai" target="_blank" rel="noopener">Исходный код и журнал аудита на GitHub</a>
+        </div>
+      </footer>
     </div>
-    <div id="drawerBody"></div>
+  </div>
+
+  <!-- ==================== HUMAN-READABLE DOCUMENT DRAWER ==================== -->
+  <div class="drawer-mask" id="drawerMask"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px" id="drawerEyebrow">Карточка документа</div>
+        <h3 id="drawerTitle" style="font-size:17px;font-weight:700;margin-top:2px">—</h3>
+      </div>
+      <button class="btn btn-sm" id="btnCloseDrawer">Закрыть</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
-  <div class="toast-stack" id="toastStack"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
 
   <script src="./static/app.js"></script>
 </body>

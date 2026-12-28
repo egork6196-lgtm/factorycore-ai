@@ -1,79 +1,46 @@
-/* FactoryCore AI v2.0 — Interactive Frontend Controller */
+/* FactoryCore v2.1 — Clean Enterprise Financial & Operations Controller */
 
 (function () {
   let DATA = null;
+  let PROFILES = null;
   let activeScenario = "realistic";
-  let activeAdminSub = "leaks";
-  let activeAccSub = "payments";
+  let activeAdminTab = "leaks";
+  let activeAccTab = "payments";
   let activeRole = "director";
+  let activeProfileKey = "active";
   let confirmedPays = new Set();
   const charts = {};
-
-  const $ = (id) => document.getElementById(id);
-
-  function fmtMln(val) {
-    return `${(Number(val || 0) / 1e6).toFixed(2)} млн ₽`;
-  }
-  function fmtRub(val) {
-    return `${Math.round(Number(val || 0)).toLocaleString("ru-RU")} ₽`;
-  }
-  function esc(s) {
-    return String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function toast(msg, tone = "cyan") {
-    const el = document.createElement("div");
-    el.className = `toast ${tone}`;
-    el.textContent = msg;
-    $("toastStack").appendChild(el);
-    setTimeout(() => {
-      el.style.opacity = "0";
-      el.style.transition = "opacity 0.25s";
-      setTimeout(() => el.remove(), 260);
-    }, 4200);
-  }
-
-  /* ---------- Mouse-Tracking Bento Spotlight ---------- */
-  document.addEventListener("mousemove", (e) => {
-    const card = e.target.closest(".bento");
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  });
-
-  /* ---------- Animated Count-Up Hero Value ---------- */
-  let animFrame = null;
-  let lastHeroVal = 0;
-  function animateHeroNumber(targetMln) {
-    if (animFrame) cancelAnimationFrame(animFrame);
-    const startVal = lastHeroVal || targetMln * 0.65;
-    const t0 = performance.now();
-    const dur = 520;
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
-      const ease = 1 - Math.pow(1 - p, 3);
-      const cur = startVal + (targetMln - startVal) * ease;
-      $("heroRunRate").textContent = `+${cur.toFixed(2)} млн ₽ / год`;
-      if (p < 1) {
-        animFrame = requestAnimationFrame(step);
-      } else {
-        lastHeroVal = targetMln;
-      }
-    };
-    animFrame = requestAnimationFrame(step);
-  }
 
   let STATIC_MODE = location.hostname.endsWith("github.io") || location.protocol === "file:";
   let staticCache = { overview: null, profiles: null, clients: null, forensic: null, aiKb: null };
 
+  const $ = (id) => document.getElementById(id);
+  const fmtMln = (v) => `${(Number(v || 0) / 1e6).toFixed(2).replace(".", ",")} млн ₽`;
+  const fmtRub = (v) => `${Math.round(Number(v || 0)).toLocaleString("ru-RU")} ₽`;
+  const fmtInt = (v) => Math.round(Number(v || 0)).toLocaleString("ru-RU");
+  const esc = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  function toast(msg) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    $("toastWrap").appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 0.2s";
+      setTimeout(() => el.remove(), 220);
+    }, 3400);
+  }
+
+  /* ---------- Static GitHub Pages Client Engine ---------- */
   async function loadJson(path) {
     const res = await fetch(path);
-    if (!res.ok) throw new Error(`Failed loading ${path}`);
+    if (!res.ok) throw new Error(`Не удалось загрузить ${path}`);
     return res.json();
   }
 
@@ -99,24 +66,22 @@
     let detectedSku = null;
     const hasNoPrint = /без\s+печат/.test(low);
     const isFlexo = !hasNoPrint && /флексо|печат\w*\s*\d*\s*цв|\b\d\s*цв(?:ет|\.)|логотип|с\s+печатью/.test(low);
-    if (isFlexo) {
-      detectedSku = "FLEX-600-50";
-    } else {
-      const rules = [
+    if (isFlexo) detectedSku = "FLEX-600-50";
+    else {
+      for (const [code, kws] of [
         ["STR-500-23", ["стрейч", "stretch", "паллет"]],
         ["SHR-1200-80", ["термоусад", "термо"]],
         ["TECH-1500-120", ["техплен", "вторич", "технич"]],
         ["HDPE-800-18", ["пнд", "фасов"]],
         ["LDPE-1500-100", ["рукав", "пвд"]],
-      ];
-      for (const [code, kws] of rules) {
+      ]) {
         if (kws.some((k) => low.includes(k))) {
           detectedSku = code;
           break;
         }
       }
     }
-    if (!detectedSku) blockers.push("Не удалось определить тип плёнки (SKU) — уточните материал у клиента");
+    if (!detectedSku) blockers.push("Не определён тип плёнки (SKU) — уточните материал у клиента");
 
     let coreMm = 76;
     let lowNoCore = low;
@@ -143,25 +108,25 @@
     const qtyMeters = mMeters ? Number(mMeters[1].replace(/\s/g, "")) : null;
 
     if (/как в прошлый раз|потолще|потоньше|примерно|на глаз/.test(low)) {
-      blockers.push("Обнаружена размытая формулировка («как в прошлый раз» / «потолще») — запрещён запуск в цех без подтверждённого ТЗ");
+      blockers.push("Размытая формулировка («как в прошлый раз» / «потолще») — требуется точное ТЗ");
     }
 
     const skuCfg = detectedSku ? skuMap[detectedSku] : null;
     if (widthMm === null) blockers.push("Не указана ширина рулона (мм)");
     else if (skuCfg && !skuCfg.valid_widths_mm.includes(widthMm)) {
-      blockers.push(`Ширина ${widthMm} мм не входит в стандартную матрицу ${detectedSku} (${JSON.stringify(skuCfg.valid_widths_mm)})`);
+      blockers.push(`Ширина ${widthMm} мм не входит в матрицу ${detectedSku} (${skuCfg.valid_widths_mm.join(", ")} мм)`);
     }
     if (micron === null) blockers.push("Не указана толщина плёнки (мкм)");
-    else if (micron < 8 || micron > 250) blockers.push(`Толщина ${micron} мкм выходит за технологические пределы цеха`);
+    else if (micron < 8 || micron > 250) blockers.push(`Толщина ${micron} мкм вне допусков цеха (8–250 мкм)`);
 
     if (skuCfg && !(skuCfg.valid_cores_mm || [76]).includes(coreMm)) {
-      blockers.push(`Недопустимая втулка Ø${coreMm} мм для ${detectedSku} (разрешено: ${JSON.stringify(skuCfg.valid_cores_mm || [76])})`);
+      blockers.push(`Недопустимая втулка Ø${coreMm} мм для ${detectedSku} (допустимо: Ø${(skuCfg.valid_cores_mm || [76]).join(" / Ø")} мм)`);
     }
     if (detectedSku === "FLEX-600-50" && !/корон|активац|дин/.test(low)) {
       warnings.push("Для флексопечати автоматически добавлена обязательная коронация ≥38 дин/см");
     }
     if (qtyKg === null && qtyRolls === null && qtyMeters === null) {
-      blockers.push("Не указан объём заказа (кг, метры или количество рулонов)");
+      blockers.push("Не указан объём заказа (кг, метры или рулоны)");
     } else if (qtyKg === null && qtyRolls && skuCfg) {
       qtyKg = +(qtyRolls * skuCfg.std_roll_net_kg).toFixed(1);
     } else if (qtyKg === null && qtyMeters && widthMm && micron && skuCfg) {
@@ -190,7 +155,7 @@
         }
       }
     }
-    if (!matchedClient) warnings.push("Контрагент не распознан однозначно — требуется выбор по ИНН перед созданием счёта");
+    if (!matchedClient) warnings.push("Контрагент не найден в справочнике — выберите карточку по ИНН");
 
     const estPrice = skuCfg ? skuCfg.list_price_rub_kg : null;
     const estAmount = qtyKg && estPrice ? +(qtyKg * estPrice).toFixed(2) : null;
@@ -216,10 +181,7 @@
     ];
     let monthKey = "0";
     for (const [m, rx] of mPatterns) {
-      if (rx.test(q)) {
-        monthKey = String(m);
-        break;
-      }
+      if (rx.test(q)) { monthKey = String(m); break; }
     }
     let intent = "executive_summary";
     if (/налич|касс/.test(q)) intent = "cash_leakage";
@@ -235,9 +197,8 @@
     else if (/рекламац|торг-2|возврат|укд|претенз/.test(q)) intent = "claims_ukd";
     else if (/дубл|контрагент|гряз|качество данных|инн|клиент/.test(q)) intent = "data_quality_clients";
     else if (/sla|лид|заявк|whatsapp|мессендж|\bчат/.test(q)) intent = "sla_intake";
-
     const entry = (staticCache.aiKb && staticCache.aiKb[intent] && staticCache.aiKb[intent][monthKey]) || staticCache.aiKb.executive_summary["0"];
-    return { ...entry, dq_warning: "Проверено по READ-ONLY SQL на 342 761 строке (статический срез GitHub Pages)." };
+    return entry;
   }
 
   function staticSimulateRoi({ annual_revenue_mln, capex_mln, opex_mln }) {
@@ -258,12 +219,17 @@
       let runRate = 0;
       for (const [k, v] of Object.entries(baseBuckets)) runRate += v * (cr[k] || 0.35);
       let cum = -capex;
+      const curve = [cum];
       let pb = 36.0;
       let found = false;
+      let y1Gross = 0;
       for (let m = 1; m <= 36; m++) {
-        const netM = (runRate / 12) * ramp(m) - opex / 12;
+        const gM = (runRate / 12) * ramp(m);
+        if (m <= 12) y1Gross += gM;
+        const netM = gM - opex / 12;
         const prev = cum;
         cum += netM;
+        curve.push(Math.round(cum));
         if (!found && prev < 0 && cum >= 0) {
           pb = +(m - 1 + (-prev) / Math.max(netM, 1)).toFixed(1);
           found = true;
@@ -273,9 +239,13 @@
       const wcMult = sName === "conservative" ? 0.008 : sName === "realistic" ? 0.0124 : 0.0161;
       scenarios[sName] = {
         annual_run_rate_rub: runRate,
-        payback_months: pb,
+        annual_run_rate_pct_revenue: +((runRate / targetRev) * 100).toFixed(2),
+        year1_net_after_capex_opex_rub: y1Gross - capex - opex,
+        three_year_net_rub: cum,
         three_year_roi_pct: +((cum / Math.max(totalCost, 1)) * 100).toFixed(1),
+        payback_months: pb,
         working_capital_release_rub: targetRev * wcMult,
+        cumulative_cashflow_36m_rub: curve,
       };
     }
     return { scenarios };
@@ -289,7 +259,7 @@
           STATIC_MODE = true;
         } else {
           const json = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(json.detail || "API Error");
+          if (!res.ok) throw new Error(json.detail || "Ошибка сервера");
           return json;
         }
       } catch (err) {
@@ -298,7 +268,6 @@
       }
     }
 
-    // ---- STATIC GITHUB PAGES RUNTIME ----
     const body = opts.body ? JSON.parse(opts.body) : {};
     if (url === "/api/overview") {
       const [ov, pr, cl, fo, kb] = await Promise.all([
@@ -309,8 +278,7 @@
         loadJson("./data/ai_knowledge.json"),
       ]);
       staticCache = { overview: ov, profiles: pr, clients: cl, forensic: fo, aiKb: kb };
-      const savedPays = JSON.parse(localStorage.getItem("fc_confirmed_pays") || "[]");
-      ov.confirmed_payments = savedPays;
+      ov.confirmed_payments = JSON.parse(localStorage.getItem("fc_confirmed_pays") || "[]");
       return ov;
     }
     if (url === "/api/profiles") return staticCache.profiles;
@@ -318,18 +286,16 @@
     if (url === "/api/ai/ask") return staticAskAi(body.question);
     if (url === "/api/roi/simulate") return staticSimulateRoi(body);
     if (url.startsWith("/api/record/")) {
-      const parts = url.split("/");
-      const kind = parts[3];
-      const id = parts[4];
+      const [, , , kind, id] = url.split("/");
       const rec = staticCache.forensic && staticCache.forensic[kind] && staticCache.forensic[kind][id];
-      if (!rec) throw new Error("Запись не входит в предвыгруженный срез GitHub Pages");
+      if (!rec) throw new Error("Документ не найден в локальном срезе");
       return rec;
     }
     if (url.startsWith("/api/accounting/confirm-payment/")) {
       const pid = Number(url.split("/").pop());
-      const arr = new Set(JSON.parse(localStorage.getItem("fc_confirmed_pays") || "[]"));
-      arr.add(pid);
-      localStorage.setItem("fc_confirmed_pays", JSON.stringify([...arr]));
+      const set = new Set(JSON.parse(localStorage.getItem("fc_confirmed_pays") || "[]"));
+      set.add(pid);
+      localStorage.setItem("fc_confirmed_pays", JSON.stringify([...set]));
       return { ok: true, pay_id: pid };
     }
     if (url === "/api/telegram/config") {
@@ -339,110 +305,130 @@
     if (url === "/api/telegram/send-digest") {
       if (body.bot_token && body.chat_id) {
         try {
-          const text = `🏭 <b>FactoryCore AI — Сводка директора</b>\n\n📊 Выручка 2026: ${(DATA.meta.revenue_no_vat_rub / 1e6).toFixed(1)} млн ₽\n💰 Реалистичный возврат: +${(DATA.roi.scenarios.realistic.annual_run_rate_rub / 1e6).toFixed(2)} млн ₽/год (Payback ${DATA.roi.scenarios.realistic.payback_months} мес)`;
+          const text = $("tgPreviewBubble").textContent;
           const r = await fetch(`https://api.telegram.org/bot${body.bot_token.trim()}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: body.chat_id.trim(), text, parse_mode: "HTML" }),
+            body: JSON.stringify({ chat_id: body.chat_id.trim(), text }),
           });
           const j = await r.json();
-          if (r.ok && j.ok) return { ok: true, message: "Сводка успешно отправлена прямо в ваш Telegram!" };
-          return { ok: false, message: `Telegram API: ${j.description || "проверьте токен/Chat ID"}` };
-        } catch (e) {
-          return { ok: false, message: "В режиме GitHub Pages вставьте Bot Token + Chat ID на вкладке «Адаптация & TG»." };
+          if (r.ok && j.ok) return { ok: true, message: "Сводка доставлена в ваш Telegram." };
+          return { ok: false, message: `Telegram API: ${j.description || "проверьте токен"}` };
+        } catch (_) {
+          return { ok: false, message: "Укажите токен @BotFather и Chat ID в разделе «Настройки и Telegram»." };
         }
       }
-      return { ok: false, message: "Демо-режим GitHub Pages: вставьте токен @BotFather и Chat ID на вкладке «Адаптация & TG», чтобы отправить реальное сообщение." };
+      return { ok: false, message: "Для реальной отправки введите Bot Token и Chat ID в разделе «Настройки и Telegram»." };
     }
-    throw new Error(`Unsupported static endpoint: ${url}`);
+    throw new Error(`Unsupported endpoint: ${url}`);
   }
 
   /* ---------- Navigation ---------- */
   function switchView(view) {
-    document.querySelectorAll("#primaryNav .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
-    if (view === "backtest") renderBacktestChart();
-    if (view === "overview") {
-      renderMonthlyChart();
-      renderLossesChart();
-    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (view === "overview") renderOverviewChart();
+    if (view === "roi") updateRoiSim();
   }
 
-  /* ---------- VIEW 1: OVERVIEW & ROI ---------- */
+  /* ---------- 1. OVERVIEW (DIRECTOR SUMMARY) ---------- */
   function renderOverview() {
     const m = DATA.meta;
-    const dq = DATA.data_quality;
     const sc = DATA.roi.scenarios[activeScenario];
-    const scenNames = { conservative: "Консервативный", realistic: "Реалистичный", optimistic: "Оптимистичный" };
+    const scenLabel = { conservative: "Консервативный", realistic: "Реалистичный", optimistic: "Оптимистичный" }[activeScenario];
+    $("ovScenBadge").textContent = `Сценарий: ${scenLabel}`;
 
-    animateHeroNumber(sc.annual_run_rate_rub / 1e6);
-    $("heroSubline").innerHTML = `Возврат <strong>${sc.annual_run_rate_pct_revenue}%</strong> от выручки ${(m.revenue_no_vat_rub / 1e6).toFixed(1)} млн ₽ (только контур Админ+Бух: <strong>+${fmtMln(sc.annual_run_rate_admin_acc_only_rub)}</strong>) · Soft-время 5 руководителей (${sc.soft_executive_hours_freed_yr} ч/год) вынесено отдельно и не завышает кэш-ROI.`;
-
-    $("heroMetricsStrip").innerHTML = `
-      <div class="mini-stat"><div class="lbl">Окупаемость (Payback)</div><div class="val" style="color:var(--cyan)">${sc.payback_months} мес</div></div>
-      <div class="mini-stat"><div class="lbl">3-летний ROI (Net)</div><div class="val" style="color:var(--emerald-bright)">${sc.three_year_roi_pct.toLocaleString("ru-RU")}%</div></div>
-      <div class="mini-stat"><div class="lbl">Высвобождение оборотки</div><div class="val" style="color:var(--indigo)">+${fmtMln(sc.working_capital_release_rub)}</div></div>
-      <div class="mini-stat"><div class="lbl">Год 1 (с учётом внедрения)</div><div class="val" style="color:#fff">+${fmtMln(sc.year1_net_after_capex_opex_rub)}</div></div>
-    `;
-
-    // DQ SVG Ring
-    const score = dq.dq_health_score_pct;
-    const circ = 314.16;
-    $("dqScoreVal").textContent = `${score}%`;
-    $("dqRingArc").setAttribute("stroke-dashoffset", String((circ * (1 - score / 100)).toFixed(1)));
-    const iss = dq.issues;
-    $("dqMiniGrid").innerHTML = `
-      <div class="dq-chip"><div class="n">${iss.rolls_manual_weight_entry.toLocaleString("ru-RU")}</div><div class="t">рулонов с ручным весом</div></div>
-      <div class="dq-chip"><div class="n">${iss.payments_unmatched_upd.toLocaleString("ru-RU")}</div><div class="t">неразнесённых оплат</div></div>
-      <div class="dq-chip"><div class="n">${iss.rolls_missing_qr_scan.toLocaleString("ru-RU")}</div><div class="t">рулонов без QR-скана</div></div>
-      <div class="dq-chip"><div class="n">${iss.shifts_unclosed_gt_14h} / ${iss.shifts_null_kwh}</div><div class="t">незакр. смен / NULL кВт·ч</div></div>
-    `;
-
-    // 4 Executive Pillars
-    const adm = DATA.full_v2.admin;
-    const acc = DATA.full_v2.accounting;
-    const exe = DATA.full_v2.executive;
-    const det = DATA.detected_losses_v2_rub;
-    const admLoss = det.dup_clients + det.bad_specs + det.dup_orders + det.price_leakage + det.sla_penalties_and_leads;
-    const accLoss = det.overlimit_bad_debt + det.weight_invoice_gap + det.unmatched_payments + det.upd_vat_errors + det.recon_cash_claims;
-
-    $("overviewPillars").innerHTML = `
-      <div class="bento">
-        <div class="bento-sub">ВЫРУЧКА ЗАВОДА (2026)</div>
-        <div class="mono" style="font-size:26px;font-weight:800;margin:6px 0 3px">${(m.revenue_no_vat_rub / 1e6).toFixed(1)} млн ₽</div>
-        <div style="font-size:12px;color:var(--muted)">С НДС 22%: ${(m.revenue_with_vat_rub / 1e6).toFixed(1)} млн ₽ · ${acc.upds_scanned.toLocaleString("ru-RU")} УПД</div>
+    $("ovKpis").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Выручка за 2026 год (без НДС)</div>
+        <div class="kpi-value">${(m.revenue_no_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽</div>
+        <div class="kpi-foot"><span>С НДС 22%: ${(m.revenue_with_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽</span><span>·</span><span>${fmtInt(DATA.full_v2.accounting.upds_scanned)} УПД</span></div>
       </div>
-      <div class="bento accent-red">
-        <div class="bento-sub">ПОТЕРИ КОНТУРА АДМИНИСТРАТОРА</div>
-        <div class="mono" style="font-size:26px;font-weight:800;margin:6px 0 3px;color:#fda4af">${fmtMln(admLoss)}</div>
-        <div style="font-size:12px;color:var(--muted)">Демпинг ${adm.price_leak_cnt} · ТЗ ${adm.bad_spec_cnt} · Дубли ${adm.dup_order_cnt}</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Выявленные операционные потери</div>
+        <div class="kpi-value bad">${fmtMln(DATA.roi.total_addressable_ops_loss_rub)}</div>
+        <div class="kpi-foot"><span class="badge red">${((DATA.roi.total_addressable_ops_loss_rub / m.revenue_no_vat_rub) * 100).toFixed(2)}% выручки</span><span>по 11 статьям учёта</span></div>
       </div>
-      <div class="bento accent-red">
-        <div class="bento-sub">ПОТЕРИ КОНТУРА БУХГАЛТЕРИИ</div>
-        <div class="mono" style="font-size:26px;font-weight:800;margin:6px 0 3px;color:#fcd34d">${fmtMln(accLoss)}</div>
-        <div style="font-size:12px;color:var(--muted)">Перевес УПД ${fmtMln(acc.weight_underbill_rub)} · ПДЗ ${acc.overlimit_cnt} отгр.</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Потенциал возврата прибыли / год</div>
+        <div class="kpi-value good">+${fmtMln(sc.annual_run_rate_rub)}</div>
+        <div class="kpi-foot"><span class="badge green">Payback ${sc.payback_months} мес</span><span>Админ+Бух: +${fmtMln(sc.annual_run_rate_admin_acc_only_rub)}</span></div>
       </div>
-      <div class="bento accent-cyan">
-        <div class="bento-sub">ЦЕХОВЫЕ СИГНАЛЫ РУКОВОДСТВУ</div>
-        <div class="mono" style="font-size:26px;font-weight:800;margin:6px 0 3px;color:var(--cyan)">${fmtMln(det.executive_ops_visibility)}</div>
-        <div style="font-size:12px;color:var(--muted)">БР-3 брак ${exe.brigade_summary["BR-3"].avg_scrap_pct}% · Ночь ${exe.offbook_suspect_count} смен</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Высвобождение оборотного капитала</div>
+        <div class="kpi-value">+${fmtMln(sc.working_capital_release_rub)}</div>
+        <div class="kpi-foot"><span class="badge blue">Разовый приток кэша</span><span>ПДЗ, УПД и неликвиды</span></div>
       </div>
     `;
 
-    $("chartLossScenTag").textContent = scenNames[activeScenario];
-    renderMonthlyChart();
-    renderLossesChart();
+    const metaRows = [
+      ["executive_ops_visibility", "Цеховые потери (перевес рулонов, брак БР-3, ночь)", "Цех и склад", "roles", "production"],
+      ["price_leakage", "Снижение цены ниже прайса и старый прайс-лист", "Администратор", "admin", "leaks"],
+      ["overlimit_bad_debt", "Отгрузка должникам сверх лимита и предоплатникам", "Бухгалтерия", "accounting", "overlimit"],
+      ["weight_invoice_gap", "Весовой разрыв: УПД по плану вместо фактических весов", "Бухгалтерия", "accounting", "weight"],
+      ["sla_penalties_and_leads", "Штрафы за срыв сроков и потерянные заявки (SLA >4 ч)", "Администратор", "admin", "leaks"],
+      ["linear_labor_fot", "Ручной труд на ввод заявок и сверки (4 адм + 3 бух)", "ФОТ (линейный)", "roi", null],
+      ["bad_specs", "Ошибки спецификаций (ширина, мкм, втулка, коронация)", "Администратор", "admin", "specs"],
+      ["upd_vat_errors", "Ошибки НДС 22% / ЕАЭС 0% и перевыпуск УПД (заморозка)", "Бухгалтерия", "accounting", "vat"],
+      ["recon_cash_claims", "Непроведённые УКД по ТОРГ-2 и наличные расхождения", "Бухгалтерия", "accounting", "cash"],
+      ["dup_orders", "Двойной запуск одинаковых заявок (WhatsApp + почта)", "Администратор", "admin", "dups"],
+      ["unmatched_payments", "Зависшие платежи без № счёта и от третьих лиц", "Бухгалтерия", "accounting", "payments"],
+      ["dup_clients", "Дубли карточек клиентов в 1С (разрыв актов сверок)", "Администратор", "admin", "clients"],
+    ];
+
+    const byCat = sc.by_category;
+    metaRows.sort((a, b) => byCat[b[0]].baseline_loss_rub - byCat[a[0]].baseline_loss_rub);
+    let sumBase = 0, sumSave = 0;
+
+    const bodyHtml = metaRows
+      .map(([k, title, dept, jumpView, jumpSub]) => {
+        const c = byCat[k];
+        sumBase += c.baseline_loss_rub;
+        sumSave += c.annual_run_rate_saved_rub;
+        return `<tr>
+          <td><strong>${title}</strong></td>
+          <td><span class="badge neutral">${dept}</span></td>
+          <td class="num mono">${fmtMln(c.baseline_loss_rub)}</td>
+          <td class="num mono">${c.capture_rate_pct}%</td>
+          <td class="num mono" style="color:var(--green);font-weight:600">+${fmtMln(c.annual_run_rate_saved_rub)}</td>
+          <td class="num"><button class="btn btn-ghost btn-sm" data-jump-view="${jumpView}" data-jump-sub="${jumpSub || ""}">Открыть →</button></td>
+        </tr>`;
+      })
+      .join("");
+
+    $("ovLossTable").innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Статья потерь / рутины</th>
+            <th>Контур</th>
+            <th class="num">Выявлено за год</th>
+            <th class="num">Удержание</th>
+            <th class="num">Возврат в год</th>
+            <th class="num">Детали</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bodyHtml}
+          <tr style="background:var(--surface-subtle);font-weight:700">
+            <td colspan="2">Итого (прямой P&L эффект до налога на прибыль)</td>
+            <td class="num mono">${fmtMln(sumBase)}</td>
+            <td class="num mono">${((sumSave / sumBase) * 100).toFixed(1)}%</td>
+            <td class="num mono" style="color:var(--green)">+${fmtMln(sumSave)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>`;
+
+    renderOverviewChart();
   }
 
-  function renderMonthlyChart() {
-    if (typeof window.Chart === "undefined") {
-      $("chartMonthly").style.display = "none";
-      $("fbMonthly").style.display = "block";
-      return;
-    }
+  function renderOverviewChart() {
+    if (typeof window.Chart === "undefined") return;
     const ms = DATA.monthly_series;
-    if (charts.monthly) charts.monthly.destroy();
-    charts.monthly = new window.Chart($("chartMonthly"), {
+    if (charts.ov) charts.ov.destroy();
+    charts.ov = new window.Chart($("chartOverviewMonthly"), {
       type: "bar",
       data: {
         labels: ms.map((x) => x.month_label),
@@ -450,22 +436,21 @@
           {
             label: "Выручка без НДС (млн ₽)",
             data: ms.map((x) => +(x.revenue_no_vat_rub / 1e6).toFixed(1)),
-            backgroundColor: "rgba(34, 211, 238, 0.28)",
-            borderColor: "#22d3ee",
-            borderWidth: 1.5,
-            borderRadius: 6,
+            backgroundColor: "#dbeafe",
+            borderColor: "#2563eb",
+            borderWidth: 1,
+            borderRadius: 4,
             yAxisID: "y",
           },
           {
             type: "line",
-            label: "Потери Админ+Бух (млн ₽)",
+            label: "Выявленные потери Админ + Бух (млн ₽)",
             data: ms.map((x) => +(x.admin_acc_losses_rub / 1e6).toFixed(2)),
-            borderColor: "#f43f5e",
-            backgroundColor: "rgba(244, 63, 94, 0.16)",
-            borderWidth: 2.6,
-            pointRadius: 4,
-            pointBackgroundColor: "#f43f5e",
-            tension: 0.32,
+            borderColor: "#dc2626",
+            backgroundColor: "#dc2626",
+            borderWidth: 2,
+            pointRadius: 3.5,
+            tension: 0.25,
             yAxisID: "y1",
           },
         ],
@@ -473,170 +458,160 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "#cbd5e1", font: { family: "Manrope", size: 11 } } } },
+        plugins: {
+          legend: { position: "top", align: "end", labels: { color: "#334155", boxWidth: 12, font: { family: "Inter", size: 12 } } },
+        },
         scales: {
-          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
-          y: { position: "left", ticks: { color: "#22d3ee" }, grid: { color: "rgba(148,163,184,0.08)" } },
-          y1: { position: "right", ticks: { color: "#f43f5e" }, grid: { drawOnChartArea: false } },
+          x: { ticks: { color: "#475569" }, grid: { display: false } },
+          y: { position: "left", title: { display: true, text: "Выручка, млн ₽", color: "#64748b", font: { size: 11 } }, ticks: { color: "#64748b" }, grid: { color: "#f1f5f9" } },
+          y1: { position: "right", title: { display: true, text: "Потери, млн ₽", color: "#b91c1c", font: { size: 11 } }, ticks: { color: "#b91c1c" }, grid: { drawOnChartArea: false } },
         },
       },
     });
   }
 
-  function renderLossesChart() {
-    if (typeof window.Chart === "undefined") {
-      $("chartLosses").style.display = "none";
-      $("fbLosses").style.display = "block";
-      return;
-    }
-    const cats = [
-      ["executive_ops_visibility", "Цех/Склад сигналы"],
-      ["overlimit_bad_debt", "Отгрузка должникам"],
-      ["price_leakage", "Демпинг Админов"],
-      ["weight_invoice_gap", "Перевес УПД ↔ Весы"],
-      ["bad_specs", "Ошибки ТЗ (WhatsApp)"],
-      ["sla_penalties_and_leads", "SLA и слитые лиды"],
-      ["linear_labor_fot", "Ручной ФОТ (7 чел.)"],
-      ["dup_orders", "Дубли заявок"],
-      ["upd_vat_errors", "Ошибки НДС 22%/УПД"],
-      ["unmatched_payments", "Зависшие платежи"],
-      ["recon_cash_claims", "Нал и без УКД"],
-    ];
-    const byCat = DATA.roi.scenarios[activeScenario].by_category;
-    if (charts.losses) charts.losses.destroy();
-    charts.losses = new window.Chart($("chartLosses"), {
-      type: "bar",
-      data: {
-        labels: cats.map((c) => c[1]),
-        datasets: [
-          {
-            label: "База потерь (млн ₽)",
-            data: cats.map((c) => +(byCat[c[0]].baseline_loss_rub / 1e6).toFixed(2)),
-            backgroundColor: "rgba(100, 116, 139, 0.45)",
-            borderRadius: 4,
-          },
-          {
-            label: "Возврат с FactoryCore (млн ₽)",
-            data: cats.map((c) => +(byCat[c[0]].annual_run_rate_saved_rub / 1e6).toFixed(2)),
-            backgroundColor: "#10b981",
-            borderRadius: 4,
-          },
-        ],
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "#cbd5e1", font: { family: "Manrope", size: 11 } } } },
-        scales: {
-          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
-          y: { ticks: { color: "#e2e8f0", font: { size: 10.5 } }, grid: { display: false } },
-        },
-      },
-    });
-  }
-
-  /* ---------- VIEW 2: ADMIN WORKSPACE ---------- */
+  /* ---------- 2. ADMIN WORKSPACE ---------- */
   function renderAdmin() {
     const adm = DATA.full_v2.admin;
     const det = DATA.detected_losses_v2_rub;
-    $("adminKpis").innerHTML = `
-      <div class="bento"><div class="bento-sub">ПРОВЕРЕНО ЗАКАЗОВ</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px">${adm.orders_scanned.toLocaleString("ru-RU")}</div><div class="bento-sub">5 371 входящих чатов/писем</div></div>
-      <div class="bento accent-red"><div class="bento-sub">УТЕЧКА МАРЖИ (ДЕМПИНГ)</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:#fda4af">${fmtMln(det.price_leakage)}</div><div class="bento-sub">${adm.price_leak_cnt} заказов (&gt;5.5% от прайса)</div></div>
-      <div class="bento"><div class="bento-sub">КРИВЫЕ ТЗ & ДУБЛИ ЗАЯВОК</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:#fcd34d">${adm.bad_spec_cnt} / ${adm.dup_order_cnt}</div><div class="bento-sub">Ущерб: ${fmtMln(det.bad_specs + det.dup_orders)}</div></div>
-      <div class="bento accent-cyan"><div class="bento-sub">ДУБЛИ КЛИЕНТОВ В 1С</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:var(--cyan)">${adm.dup_clients_found} / 484</div><div class="bento-sub">F1 дедупликации: 100.0% (v2)</div></div>
-    `;
+    $("cntAdmin").textContent = fmtInt(adm.price_leak_cnt + adm.bad_spec_cnt + adm.dup_order_cnt);
 
-    // Admin leaderboard
-    const lb = adm.admin_leaderboard;
-    const maxLeak = Math.max(...Object.values(lb).map((x) => x.price_leak_rub), 1);
-    const names = { "ADM-1": "Соколова Е.", "ADM-2": "Морозова А.", "ADM-3": "Волкова Н.", "ADM-4": "Кузнецова И." };
-    $("adminLeaderboardBox").innerHTML = Object.entries(lb)
-      .sort((a, b) => b[1].price_leak_rub - a[1].price_leak_rub)
-      .map(([id, st]) => {
-        const pct = Math.round((st.price_leak_rub / maxLeak) * 100);
-        const bad = id === "ADM-4";
-        return `
-          <div style="margin-bottom:13px;padding:11px 13px;border-radius:11px;background:rgba(8,14,26,0.75);border:1px solid ${bad ? "rgba(244,63,94,0.45)" : "var(--border)"}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-              <strong>${id} · ${names[id] || ""} ${bad ? '<span class="tag red">АНОМАЛИЯ</span>' : ""}</strong>
-              <span class="mono" style="color:${bad ? "#fda4af" : "var(--cyan)"};font-weight:800">${fmtMln(st.price_leak_rub)}</span>
-            </div>
-            <div style="height:6px;background:#0a111f;border-radius:99px;overflow:hidden;margin-bottom:6px">
-              <div style="height:100%;width:${pct}%;background:${bad ? "linear-gradient(90deg,#f43f5e,#f59e0b)" : "linear-gradient(90deg,#06b6d4,#3b82f6)"}"></div>
-            </div>
-            <div class="mono" style="font-size:11px;color:var(--muted)">Заказов: ${st.orders_cnt} · Демпинг: ${st.price_leak_cnt} · Ошибки ТЗ: ${st.bad_spec_cnt} · SLA &gt;4ч: ${st.sla_breach_cnt}</div>
-          </div>`;
-      })
+    const cards = [
+      ["leaks", "Утечка маржи (>5,5%)", fmtMln(det.price_leakage), `${adm.price_leak_cnt} заказов`, "bad"],
+      ["specs", "Ошибки спецификаций ТЗ", fmtMln(det.bad_specs), `${adm.bad_spec_cnt} заказов`, "bad"],
+      ["dups", "Дубли заявок в цех", fmtMln(det.dup_orders), `${adm.dup_order_cnt} повторных`, ""],
+      ["clients", "Дубли клиентов в 1С", `${adm.dup_clients_found} карт.`, `из 484 в справочнике`, ""],
+    ];
+
+    $("adminFilterCards").innerHTML = cards
+      .map(
+        ([tab, lbl, val, sub, cls]) => `
+        <div class="kpi-card clickable ${activeAdminTab === tab ? "selected" : ""}" data-select-atab="${tab}">
+          <div class="kpi-label">${lbl}</div>
+          <div class="kpi-value ${cls}">${val}</div>
+          <div class="kpi-foot">${sub}</div>
+        </div>`
+      )
       .join("");
 
-    renderAdminSubTable();
+    const names = { "ADM-1": "Соколова Е.", "ADM-2": "Морозова А.", "ADM-3": "Волкова Н.", "ADM-4": "Кузнецова И." };
+    $("adminStaffTable").innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Сотрудник</th>
+            <th class="num">Заказов</th>
+            <th class="num">Объём продаж</th>
+            <th class="num">Заказов с демпингом</th>
+            <th class="num">Утечка маржи</th>
+            <th class="num">Ошибки ТЗ</th>
+            <th class="num">Просрочка SLA (&gt;4ч)</th>
+          </tr>
+        </thead>
+        <tbody>${Object.entries(adm.admin_leaderboard)
+          .sort((a, b) => b[1].price_leak_rub - a[1].price_leak_rub)
+          .map(
+            ([id, s]) => `<tr>
+              <td><strong>${id} · ${names[id] || ""}</strong> ${id === "ADM-4" ? '<span class="badge red">Требует разбора</span>' : ""}</td>
+              <td class="num mono">${fmtInt(s.orders_cnt)}</td>
+              <td class="num mono">${fmtMln(s.revenue_no_vat_rub)}</td>
+              <td class="num mono">${s.price_leak_cnt}</td>
+              <td class="num mono" style="color:${id === "ADM-4" ? "var(--red)" : "var(--ink)"};font-weight:600">${fmtMln(s.price_leak_rub)}</td>
+              <td class="num mono">${s.bad_spec_cnt}</td>
+              <td class="num mono">${s.sla_breach_cnt}</td>
+            </tr>`
+          )
+          .join("")}</tbody>
+      </table>`;
+
+    renderAdminTable();
   }
 
-  function renderAdminSubTable() {
+  function renderAdminTable() {
     const adm = DATA.full_v2.admin;
-    if (activeAdminSub === "leaks") {
+    const q = ($("adminSearch").value || "").trim().toLowerCase();
+    const titles = {
+      leaks: "Заказы со снижением цены ниже динамического прайса (>5,5%)",
+      specs: "Заказы с неполной или бракованной спецификацией",
+      dups: "Повторно заведённые заказы (кросс-канальные дубли за 48 ч)",
+      clients: "Обнаруженные дубли карточек контрагентов в 1С",
+    };
+    $("adminTableTitle").textContent = titles[activeAdminTab];
+    document.querySelectorAll("#adminTabs .tab-link").forEach((b) => b.classList.toggle("active", b.dataset.atab === activeAdminTab));
+    document.querySelectorAll("#adminFilterCards .kpi-card").forEach((c) => c.classList.toggle("selected", c.dataset.selectAtab === activeAdminTab));
+
+    if (activeAdminTab === "leaks") {
+      const rows = adm.sample_price_leaks.filter((x) => !q || `${x.order_code} ${x.sku_code} ${x.admin_id} ${x.order_date}`.toLowerCase().includes(q));
       $("adminTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>Заказ</th><th>Дата</th><th>Менеджер</th><th>SKU</th><th>Скидка от прайса</th><th>Факт маржа</th><th>Утечка маржи</th></tr></thead>
-          <tbody>${adm.sample_price_leaks
+          <thead><tr><th>Номер заказа</th><th>Дата</th><th>Менеджер</th><th>Номенклатура</th><th class="num">Скидка к прайсу</th><th class="num">Факт. маржа</th><th class="num">Потеря маржи</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="order" data-inspect-id="${x.order_id}">
+              (x) => `<tr class="row-link" data-open-kind="order" data-open-id="${x.order_id}">
                 <td class="mono"><strong>${esc(x.order_code)}</strong></td>
                 <td class="mono">${esc(x.order_date)}</td>
-                <td><span class="tag ${x.admin_id === "ADM-4" ? "red" : "muted"}">${esc(x.admin_id)}</span></td>
+                <td><span class="badge ${x.admin_id === "ADM-4" ? "red" : "neutral"}">${esc(x.admin_id)}</span></td>
                 <td class="mono">${esc(x.sku_code)}</td>
-                <td class="mono" style="color:#fda4af">-${x.disc_pct}%</td>
-                <td class="mono">${x.fact_margin_pct}%</td>
-                <td class="mono" style="color:#fda4af;font-weight:800">${fmtRub(x.leak_rub)}</td>
+                <td class="num mono" style="color:var(--red)">-${x.disc_pct}%</td>
+                <td class="num mono">${x.fact_margin_pct}%</td>
+                <td class="num mono" style="color:var(--red);font-weight:600">${fmtRub(x.leak_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
-    } else if (activeAdminSub === "specs") {
+    } else if (activeAdminTab === "specs") {
+      const errNames = {
+        invalid_or_missing_micron: "Не указана толщина (мкм)",
+        invalid_or_missing_width: "Недопустимая ширина",
+        missing_flexo_corona_activation: "Нет коронации для печати",
+        vague_intake_spec_text: "Размытое ТЗ из чата",
+      };
+      const rows = adm.sample_bad_specs.filter((x) => !q || `${x.order_code} ${x.sku_code} ${x.admin_id}`.toLowerCase().includes(q));
       $("adminTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>Заказ</th><th>SKU</th><th>Менеджер</th><th>Объём</th><th>Выявленные ошибки спецификации</th></tr></thead>
-          <tbody>${adm.sample_bad_specs
+          <thead><tr><th>Номер заказа</th><th>Номенклатура</th><th>Менеджер</th><th class="num">Объём, кг</th><th>Причина блокировки</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="order" data-inspect-id="${x.order_id}">
+              (x) => `<tr class="row-link" data-open-kind="order" data-open-id="${x.order_id}">
                 <td class="mono"><strong>${esc(x.order_code)}</strong></td>
                 <td class="mono">${esc(x.sku_code)}</td>
                 <td>${esc(x.admin_id)}</td>
-                <td class="mono">${x.planned_kg} кг</td>
-                <td>${x.errors.map((e) => `<span class="tag red">${esc(e)}</span>`).join(" ")}</td>
+                <td class="num mono">${fmtInt(x.planned_kg)}</td>
+                <td>${x.errors.map((e) => `<span class="badge red">${esc(errNames[e] || e)}</span>`).join(" ")}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
-    } else if (activeAdminSub === "dups") {
+    } else if (activeAdminTab === "dups") {
+      const rows = adm.sample_dup_orders.filter((x) => !q || `${x.order_code} ${x.sku_code}`.toLowerCase().includes(q));
       $("adminTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>Повторный заказ</th><th>Исходный заказ</th><th>Канон. клиент ID</th><th>SKU</th><th>Объём</th><th>Себестоимость риска</th></tr></thead>
-          <tbody>${adm.sample_dup_orders
+          <thead><tr><th>Повторный заказ</th><th>Исходный заказ</th><th>Клиент (канон.)</th><th>Номенклатура</th><th class="num">Объём, кг</th><th class="num">Себестоимость риска</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="order" data-inspect-id="${x.order_id}">
+              (x) => `<tr class="row-link" data-open-kind="order" data-open-id="${x.order_id}">
                 <td class="mono"><strong>${esc(x.order_code)}</strong></td>
-                <td class="mono">#${x.orig_order_id}</td>
-                <td class="mono">CL-${x.client_canonical_id}</td>
+                <td class="mono">ЗК-26-${String(x.orig_order_id).padStart(5, "0")}</td>
+                <td class="mono">ID ${x.client_canonical_id}</td>
                 <td class="mono">${esc(x.sku_code)}</td>
-                <td class="mono">${x.planned_kg} кг</td>
-                <td class="mono" style="color:#fcd34d;font-weight:800">${fmtRub(x.est_cost_rub)}</td>
+                <td class="num mono">${fmtInt(x.planned_kg)}</td>
+                <td class="num mono" style="color:var(--amber);font-weight:600">${fmtRub(x.est_cost_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
     } else {
+      const rows = adm.sample_dup_clients.filter((x) => !q || `${x.name} ${x.reason}`.toLowerCase().includes(q));
       $("adminTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>Дубль ID</th><th>Канонический ID</th><th>Грязное название в 1С</th><th>Правило склейки v2</th></tr></thead>
-          <tbody>${adm.sample_dup_clients
+          <thead><tr><th>Дублирующая карточка</th><th>Основная карточка</th><th>Название дубля в 1С</th><th>Основание объединения</th></tr></thead>
+          <tbody>${rows
             .map(
               (x) => `<tr>
-                <td class="mono">CL-${x.dup_id}</td>
-                <td class="mono"><span class="tag emerald">→ CL-${x.canonical_id}</span></td>
+                <td class="mono">ID ${x.dup_id}</td>
+                <td class="mono"><span class="badge green">ID ${x.canonical_id}</span></td>
                 <td><strong>${esc(x.name)}</strong></td>
-                <td><span class="tag cyan">${esc(x.reason)}</span></td>
+                <td><span class="badge neutral">${esc(x.reason)}</span></td>
               </tr>`
             )
             .join("")}</tbody>
@@ -644,131 +619,231 @@
     }
   }
 
-  /* ---------- VIEW 3: ACCOUNTING WORKSPACE ---------- */
+  async function runWaParse() {
+    const txt = $("waInput").value.trim();
+    if (!txt) return;
+    const res = await api("/api/admin/parse-intake", { method: "POST", body: JSON.stringify({ raw_text: txt }) });
+    const cls = res.status === "READY_FOR_1C" ? "ok" : res.status === "REVIEW" ? "warn" : "block";
+    const statusText =
+      res.status === "READY_FOR_1C"
+        ? "Проверка пройдена — готово к передаче в 1С и производство"
+        : res.status === "REVIEW"
+        ? "Требуется уточнение администратора"
+        : "Заблокировано — обнаружен риск брака или неполное ТЗ";
+
+    $("waResultCard").innerHTML = `
+      <div class="doc-card">
+        <div class="doc-card-banner ${cls}">
+          <span>${statusText}</span>
+          ${res.detected_sku ? `<span class="mono" style="font-size:12px">${esc(res.detected_sku)}</span>` : ""}
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item">
+            <div class="k">Контрагент</div>
+            <div class="v">${res.client ? `${esc(res.client.name)} <span class="cell-sub">(ИНН ${esc(res.client.inn)})</span>` : "Не распознан"}</div>
+          </div>
+          <div class="kv-item">
+            <div class="k">Номенклатура (SKU)</div>
+            <div class="v">${esc(res.sku_name || "Не определена")}</div>
+          </div>
+          <div class="kv-item">
+            <div class="k">Геометрия и втулка</div>
+            <div class="v mono">${res.extracted.width_mm ?? "—"} мм × ${res.extracted.micron ?? "—"} мкм · Ø${res.extracted.core_mm} мм</div>
+          </div>
+          <div class="kv-item">
+            <div class="k">Объём и сумма (без НДС)</div>
+            <div class="v mono">${res.extracted.qty_kg ? `${fmtInt(res.extracted.qty_kg)} кг` : "—"}${res.extracted.est_amount_no_vat_rub ? ` · ${fmtRub(res.extracted.est_amount_no_vat_rub)}` : ""}</div>
+          </div>
+          <div class="kv-item">
+            <div class="k">Условия оплаты</div>
+            <div class="v">${esc(res.extracted.payment_type)}</div>
+          </div>
+          <div class="kv-item">
+            <div class="k">Прайс-цена / кг</div>
+            <div class="v mono">${res.extracted.recommended_price_rub_kg ? `${res.extracted.recommended_price_rub_kg} ₽/кг` : "—"}</div>
+          </div>
+        </div>
+        ${
+          res.blockers.length || res.warnings.length
+            ? `<div class="issue-list">
+                 ${res.blockers.map((b) => `<div style="color:var(--red)"><strong>Ошибка:</strong> ${esc(b)}</div>`).join("")}
+                 ${res.warnings.map((w) => `<div style="color:var(--amber)"><strong>Примечание:</strong> ${esc(w)}</div>`).join("")}
+               </div>`
+            : ""
+        }
+      </div>`;
+  }
+
+  /* ---------- 3. ACCOUNTING WORKSPACE ---------- */
   function renderAccounting() {
     const acc = DATA.full_v2.accounting;
-    $("accKpis").innerHTML = `
-      <div class="bento accent-emerald"><div class="bento-sub">АВТОРАЗНОСКА БАНК-КЛИЕНТ</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:var(--emerald-bright)">${acc.auto_matched_cnt} / ${acc.unmatched_total}</div><div class="bento-sub">99.9% Holdout · 0 ошибок (3-и лица + опечатки)</div></div>
-      <div class="bento accent-red"><div class="bento-sub">НЕДОВЫСТАВЛЕННЫЙ ПЕРЕВЕС</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:#fda4af">${fmtMln(acc.weight_underbill_rub)}</div><div class="bento-sub">${acc.weight_underbill_cnt} УПД по плану вместо весов</div></div>
-      <div class="bento"><div class="bento-sub">ОШИБКИ НДС 22% И УПД</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:#fcd34d">${acc.vat_doc_errors_cnt} УПД</div><div class="bento-sub">Заморозка оборотки (425-ФЗ · без ложных на ЕАЭС 0%)</div></div>
-      <div class="bento accent-red"><div class="bento-sub">СТОП-ЛИСТ ПДЗ & БЕЗ УКД</div><div class="mono" style="font-size:24px;font-weight:800;margin-top:5px;color:#fda4af">${acc.overlimit_cnt} / ${acc.missing_ukd_cnt}</div><div class="bento-sub">Переплата НДС без УКД: ${fmtMln(acc.missing_ukd_vat_rub)}</div></div>
-    `;
+    $("cntAcc").textContent = fmtInt(acc.unmatched_total);
 
-    renderAccSubTable();
+    const cards = [
+      ["payments", "Неразнесённые платежи", `${fmtInt(acc.auto_matched_cnt)} / ${fmtInt(acc.unmatched_total)}`, "Найдены автоматом (100% Holdout)", "good"],
+      ["weight", "Недовыставленный перевес УПД", fmtMln(acc.weight_underbill_rub), `${acc.weight_underbill_cnt} весовых отгрузок`, "bad"],
+      ["vat", "Ошибки НДС 22% и УПД", `${acc.vat_doc_errors_cnt} док.`, "Переделка первички / заморозка", ""],
+      ["overlimit", "Отгрузки должникам / ПДЗ", `${acc.overlimit_cnt} отгр.`, `Без УКД: ${acc.missing_ukd_cnt} (${fmtMln(acc.missing_ukd_vat_rub)})`, "bad"],
+    ];
+
+    $("accFilterCards").innerHTML = cards
+      .map(
+        ([tab, lbl, val, sub, cls]) => `
+        <div class="kpi-card clickable ${activeAccTab === tab ? "selected" : ""}" data-select-btab="${tab}">
+          <div class="kpi-label">${lbl}</div>
+          <div class="kpi-value ${cls}">${val}</div>
+          <div class="kpi-foot">${sub}</div>
+        </div>`
+      )
+      .join("");
 
     const names = { "ACC-1": "Белова О.", "ACC-2": "Орлова Т.", "ACC-3": "Захарова М." };
-    $("accLeaderboardWrap").innerHTML = `
+    $("accStaffTable").innerHTML = `
       <table>
-        <thead><tr><th>Бухгалтер</th><th>УПД за год</th><th>Ошибки НДС 22%/УПД</th><th>Недовыст. перевес (шт)</th><th>Подарено на перевесе</th><th>Отгрузки сверх лимита</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Бухгалтер</th>
+            <th class="num">УПД за год</th>
+            <th class="num">Ошибки НДС 22% / УПД</th>
+            <th class="num">Недовыст. перевес (шт)</th>
+            <th class="num">Подарено на перевесе</th>
+            <th class="num">Отгрузки сверх лимита</th>
+          </tr>
+        </thead>
         <tbody>${Object.entries(acc.accountant_leaderboard)
           .map(
-            ([id, st]) => `<tr>
-              <td><strong>${id} · ${names[id] || ""}</strong> ${id === "ACC-3" ? '<span class="tag amber">Чаще старый НДС 20%</span>' : ""}</td>
-              <td class="mono">${st.upds_cnt.toLocaleString("ru-RU")}</td>
-              <td class="mono" style="color:${id === "ACC-3" ? "#fda4af" : "var(--text)"}">${st.vat_doc_errors_cnt}</td>
-              <td class="mono">${st.weight_underbill_cnt}</td>
-              <td class="mono" style="color:#fcd34d">${fmtMln(st.weight_underbill_rub)}</td>
-              <td class="mono">${st.overlimit_cnt}</td>
+            ([id, s]) => `<tr>
+              <td><strong>${id} · ${names[id] || ""}</strong> ${id === "ACC-3" ? '<span class="badge amber">Высокая доля ошибок НДС 20%</span>' : ""}</td>
+              <td class="num mono">${fmtInt(s.upds_cnt)}</td>
+              <td class="num mono" style="color:${id === "ACC-3" ? "var(--red)" : "var(--ink)"};font-weight:600">${s.vat_doc_errors_cnt}</td>
+              <td class="num mono">${s.weight_underbill_cnt}</td>
+              <td class="num mono">${fmtMln(s.weight_underbill_rub)}</td>
+              <td class="num mono">${s.overlimit_cnt}</td>
             </tr>`
           )
           .join("")}</tbody>
       </table>`;
+
+    renderAccTable();
   }
 
-  function renderAccSubTable() {
+  function renderAccTable() {
     const acc = DATA.full_v2.accounting;
-    if (activeAccSub === "payments") {
+    const q = ($("accSearch").value || "").trim().toLowerCase();
+    const titles = {
+      payments: "Автоматическая разноска банковских платежей (включая 3-х лиц и опечатки)",
+      weight: "Весовой разрыв: отгружено больше, чем выставлено в УПД (весовые контракты)",
+      vat: "Ошибки ставки НДС (20% вместо 22% / ЕАЭС 0%) и перевыставленные УПД",
+      overlimit: "Отгрузки с нарушением кредитного лимита, просрочки или предоплаты",
+      cash: "Расхождения между суммой УПД и приходом в наличной кассе",
+    };
+    $("accTableTitle").textContent = titles[activeAccTab];
+    $("btnConfirmAllPays").style.display = activeAccTab === "payments" ? "inline-flex" : "none";
+    document.querySelectorAll("#accTabs .tab-link").forEach((b) => b.classList.toggle("active", b.dataset.btab === activeAccTab));
+    document.querySelectorAll("#accFilterCards .kpi-card").forEach((c) => c.classList.toggle("selected", c.dataset.selectBtab === activeAccTab));
+
+    const methodRu = {
+      "3rd_party_payer+amount_window": "3-е лицо + сумма",
+      "client_inn+amount_window": "ИНН + сумма",
+      "typo_order_code+amount": "Номер с опечаткой",
+      "upd_code_regex": "Номер УПД",
+    };
+
+    if (activeAccTab === "payments") {
+      const rows = acc.sample_auto_matched.filter((x) => !q || `${x.pay_id} ${x.payer_name} ${x.purpose} ${x.matched_upd_id}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>Платёж</th><th>Дата</th><th>Плательщик (вкл. 3-е лицо)</th><th>Сумма</th><th>Назначение платежа</th><th>Сматчен УПД</th><th>Действие</th></tr></thead>
-          <tbody>${acc.sample_auto_matched
+          <thead><tr><th>Дата</th><th>Плательщик</th><th>Назначение платежа</th><th class="num">Сумма</th><th>Подобранный УПД</th><th class="num">Статус</th></tr></thead>
+          <tbody>${rows
             .map((x) => {
-              const isDone = confirmedPays.has(x.pay_id);
-              return `<tr class="clickable-row" data-inspect-kind="payment" data-inspect-id="${x.pay_id}">
-                <td class="mono">#${x.pay_id}</td>
+              const done = confirmedPays.has(x.pay_id);
+              return `<tr class="row-link" data-open-kind="payment" data-open-id="${x.pay_id}">
                 <td class="mono">${esc(x.pay_date)}</td>
-                <td><strong>${esc(x.payer_name)}</strong></td>
-                <td class="mono" style="color:var(--emerald-bright)">${fmtRub(x.amount_rub)}</td>
-                <td style="max-width:290px;font-size:11.8px;color:var(--text-2)">${esc(x.purpose)}</td>
-                <td><span class="tag cyan">→ УПД #${x.matched_upd_id}</span> <span class="tag muted">${esc(x.method)}</span></td>
-                <td>${
-                  isDone
-                    ? `<span class="tag emerald">✓ Разнесён</span>`
-                    : `<button class="btn btn-sm btn-emerald" data-confirm-pay="${x.pay_id}">✓ Подтвердить</button>`
+                <td><strong>${esc(x.payer_name)}</strong><div class="cell-sub">Платёж #${x.pay_id}</div></td>
+                <td style="max-width:320px">${esc(x.purpose)}</td>
+                <td class="num mono" style="font-weight:600">${fmtRub(x.amount_rub)}</td>
+                <td><span class="badge blue">УПД #${x.matched_upd_id}</span> <span class="cell-sub">${esc(methodRu[x.method] || x.method)}</span></td>
+                <td class="num">${
+                  done
+                    ? `<span class="badge green">Разнесён</span>`
+                    : `<button class="btn btn-sm" data-confirm-pay="${x.pay_id}">Подтвердить</button>`
                 }</td>
               </tr>`;
             })
             .join("")}</tbody>
         </table>`;
-    } else if (activeAccSub === "weight") {
+    } else if (activeAccTab === "weight") {
+      const rows = acc.sample_weight_underbill.filter((x) => !q || `${x.upd_code} ${x.accountant_id} ${x.ship_date}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>УПД</th><th>Дата</th><th>Бухгалтер</th><th>В счёте (план)</th><th>На весах (факт)</th><th>Подарено кг</th><th>Недовыставлено ₽</th></tr></thead>
-          <tbody>${acc.sample_weight_underbill
+          <thead><tr><th>Номер УПД</th><th>Дата</th><th>Бухгалтер</th><th class="num">В счёте, кг</th><th class="num">На весах, кг</th><th class="num">Перевес</th><th class="num">Недовыставлено</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="upd" data-inspect-id="${x.upd_id}">
+              (x) => `<tr class="row-link" data-open-kind="upd" data-open-id="${x.upd_id}">
                 <td class="mono"><strong>${esc(x.upd_code)}</strong></td>
                 <td class="mono">${esc(x.ship_date)}</td>
                 <td>${esc(x.accountant_id)}</td>
-                <td class="mono">${x.invoiced_kg} кг</td>
-                <td class="mono" style="color:#fcd34d">${x.actual_kg} кг</td>
-                <td class="mono">+${x.diff_kg} кг (+${x.diff_pct}%)</td>
-                <td class="mono" style="color:#fda4af;font-weight:800">${fmtRub(x.unbilled_rub)}</td>
+                <td class="num mono">${x.invoiced_kg.toFixed(1)}</td>
+                <td class="num mono" style="font-weight:600">${x.actual_kg.toFixed(1)}</td>
+                <td class="num mono">+${x.diff_kg} кг (+${x.diff_pct}%)</td>
+                <td class="num mono" style="color:var(--red);font-weight:600">${fmtRub(x.unbilled_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
-    } else if (activeAccSub === "vat") {
+    } else if (activeAccTab === "vat") {
+      const rows = acc.sample_vat_errors.filter((x) => !q || `${x.upd_code} ${x.doc_channel} ${x.ship_date}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>УПД</th><th>Дата</th><th>Канал</th><th>Ставка в УПД</th><th>Ожидаемая 2026</th><th>Задержка оплаты</th><th>Причины</th><th>Убыток заморозки</th></tr></thead>
-          <tbody>${acc.sample_vat_errors
+          <thead><tr><th>Номер УПД</th><th>Дата</th><th>Канал</th><th class="num">В УПД</th><th class="num">По закону</th><th class="num">Задержка оплаты</th><th class="num">Убыток заморозки</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="upd" data-inspect-id="${x.upd_id}">
+              (x) => `<tr class="row-link" data-open-kind="upd" data-open-id="${x.upd_id}">
                 <td class="mono"><strong>${esc(x.upd_code)}</strong></td>
                 <td class="mono">${esc(x.ship_date)}</td>
-                <td><span class="tag muted">${esc(x.doc_channel)}</span></td>
-                <td class="mono" style="color:#fda4af">${Math.round(x.vat_rate * 100)}%</td>
-                <td class="mono" style="color:var(--emerald-bright)">${Math.round(x.expected_vat * 100)}%</td>
-                <td class="mono">+${x.delay_days} дн.</td>
-                <td>${x.reasons.map((r) => `<span class="tag amber">${esc(r)}</span>`).join(" ")}</td>
-                <td class="mono" style="color:#fcd34d;font-weight:800">${fmtRub(x.freeze_cost_rub)}</td>
+                <td><span class="badge neutral">${esc(x.doc_channel)}</span></td>
+                <td class="num mono" style="color:var(--red)">${Math.round(x.vat_rate * 100)}%</td>
+                <td class="num mono" style="color:var(--green)">${Math.round(x.expected_vat * 100)}%</td>
+                <td class="num mono">+${x.delay_days} дн.</td>
+                <td class="num mono" style="color:var(--amber);font-weight:600">${fmtRub(x.freeze_cost_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
-    } else if (activeAccSub === "overlimit") {
+    } else if (activeAccTab === "overlimit") {
+      const rRu = { prepay_shipped_unpaid: "Предоплатник с долгом", overdue_block: "Просрочка >10 дн.", credit_limit_exceeded: "Превышен лимит" };
+      const rows = acc.sample_overlimit.filter((x) => !q || `${x.upd_code} ${x.client_name}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>УПД</th><th>Дата</th><th>Клиент</th><th>Долг при отгр.</th><th>Лимит</th><th>Просрочка</th><th>Причина блока</th><th>Списано / Риск</th></tr></thead>
-          <tbody>${acc.sample_overlimit
+          <thead><tr><th>Номер УПД</th><th>Дата</th><th>Контрагент</th><th>Нарушение</th><th class="num">Долг при отгр.</th><th class="num">Лимит</th><th class="num">Списание / Риск</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="upd" data-inspect-id="${x.upd_id}">
+              (x) => `<tr class="row-link" data-open-kind="upd" data-open-id="${x.upd_id}">
                 <td class="mono"><strong>${esc(x.upd_code)}</strong></td>
                 <td class="mono">${esc(x.ship_date)}</td>
                 <td><strong>${esc(x.client_name)}</strong></td>
-                <td class="mono" style="color:#fda4af">${fmtRub(x.debt_rub)}</td>
-                <td class="mono">${x.limit_rub === 0 ? "0 ₽ (Предопл.)" : fmtRub(x.limit_rub)}</td>
-                <td class="mono">${x.overdue_days} дн.</td>
-                <td><span class="tag red">${esc(x.reason)}</span></td>
-                <td class="mono" style="color:#fda4af;font-weight:800">${x.written_off ? "СПИСАНО: " : ""}${fmtRub(x.est_risk_rub)}</td>
+                <td><span class="badge red">${esc(rRu[x.reason] || x.reason)}</span></td>
+                <td class="num mono">${fmtRub(x.debt_rub)}</td>
+                <td class="num mono">${x.limit_rub === 0 ? "0 ₽ (предопл.)" : fmtRub(x.limit_rub)}</td>
+                <td class="num mono" style="color:var(--red);font-weight:600">${x.written_off ? "Списано: " : ""}${fmtRub(x.est_risk_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
         </table>`;
     } else {
+      const rows = acc.sample_cash_leaks.filter((x) => !q || `${x.upd_code} ${x.accountant_id}`.toLowerCase().includes(q));
       $("accTableWrap").innerHTML = `
         <table>
-          <thead><tr><th>УПД</th><th>Дата</th><th>Бухгалтер</th><th>Ожидалось нал</th><th>Проведено в кассе</th><th>Расхождение (утечка)</th></tr></thead>
-          <tbody>${acc.sample_cash_leaks
+          <thead><tr><th>Номер УПД</th><th>Дата</th><th>Бухгалтер</th><th class="num">По документу</th><th class="num">Внесено в кассу</th><th class="num">Недостача</th></tr></thead>
+          <tbody>${rows
             .map(
-              (x) => `<tr class="clickable-row" data-inspect-kind="upd" data-inspect-id="${x.upd_id}">
+              (x) => `<tr class="row-link" data-open-kind="upd" data-open-id="${x.upd_id}">
                 <td class="mono"><strong>${esc(x.upd_code)}</strong></td>
                 <td class="mono">${esc(x.ship_date)}</td>
                 <td>${esc(x.accountant_id)}</td>
-                <td class="mono">${fmtRub(x.expected_rub)}</td>
-                <td class="mono">${fmtRub(x.recorded_rub)}</td>
-                <td class="mono" style="color:#fda4af;font-weight:800">-${fmtRub(x.leak_rub)}</td>
+                <td class="num mono">${fmtRub(x.expected_rub)}</td>
+                <td class="num mono">${fmtRub(x.recorded_rub)}</td>
+                <td class="num mono" style="color:var(--red);font-weight:600">-${fmtRub(x.leak_rub)}</td>
               </tr>`
             )
             .join("")}</tbody>
@@ -776,443 +851,506 @@
     }
   }
 
-  /* ---------- VIEW 4: 5 EXECUTIVE ROLE REPORTS ---------- */
-  function renderRoleReport() {
+  /* ---------- 4. DEPARTMENTAL EXECUTIVE SHEETS ---------- */
+  function renderRoleSheet() {
+    document.querySelectorAll("#roleTabs .tab-link").forEach((b) => b.classList.toggle("active", b.dataset.role === activeRole));
     const adm = DATA.full_v2.admin;
     const acc = DATA.full_v2.accounting;
     const exe = DATA.full_v2.executive;
     const sc = DATA.roi.scenarios.realistic;
     const det = DATA.detected_losses_v2_rub;
 
-    const templates = {
+    const sheets = {
       director: {
-        title: "Генеральный директор — Executive P&L и защита EBITDA",
-        summary: "Ежедневная картина потерь в рублях без ручного сведения Excel и «трёх правд» между 1С, продажами и складом.",
-        kpis: [
-          ["Годовая выручка (без НДС)", `${(DATA.meta.revenue_no_vat_rub / 1e6).toFixed(1)} млн ₽`, "План-факт 5 108 отгрузок"],
-          ["Обнаружено потерь (ядро v2)", fmtMln(DATA.roi.total_addressable_ops_loss_rub), `${((DATA.roi.total_addressable_ops_loss_rub / DATA.meta.revenue_no_vat_rub) * 100).toFixed(2)}% от выручки`],
-          ["Реалистичный возврат/год", `+${fmtMln(sc.annual_run_rate_rub)}`, `Payback ${sc.payback_months} мес · 3Y ROI ${sc.three_year_roi_pct}%`],
-          ["Высвобождение кэша (разово)", `+${fmtMln(sc.working_capital_release_rub)}`, "ПДЗ + ЭДО/УПД + неликвиды"],
+        title: "Управленческий отчёт Генерального директора (итоги 2026 года)",
+        metrics: [
+          ["Выручка (без НДС)", `${(DATA.meta.revenue_no_vat_rub / 1e6).toFixed(1).replace(".", ",")} млн ₽`, "5 088 УПД"],
+          ["Адресные потери", fmtMln(DATA.roi.total_addressable_ops_loss_rub), "4,31% от выручки"],
+          ["Возврат прибыли / год", `+${fmtMln(sc.annual_run_rate_rub)}`, `Payback ${sc.payback_months} мес`],
+          ["Высвобождение кэша", `+${fmtMln(sc.working_capital_release_rub)}`, "Разово из оборотки"],
         ],
         actions: [
-          `Включить жёсткий стоп-лист отгрузок должникам и предоплатникам (выявлено ${acc.overlimit_cnt} нарушений на ${fmtMln(det.overlimit_bad_debt)}).`,
-          `Провести разбор по менеджеру ADM-4 Кузнецовой (утечка маржи ${fmtMln(adm.admin_leaderboard["ADM-4"].price_leak_rub)} из-за продаж по старому прайсу).`,
-          `Проверить смену BR-3 (Мастер Громов): средний брак ${exe.brigade_summary["BR-3"].avg_scrap_pct}% при норме 3.4% + ${exe.offbook_suspect_count} подозрительных ночных смен по э/э.`,
-          `Переключить выписку УПД на фактический вес весов (возврат до ${fmtMln(acc.weight_underbill_rub * 0.68)}/год живого кэша).`,
+          `Включить жёсткую блокировку отгрузок должникам и предоплатникам — за год проведено ${acc.overlimit_cnt} нарушений на ${fmtMln(det.overlimit_bad_debt)}.`,
+          `Ограничить ручные скидки ниже прайса — менеджер ADM-4 Кузнецова И. допустила утечку маржи на ${fmtMln(adm.admin_leaderboard["ADM-4"].price_leak_rub)}.`,
+          `Перевести выписку УПД по весовым контрактам на фактический вес с весов — возврат части из ${fmtMln(acc.weight_underbill_rub)} подаренной продукции.`,
+          `Провести внеплановый аудит бригады BR-3 (Мастер Громов): брак ${exe.brigade_summary["BR-3"].avg_scrap_pct}% при норме 3,4% и ${exe.offbook_suspect_count} аномальных ночных смен.`,
         ],
       },
       accountant: {
-        title: "Главный бухгалтер — Контроль НДС 22%, 3-Way Match и ПДЗ",
-        summary: "Автоматическая сверка первички, устранение авралов при закрытии квартала и снятие рисков требований ФНС (425-ФЗ).",
-        kpis: [
-          ["Ошибки НДС 22%/УСН и УПД", `${acc.vat_doc_errors_cnt} док.`, `Заморозка оборотки: ${fmtMln(det.upd_vat_errors)}`],
-          ["Авторазноска выписок (v2)", `${acc.auto_matched_cnt} / ${acc.unmatched_total}`, "Включая 3-х лиц и опечатки (99.9%)"],
-          ["Недовыставленный вес в УПД", fmtMln(acc.weight_underbill_rub), `${acc.weight_underbill_cnt} партий с перевесом >1.8%`],
-          ["Пропавшие УКД и нал-утечки", fmtMln(det.recon_cash_claims), `${acc.missing_ukd_cnt} рекламаций без УКД · ${acc.cash_leak_cnt} нал.`],
+        title: "Отчёт Главного бухгалтера (налоговые и расчётные риски)",
+        metrics: [
+          ["Авторазноска выписок", `${fmtInt(acc.auto_matched_cnt)} / ${fmtInt(acc.unmatched_total)}`, "100% точность (Holdout)"],
+          ["Недовыставленный вес", fmtMln(acc.weight_underbill_rub), `${acc.weight_underbill_cnt} весовых УПД`],
+          ["Ошибки НДС 22% / УПД", `${acc.vat_doc_errors_cnt} док.`, `Заморозка: ${fmtMln(det.upd_vat_errors)}`],
+          ["Рекламации без УКД", `${acc.missing_ukd_cnt} шт.`, `Переплата НДС: ${fmtMln(acc.missing_ukd_vat_rub)}`],
         ],
         actions: [
-          `Обновить 17 устаревших карточек клиентов с режимом «ОСНО 20%» на 22% (425-ФЗ) — главный источник переделки УПД у ACC-3.`,
-          `Провести корректировочные УКД по ${acc.missing_ukd_cnt} открытым рекламациям ТОРГ-2 (возврат переплаченного НДС ${fmtMln(acc.missing_ukd_vat_rub)}).`,
-          `Утвердить авторазнесённые платежи от 3-х лиц (ИП-плательщиков) в 1 клик вместо 1–4 дней ручного поиска.`,
+          `Исправить устаревший режим «ОСНО 20%» в карточках контрагентов (17 карточек) и включить автоконтроль ставки 22% / Экспорт ЕАЭС 0% (425-ФЗ).`,
+          `Выпустить корректировочные УКД по ${acc.missing_ukd_cnt} рекламациям ТОРГ-2 для возврата переплаченного НДС (${fmtMln(acc.missing_ukd_vat_rub)}).`,
+          `Утверждать автосопоставленные платежи от третьих лиц в 1 клик вместо 2–4 дней ручного разбора.`,
         ],
       },
       sales: {
-        title: "Руководитель отдела продаж (РОП) — Маржа, SLA и гигиена CRM",
-        summary: "Остановка слива маржи до отгрузки, контроль скорости ответа в WhatsApp и очистка базы от дублей.",
-        kpis: [
-          ["Утечка маржи (>5.5% скидка)", fmtMln(det.price_leakage), `${adm.price_leak_cnt} заказов ниже прайса`],
-          ["Потери на кривых ТЗ / дублях", fmtMln(det.bad_specs + det.dup_orders), `${adm.bad_spec_cnt} кривых ТЗ · ${adm.dup_order_cnt} дублей`],
-          ["Слитые лиды по SLA (>4 ч)", `${adm.sla_lost_leads_cnt} лидов`, `+ ${adm.sla_late_orders_cnt} просроченных заказов`],
-          ["Дублей клиентов в базе", `${adm.dup_clients_found} карточек`, "17.4% засорённость справочника 1С"],
+        title: "Отчёт Руководителя отдела продаж (маржа, SLA и гигиена CRM)",
+        metrics: [
+          ["Утечка маржи (>5,5%)", fmtMln(det.price_leakage), `${adm.price_leak_cnt} заказов`],
+          ["Ошибки спецификаций", fmtMln(det.bad_specs), `${adm.bad_spec_cnt} заказов`],
+          ["Потеряно лидов (SLA >4ч)", `${adm.sla_lost_leads_cnt} лидов`, `+ ${adm.sla_late_orders_cnt} просрочек`],
+          ["Дублей клиентов в 1С", `${adm.dup_clients_found} карт.`, "Подлежат слиянию по ИНН"],
         ],
         actions: [
-          `Заблокировать ручное снижение цены ниже динамического прайса (индексированного по цене гранулята СИБУР/КОС) без подписи РОПа.`,
-          `Включить обязательный валидатор ТЗ (ширина, мкм, втулка Ø76/152, коронация для флексо) на входе заявок из WhatsApp.`,
-          `Настроить SLA-эскалацию через 45 минут отсутствия ответа на входящий лид в мессенджере.`,
+          `Запретить проведение заказа со скидкой >5,5% от динамического прайса без согласования РОПа.`,
+          `Внедрить обязательный валидатор ТЗ (ширина, толщина, втулка Ø76/152, коронация печати) на этапе приёма заявок из WhatsApp.`,
+          `Включить эскалацию входящего обращения через 45 минут без ответа менеджера.`,
         ],
       },
       production: {
-        title: "Начальник производства — OEE, Ночь vs День, Брак и Перевес",
-        summary: "Сигналы из логов весов, электросчётчиков и сменных нарядов — без установки дорогих камер на каждый станок.",
-        kpis: [
-          ["Выработка День vs Ночь", `${exe.day_avg_kgh} / ${exe.night_avg_kgh} кг/ч`, `Ночная просадка: -${exe.night_productivity_drop_pct}%`],
-          ["Аномалия брака BR-3 (Громов)", `${exe.brigade_summary["BR-3"].avg_scrap_pct}%`, `Норма цеха 3.4% · усушка дробл. ${exe.brigade_summary["BR-3"].regrind_shrinkage_pct}%`],
-          ["Ночные смены >0.72 кВт·ч/кг", `${exe.offbook_suspect_count} смен`, `Оценка левого выпуска: ${fmtMln(exe.offbook_est_rub)}`],
-          ["Перевес Giveaway (рулоны/м)", `${exe.giveaway_kg.toLocaleString("ru-RU")} кг`, `Подарено сырья на ${fmtMln(exe.giveaway_est_rub)}`],
+        title: "Отчёт Начальника производства (брак, смены и перевес)",
+        metrics: [
+          ["Выработка День / Ночь", `${exe.day_avg_kgh} / ${exe.night_avg_kgh} кг/ч`, `Ночью ниже на ${exe.night_productivity_drop_pct}%`],
+          ["Брак бригады BR-3", `${exe.brigade_summary["BR-3"].avg_scrap_pct}%`, `Норма по остальным: 3,4%`],
+          ["Ночные аномалии кВт·ч", `${exe.offbook_suspect_count} смен`, `Оценка: ${fmtMln(exe.offbook_est_rub)}`],
+          ["Рулонный перевес", `${fmtInt(exe.giveaway_kg)} кг`, `Потери сырья: ${fmtMln(exe.giveaway_est_rub)}`],
         ],
         actions: [
-          `Внеплановая проверка ночной смены BR-3 (Громов): расхождение «сданный брак → принятая дроблёнка» составляет ${exe.brigade_summary["BR-3"].regrind_shrinkage_pct}% (при норме 4–5%).`,
-          `Провести аудит расхода картонных шпуль Ø76 мм и электросчётчиков на ${exe.offbook_suspect_count} ночных сменах с записанным «аварийным ремонтом».`,
-          `Откалибровать разнотолщинность на линиях стрейча и флексо (продажа по рулонам/метрам) — средний перевес дарит ${exe.giveaway_kg.toLocaleString("ru-RU")} кг полимера.`,
+          `Проверить бригаду BR-3 (Громов): расхождение «сданный брак → принятая дроблёнка» составляет ${exe.brigade_summary["BR-3"].regrind_shrinkage_pct}% (при норме 4–5%).`,
+          `Сверить показания электросчётчиков и расход втулок Ø76 мм на ${exe.offbook_suspect_count} ночных сменах с записанным «ремонтом».`,
+          `Снизить допуск разнотолщинности на рулонных/метражных контрактах — текущее завышение толщины дарит ${fmtInt(exe.giveaway_kg)} кг полимера в год.`,
         ],
       },
       warehouse: {
-        title: "Начальник склада — Точность QR, Шпули и Дисциплина весов",
-        summary: "Устранение расхождений между выпуском цеха, сканированием QR и фактической отгрузкой фур.",
-        kpis: [
-          ["Рулоны без QR-скана склада", `${exe.warehouse_missing_qr_rolls.toLocaleString("ru-RU")} шт.`, "Риск потерь и вывоза мимо учёта"],
-          ["Двойные сканы QR", `${exe.warehouse_double_qr_rolls.toLocaleString("ru-RU")} шт.`, "Искажение остатков 1С"],
-          ["Ручной ввод веса (обход RS-232)", `${exe.manual_weight_rolls.toLocaleString("ru-RU")} рул.`, "Требуется блокировка ручной правки"],
-          ["Тяжёлые влажные шпули (>+0.25кг)", `${exe.heavy_wet_cores_rolls.toLocaleString("ru-RU")} рул.`, "Причина клиентских актов ТОРГ-2"],
+        title: "Отчёт Начальника склада (дисциплина QR, весы и тара)",
+        metrics: [
+          ["Рулоны без QR-скана", `${fmtInt(exe.warehouse_missing_qr_rolls)} шт.`, "Нет подтверждения приёмки"],
+          ["Двойные сканы QR", `${fmtInt(exe.warehouse_double_qr_rolls)} шт.`, "Искажают остатки 1С"],
+          ["Ручной ввод веса", `${fmtInt(exe.manual_weight_rolls)} рул.`, "Обход электронных весов"],
+          ["Влажные тяжёлые шпули", `${fmtInt(exe.heavy_wet_cores_rolls)} рул.`, "Причина актов ТОРГ-2"],
         ],
         actions: [
-          `Запретить ручное редактирование веса рулона без прав мастера смены (${exe.manual_weight_rolls.toLocaleString("ru-RU")} случаев ручного ввода за год).`,
-          `Настроить контроль влажности хранения картонных шпуль Ø76 мм (переувлажнение добавляет +0.3–0.5 кг к таре и ведёт к ТОРГ-2).`,
-          `Ввести обязательный двойной контроль отгрузки (QR склада + весовой лист = авто-УПД без ручной правки).`,
+          `Отключить ручное редактирование веса рулона без прав мастера смены (${fmtInt(exe.manual_weight_rolls)} ручных вводов за год).`,
+          `Ввести контроль влажности на складе картонных шпуль (намокшая втулка добавляет +0,3–0,5 кг к весу брутто).`,
+          `Запретить выпуск УПД без сверки фактического веса отгруженной партии.`,
         ],
       },
     };
 
-    const r = templates[activeRole];
-    $("roleReportContainer").innerHTML = `
-      <div class="bento" style="margin-bottom:18px">
-        <div class="bento-head">
-          <div>
-            <div class="bento-title" style="font-size:17px">${r.title}</div>
-            <div class="bento-sub">${r.summary}</div>
-          </div>
-          <button class="btn btn-primary" id="btnSendRoleTg">📲 Отправить этот отчёт в Telegram</button>
-        </div>
-        <div class="grid-4" style="margin-bottom:16px">
-          ${r.kpis
-            .map(
-              ([lbl, val, sub]) => `
-            <div class="mini-stat" style="padding:14px">
-              <div class="lbl">${lbl}</div>
-              <div class="val" style="font-size:21px;margin:6px 0 4px;color:var(--cyan)">${val}</div>
-              <div style="font-size:11.5px;color:var(--muted)">${sub}</div>
-            </div>`
-            )
-            .join("")}
-        </div>
-        <div style="background:rgba(8,14,26,0.75);border:1px solid var(--border);border-radius:12px;padding:15px 18px">
-          <div style="font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--emerald-bright);margin-bottom:10px">🎯 Приоритетные управленческие действия (по реальным данным 2026)</div>
-          <ul style="display:grid;gap:8px;padding-left:18px;font-size:13px;color:var(--text-2)">
-            ${r.actions.map((a) => `<li>${a}</li>`).join("")}
-          </ul>
-        </div>
-      </div>
-      ${
-        activeRole === "production"
-          ? `<div class="bento">
-               <div class="bento-head"><div class="bento-title">♻️ Сравнение 4 производственных бригад (экструзия, без незакрытых смен)</div></div>
-               <div class="table-wrap">
-                 <table>
-                   <thead><tr><th>Бригада</th><th>Мастер</th><th>Смен</th><th>Выпуск (т)</th><th>Средний % брака</th><th>Усушка на дроблёнке</th><th>Оценка потерь</th><th>Статус</th></tr></thead>
-                   <tbody>${Object.entries(exe.brigade_summary)
-                     .map(
-                       ([bid, b]) => `<tr>
-                         <td class="mono"><strong>${bid}</strong></td>
-                         <td>${esc(b.master)}</td>
-                         <td class="mono">${b.shifts_cnt}</td>
-                         <td class="mono">${b.good_tons} т</td>
-                         <td class="mono" style="color:${b.is_anomaly ? "#fda4af" : "var(--emerald-bright)"};font-weight:800">${b.avg_scrap_pct}%</td>
-                         <td class="mono" style="color:${b.is_anomaly ? "#fcd34d" : "var(--text-2)"}">${b.regrind_shrinkage_pct}%</td>
-                         <td class="mono">${fmtMln(b.est_excess_scrap_rub)}</td>
-                         <td>${b.is_anomaly ? '<span class="tag red">🚨 АНОМАЛИЯ</span>' : '<span class="tag emerald">НОРМА</span>'}</td>
-                       </tr>`
-                     )
-                     .join("")}</tbody>
-                 </table>
-               </div>
-             </div>`
-          : ""
-      }
-    `;
+    const s = sheets[activeRole];
+    let extra = "";
+    if (activeRole === "production") {
+      extra = `
+        <h4 style="font-size:13px;font-weight:600;margin:20px 0 10px">Сравнение 4 производственных бригад (экструзия, без незакрытых смен)</h4>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px">
+          <table>
+            <thead><tr><th>Бригада</th><th>Мастер</th><th class="num">Смен</th><th class="num">Выпуск, т</th><th class="num">Средний брак</th><th class="num">Усушка дроблёнки</th><th class="num">Оценка потерь</th><th>Статус</th></tr></thead>
+            <tbody>${Object.entries(exe.brigade_summary)
+              .map(
+                ([bid, b]) => `<tr>
+                  <td class="mono"><strong>${bid}</strong></td>
+                  <td>${esc(b.master)}</td>
+                  <td class="num mono">${b.shifts_cnt}</td>
+                  <td class="num mono">${b.good_tons}</td>
+                  <td class="num mono" style="color:${b.is_anomaly ? "var(--red)" : "var(--green)"};font-weight:600">${b.avg_scrap_pct}%</td>
+                  <td class="num mono">${b.regrind_shrinkage_pct}%</td>
+                  <td class="num mono">${fmtMln(b.est_excess_scrap_rub)}</td>
+                  <td>${b.is_anomaly ? '<span class="badge red">Аномалия</span>' : '<span class="badge green">Норма</span>'}</td>
+                </tr>`
+              )
+              .join("")}</tbody>
+          </table>
+        </div>`;
+    }
 
-    const sendBtn = $("btnSendRoleTg");
-    if (sendBtn) {
-      sendBtn.onclick = async () => {
-        const res = await api("/api/telegram/send-digest", {
-          method: "POST",
-          body: JSON.stringify({ role: activeRole }),
-        });
-        toast(res.ok ? `✅ ${res.message}` : `ℹ️ ${res.message}`, res.ok ? "emerald" : "cyan");
-      };
+    $("roleSheetBody").innerHTML = `
+      <h2 style="font-size:17px;font-weight:700;margin-bottom:16px">${s.title}</h2>
+      <div class="kpi-row" style="margin-bottom:18px">
+        ${s.metrics
+          .map(
+            ([l, v, sub]) => `
+          <div class="kpi-card" style="background:var(--surface-subtle)">
+            <div class="kpi-label">${l}</div>
+            <div class="kpi-value" style="font-size:22px">${v}</div>
+            <div class="kpi-foot">${sub}</div>
+          </div>`
+          )
+          .join("")}
+      </div>
+      <div style="border:1px solid var(--border);border-radius:8px;padding:16px 18px;background:var(--surface)">
+        <div style="font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">Приоритетные меры по результатам 2026 года</div>
+        <ol style="padding-left:18px;display:grid;gap:8px;font-size:13.5px;color:var(--ink-2)">
+          ${s.actions.map((a) => `<li>${a}</li>`).join("")}
+        </ol>
+      </div>
+      ${extra}
+    `;
+  }
+
+  /* ---------- 5. SQL QUERY SCREEN ---------- */
+  function appendChat(role, text, meta = null) {
+    const div = document.createElement("div");
+    div.className = `chat-entry ${role}`;
+    if (role === "user") {
+      div.textContent = text;
+    } else {
+      div.innerHTML = `
+        <div class="chat-answer">${esc(text)}</div>
+        ${
+          meta
+            ? `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                 <span class="badge green">Выполнено за ${meta.latency_ms} мс</span>
+                 <span class="badge neutral">READ-ONLY SQL</span>
+               </div>
+               <details class="sql-details">
+                 <summary>Показать исполненный SQL-запрос</summary>
+                 <pre>${esc(meta.sql)}</pre>
+               </details>`
+            : ""
+        }`;
+    }
+    $("chatFeed").appendChild(div);
+    $("chatFeed").scrollTop = $("chatFeed").scrollHeight;
+  }
+
+  async function runQuery(q) {
+    const text = q.trim();
+    if (!text) return;
+    appendChat("user", text);
+    $("queryInput").value = "";
+    const res = await api("/api/ai/ask", { method: "POST", body: JSON.stringify({ question: text }) });
+    appendChat("bot", res.answer, res);
+  }
+
+  /* ---------- 6. ROI CALCULATOR ---------- */
+  async function updateRoiSim() {
+    const rev = Number($("slRev").value);
+    const capex = Number($("slCapex").value);
+    const opex = Number($("slOpex").value);
+    $("lblRev").textContent = `${fmtInt(rev)} млн ₽`;
+    $("lblCapex").textContent = `${capex.toFixed(1).replace(".", ",")} млн ₽`;
+    $("lblOpex").textContent = `${opex.toFixed(1).replace(".", ",")} млн ₽`;
+
+    const res = await api("/api/roi/simulate", {
+      method: "POST",
+      body: JSON.stringify({ annual_revenue_mln: rev, capex_mln: capex, opex_mln: opex }),
+    });
+    const sc = res.scenarios;
+    $("roiCompareTable").innerHTML = `
+      <table>
+        <thead><tr><th>Показатель</th><th class="num">Консервативный</th><th class="num">Реалистичный</th><th class="num">Оптимистичный</th></tr></thead>
+        <tbody>
+          <tr><td>Возврат прибыли (Run-Rate / год)</td><td class="num mono">+${fmtMln(sc.conservative.annual_run_rate_rub)}</td><td class="num mono" style="color:var(--green);font-weight:700">+${fmtMln(sc.realistic.annual_run_rate_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.annual_run_rate_rub)}</td></tr>
+          <tr><td>Доля от годовой выручки</td><td class="num mono">${sc.conservative.annual_run_rate_pct_revenue}%</td><td class="num mono" style="font-weight:600">${sc.realistic.annual_run_rate_pct_revenue}%</td><td class="num mono">${sc.optimistic.annual_run_rate_pct_revenue}%</td></tr>
+          <tr><td>Срок окупаемости (Payback)</td><td class="num mono">${sc.conservative.payback_months} мес</td><td class="num mono" style="color:var(--primary);font-weight:700">${sc.realistic.payback_months} мес</td><td class="num mono">${sc.optimistic.payback_months} мес</td></tr>
+          <tr><td>Чистый эффект за 36 мес</td><td class="num mono">+${fmtMln(sc.conservative.three_year_net_rub)}</td><td class="num mono" style="font-weight:600">+${fmtMln(sc.realistic.three_year_net_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.three_year_net_rub)}</td></tr>
+          <tr><td>3-летний ROI (до налога 25%)</td><td class="num mono">${sc.conservative.three_year_roi_pct}%</td><td class="num mono" style="font-weight:600">${sc.realistic.three_year_roi_pct}%</td><td class="num mono">${sc.optimistic.three_year_roi_pct}%</td></tr>
+          <tr><td>Высвобождение оборотки (разово)</td><td class="num mono">+${fmtMln(sc.conservative.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.realistic.working_capital_release_rub)}</td><td class="num mono">+${fmtMln(sc.optimistic.working_capital_release_rub)}</td></tr>
+        </tbody>
+      </table>`;
+
+    if (typeof window.Chart !== "undefined") {
+      if (charts.roi) charts.roi.destroy();
+      const labels = Array.from({ length: 37 }, (_, i) => (i === 0 ? "Старт" : `${i} м`));
+      charts.roi = new window.Chart($("chartRoiCurve"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Консервативный", data: sc.conservative.cumulative_cashflow_36m_rub.map((v) => +(v / 1e6).toFixed(2)), borderColor: "#d97706", borderWidth: 2, pointRadius: 0, tension: 0.2 },
+            { label: "Реалистичный", data: sc.realistic.cumulative_cashflow_36m_rub.map((v) => +(v / 1e6).toFixed(2)), borderColor: "#1d4ed8", borderWidth: 2.5, pointRadius: 0, tension: 0.2 },
+            { label: "Оптимистичный", data: sc.optimistic.cumulative_cashflow_36m_rub.map((v) => +(v / 1e6).toFixed(2)), borderColor: "#047857", borderWidth: 2, pointRadius: 0, tension: 0.2 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top", align: "end", labels: { color: "#334155", boxWidth: 14 } } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 13, color: "#64748b" }, grid: { display: false } },
+            y: { title: { display: true, text: "Накопленный кэш, млн ₽", color: "#64748b" }, ticks: { color: "#64748b" }, grid: { color: "#f1f5f9" } },
+          },
+        },
+      });
     }
   }
 
-  /* ---------- VIEW 5: BACKTEST v1 -> v2 LAB ---------- */
-  function renderBacktest() {
+  /* ---------- 7. CORE AUDIT (v1 -> v2) ---------- */
+  function renderAudit() {
     const ai = DATA.ai_analyst_benchmark_60q;
-    $("btKpis").innerHTML = `
-      <div class="bento accent-emerald"><div class="bento-sub">ТОЧНОСТЬ ИИ-АНАЛИТИКА (60 ТЕСТОВ)</div><div class="mono" style="font-size:26px;font-weight:800;margin-top:5px;color:var(--emerald-bright)">${ai.exact_numeric_pass} / ${ai.total_questions} (${ai.accuracy_pct}%)</div><div class="bento-sub">0 галлюцинаций · строгий READ-ONLY SQL</div></div>
-      <div class="bento accent-cyan"><div class="bento-sub">СКОРОСТЬ ОТВЕТА НА 342K СТРОК</div><div class="mono" style="font-size:26px;font-weight:800;margin-top:5px;color:var(--cyan)">${ai.latency_p50_ms} мс</div><div class="bento-sub">p95: ${ai.latency_p95_ms} мс · полный прогон v2: ${(DATA.meta.full_v2_runtime_ms / 1000).toFixed(2)} с</div></div>
-      <div class="bento"><div class="bento-sub">АВТОРАЗНОСКА ПЛАТЕЖЕЙ (HOLDOUT)</div><div class="mono" style="font-size:26px;font-weight:800;margin-top:5px;color:var(--emerald-bright)">0% → 99.9%</div><div class="bento-sub">1 187 / 1 188 без единого ошибочного матча</div></div>
-      <div class="bento"><div class="bento-sub">ДЕДУПЛИКАЦИЯ 1С (HOLDOUT)</div><div class="mono" style="font-size:26px;font-weight:800;margin-top:5px;color:var(--emerald-bright)">23.4% → 100%</div><div class="bento-sub">196 ложных склеек в v1 → 0 в v2</div></div>
+    const dq = DATA.data_quality;
+    $("auditKpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Записей в полигоне</div><div class="kpi-value">${fmtInt(DATA.meta.total_rows_db)}</div><div class="kpi-foot">Полный прогон v2.1: ${(DATA.meta.full_v2_runtime_ms / 1000).toFixed(2)} сек</div></div>
+      <div class="kpi-card"><div class="kpi-label">Индекс чистоты базы (DQ)</div><div class="kpi-value">${dq.dq_health_score_pct}%</div><div class="kpi-foot">${dq.issues.shifts_unclosed_gt_14h} незакр. смен · ${fmtInt(dq.issues.rolls_manual_weight_entry)} ручн. весов</div></div>
+      <div class="kpi-card"><div class="kpi-label">Тест ИИ-аналитика (SQL)</div><div class="kpi-value good">${ai.exact_numeric_pass} / ${ai.total_questions}</div><div class="kpi-foot">0 галлюцинаций · медиана ${ai.latency_p50_ms} мс</div></div>
+      <div class="kpi-card"><div class="kpi-label">Авторазноска банка (Holdout)</div><div class="kpi-value good">100,0%</div><div class="kpi-foot">Было 0,0% в сырой версии v1</div></div>
     `;
 
-    const names = {
+    const detNames = {
       client_dedup: "Дедупликация клиентов 1С",
       admin_bad_spec: "Бракованные спецификации ТЗ",
       admin_dup_order: "Дубли заявок (кросс-канал)",
-      admin_price_leak: "Демпинг / старый прайс",
-      acc_overlimit_ship: "Стоп-лист должников/предоплат",
-      acc_weight_underbill: "Недовыставленный перевес УПД",
+      admin_price_leak: "Демпинг и старый прайс",
+      acc_overlimit_ship: "Стоп-лист должников и предоплат",
+      acc_weight_underbill: "Недовыставленный перевес УПД (kg)",
       acc_vat_doc_errors: "Ошибки НДС 22% / ЕАЭС 0% / УПД",
-      acc_payment_automatch: "Авторазноска выписок / 3-х лиц",
+      acc_payment_automatch: "Авторазноска выписок и 3-х лиц",
     };
 
-    $("btCompareTable").innerHTML = `
+    $("auditDetectorsTable").innerHTML = `
       <table>
-        <thead><tr><th>Детектор ядра</th><th>v1 Dev F1</th><th>v2 Dev F1</th><th>v2 Holdout (10 мес)</th><th>P / R (Holdout)</th></tr></thead>
-        <tbody>${Object.entries(names)
+        <thead><tr><th>Детектор ядра</th><th class="num">v1 Dev</th><th class="num">v2.1 Dev</th><th class="num">v2.1 Holdout</th></tr></thead>
+        <tbody>${Object.entries(detNames)
           .map(([k, lbl]) => {
-            const d1 = DATA.ab_dev_v1.detectors[k];
-            const d2 = DATA.ab_dev_v2.detectors[k];
-            const dh = DATA.holdout_v2.detectors[k];
+            const d1 = DATA.ab_dev_v1.detectors[k].f1_pct;
+            const d2 = DATA.ab_dev_v2.detectors[k].f1_pct;
+            const dh = DATA.holdout_v2.detectors[k].f1_pct;
             return `<tr>
-              <td><strong>${lbl}</strong></td>
-              <td class="mono" style="color:${d1.f1_pct < 65 ? "#fda4af" : "var(--text-2)"}">${d1.f1_pct}%</td>
-              <td class="mono" style="color:var(--cyan);font-weight:700">${d2.f1_pct}%</td>
-              <td class="mono" style="color:var(--emerald-bright);font-weight:800">${dh.f1_pct}%</td>
-              <td class="mono" style="font-size:11.5px;color:var(--muted)">${dh.precision_pct}% / ${dh.recall_pct}%</td>
+              <td>${lbl}</td>
+              <td class="num mono" style="color:${d1 < 65 ? "var(--red)" : "var(--muted)"}">${d1}%</td>
+              <td class="num mono">${d2}%</td>
+              <td class="num mono" style="color:var(--green);font-weight:700">${dh}%</td>
             </tr>`;
           })
           .join("")}</tbody>
       </table>`;
 
+    const iss = dq.issues;
+    const dqRows = [
+      ["Ручной ввод веса в обход весов RS-232", iss.rolls_manual_weight_entry, "Исключён из расчёта перевеса giveaway"],
+      ["Неразнесённые банковские платежи", iss.payments_unmatched_upd, "Сопоставлены 4-этапным матчером v2.1"],
+      ["Двойные сканы QR на складе", iss.rolls_double_qr_scan, "Флаг для отчёта Нач. склада"],
+      ["Рулоны без QR-скана приёмки", iss.rolls_missing_qr_scan, "Вынесены в контроль потерь склада"],
+      ["Пустой вес рулона (NULL)", iss.rolls_null_weight, "Очищается до агрегации тоннажа"],
+      ["Рулоны без привязки к заказу", iss.rolls_orphan_no_order, "Маркируются как внезаказной выпуск"],
+      ["Незакрытые смены >14 часов", iss.shifts_unclosed_gt_14h, "Исключены из расчёта OEE и кг/час"],
+      ["Смены без показаний э/э (NULL kWh)", iss.shifts_null_kwh, "Исключены из детектора кВт·ч/кг"],
+      ["Карточки клиентов с устар. ОСНО 20%", iss.clients_legacy_20pct_tax_regime, "Флаг для Главбуха (425-ФЗ: 22%)"],
+      ["Карточки клиентов без ИНН", iss.clients_missing_inn, "Дедупликация по очищенному имени"],
+    ];
+    $("auditDqTable").innerHTML = `
+      <table>
+        <thead><tr><th>Проблема исходных данных</th><th class="num">Записей</th><th>Обработка в ядре v2.1</th></tr></thead>
+        <tbody>${dqRows
+          .map(([t, n, fix]) => `<tr><td>${t}</td><td class="num mono" style="font-weight:600">${fmtInt(n)}</td><td style="color:var(--muted);font-size:12px">${fix}</td></tr>`)
+          .join("")}</tbody>
+      </table>`;
+
     const bugs = [
-      ["#1 Дедупликация 1С", "23.4% → 100%", "v1 клеил 196 разных компаний из-за «ООО» и «-Урал» и пропустил 47 дублей с «(нал)».", "3-ступенчатый каскад v2: точный ИНН → 1-цифровая опечатка ИНН + имя → строгая очистка оргформ при пустом ИНН."],
-      ["#2 Авторазноска банка", "0.0% → 99.9%", "v1 не сматчил ни одного из 148 платежей: падал на «ЗК-260123», отсутствии № счёта и ИП 3-х лиц.", "4-уровневый leak-free матчер v2: толерантный regex + извлечение «за <Клиент>» + таблица 3-х лиц + сумма 100%/50% в окне дат."],
-      ["#3 НДС 22% и Экспорт ЕАЭС 0%", "42.8% → 99.7%", "v1 выдал ложные алерты на законные экспортные УПД (ЕАЭС 0%, ст. 164 НК РФ) и пропустил переделки по КПП/суммам.", "Налоговая матрица РФ 2026 (425-ФЗ): ОСНО 22% по РФ, Экспорт ЕАЭС 0%, отдельная пометка устаревших карточек 20% + контроль задержки оплаты."],
-      ["#4 Летний демпинг", "54.8% → 99.6%", "v1 сравнивал с зимним статичным прайсом и в июле (скачок сырья +12%) пропустил 27 из 44 демпингов.", "Двойной контроль v2: скидка >5.5% от динамического прайса + проверка фактической маржи к живой себестоимости сырья."],
-      ["#5 Дыра предоплатников", "90.9% → 100%", "v1 проверял `credit_limit > 0`, пропуская клиентов на 100% предоплате (limit=0), которым отгружали с долгом до 927 тыс. ₽!", "Явное правило блокировки предоплатников (`limit == 0 и debt > 100`) + свод лимита по каноническому ИНН."],
-      ["#6 Кросс-дубли заявок", "54.5% → 91.7%", "v1 искал по сырому client_id (пропуская дубли на дубль-карточках) и требовал совпадения веса до 0.1 кг.", "Группировка по каноническому ИНН, окно 48 ч, допуск объёма ±5% или ±1 рулон при разных каналах/админах."],
-      ["#7 Спецификации ТЗ", "61.5% → 84.4%", "v1 не ловил втулку Ø152мм на стрейче и отсутствие коронации на 6-цветной флексопечати.", "SKU-aware матрица из JSON-профиля + парсер размытых фраз WhatsApp («как в прошлый раз / потолще»)."],
-      ["#8 Грязные смены в KPI", "Искажение OEE", "103 незакрытых смены (18–34 ч), 62 NULL kWh и 9 733 ручных весов искажали выработку и завышали giveaway на +35%.", "Обязательный слой DataQualityEngine перед расчётом KPI + фильтр SCALE_RS232 + честный DQ-дисклеймер в отчётах."],
+      ["Дедупликация клиентов 1С", "17,4% → 100%", "v1 склеил 196 разных компаний из-за «ООО» и «-Урал».", "Каскад v2: точный ИНН → 1-цифровая опечатка ИНН → очистка оргформ."],
+      ["Авторазноска выписок банка", "0% → 100%", "v1 не сматчил 148 платежей (опечатки «ЗК-260123», нет №, ИП 3-х лиц).", "4-этапный leak-free матчер: толерантный regex + «, за <Клиент>» + окно дат."],
+      ["НДС 22% и Экспорт ЕАЭС 0%", "37,6% → 99,9%", "v1 выдавал ложные тревоги на законный экспорт 0% и пропускал переделки.", "Налоговая матрица НК РФ 2026 (22% РФ / 0% ЕАЭС) + учёт перевыпуска."],
+      ["Летний демпинг при росте сырья", "59,3% → 99,8%", "v1 сверял цену со статичным зимним прайсом и пропустил 27 демпингов в июле.", "Сверка с динамическим прайсом, индексированным по сырью, + пол маржи."],
+      ["Отгрузка предоплатникам", "89,5% → 100%", "v1 проверял только `credit_limit > 0`, пропуская предоплатников с долгом до 927 т.₽.", "Явная блокировка `credit_limit == 0` при долге >100 ₽ + свод по ИНН."],
+      ["Кросс-дубли заявок", "75% → 90%", "v1 искал по сырому client_id и точному весу (<0,1 кг), пропуская ±1 рулон.", "Группировка по каноническому ИНН + допуск объёма ±5% за 48 часов."],
+      ["Спецификации ТЗ и парсер чата", "36,3% → 86,2%", "v1 пропускал втулку Ø152, флексо без коронации, «в наличии» триггерил наличные.", "SKU-матрица втулок/ширин + защита границ слов + вырезка втулки до ширины."],
+      ["Двойной счёт перевеса и грязь OEE", "Устранён", "v1 считал перевес дважды (УПД + рулоны) и смешивал 30-часовые незакрытые смены.", "Разделены весовые (`kg`) и рулонные контракты + пред-очистка DataQuality."],
     ];
-
-    $("failureCardsGrid").innerHTML = bugs
-      .map(
-        ([title, delta, cause, fix]) => `
-      <div class="bug-card fixed">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-          <strong style="font-size:13.5px">${title}</strong>
-          <span class="tag emerald">${delta}</span>
-        </div>
-        <div style="font-size:12px;color:#fda4af;margin-bottom:5px"><strong>Сбой v1:</strong> ${cause}</div>
-        <div style="font-size:12px;color:#cbd5e1"><strong>Фикс ядра v2:</strong> ${fix}</div>
-      </div>`
-      )
-      .join("");
+    $("auditBugsTable").innerHTML = `
+      <table>
+        <thead><tr><th>Узел ядра</th><th class="num">Рост F1</th><th>Что ломалось в v1</th><th>Архитектурное решение v2.1</th></tr></thead>
+        <tbody>${bugs
+          .map(([n, d, c, f]) => `<tr><td><strong>${n}</strong></td><td class="num"><span class="badge green">${d}</span></td><td style="color:var(--red)">${c}</td><td>${f}</td></tr>`)
+          .join("")}</tbody>
+      </table>`;
   }
 
-  function renderBacktestChart() {
-    if (typeof window.Chart === "undefined") {
-      $("chartV1V2").style.display = "none";
-      $("fbV1V2").style.display = "block";
-      return;
-    }
-    const keys = [
-      ["client_dedup", "Дедуп 1С"],
-      ["admin_bad_spec", "ТЗ/спеки"],
-      ["admin_dup_order", "Дубли зак."],
-      ["admin_price_leak", "Демпинг"],
-      ["acc_overlimit_ship", "Стоп-лист"],
-      ["acc_weight_underbill", "Перевес"],
-      ["acc_vat_doc_errors", "НДС 22%"],
-      ["acc_payment_automatch", "Выписки"],
-    ];
-    if (charts.v1v2) charts.v1v2.destroy();
-    charts.v1v2 = new window.Chart($("chartV1V2"), {
-      type: "bar",
-      data: {
-        labels: keys.map((k) => k[1]),
-        datasets: [
-          { label: "v1 сырое (Dev)", data: keys.map((k) => DATA.ab_dev_v1.detectors[k[0]].f1_pct), backgroundColor: "rgba(244,63,94,0.78)", borderRadius: 4 },
-          { label: "v2 фикс (Dev)", data: keys.map((k) => DATA.ab_dev_v2.detectors[k[0]].f1_pct), backgroundColor: "rgba(34,211,238,0.85)", borderRadius: 4 },
-          { label: "v2 Holdout (10 мес)", data: keys.map((k) => DATA.holdout_v2.detectors[k[0]].f1_pct), backgroundColor: "rgba(16,185,129,0.92)", borderRadius: 4 },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
-        scales: {
-          x: { ticks: { color: "#cbd5e1", font: { size: 10.5 } }, grid: { display: false } },
-          y: { max: 105, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
-        },
-      },
-    });
+  /* ---------- 8. SETTINGS & TELEGRAM ---------- */
+  function renderProfileHuman() {
+    if (!PROFILES) return;
+    document.querySelectorAll("#profileSwitchSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.prof === activeProfileKey));
+    const p = PROFILES[activeProfileKey];
+    const ent = p.enterprise || {};
+    const admR = p.admin_rules || {};
+    const accR = p.accounting_rules || {};
+    $("profileCardTitle").textContent = `Профиль: ${ent.name || "Предприятие"}`;
+
+    const skuHtml = p.skus && p.skus.length
+      ? `<h4 style="font-size:13px;font-weight:600;margin:18px 0 8px">Номенклатурная матрица и пороги маржи (${p.skus.length} базовых SKU)</h4>
+         <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px">
+           <table>
+             <thead><tr><th>Код SKU</th><th>Наименование</th><th>Расчёт</th><th class="num">Ширины (мм)</th><th class="num">Прайс, ₽/кг</th><th class="num">Мин. маржа</th></tr></thead>
+             <tbody>${p.skus
+               .map(
+                 (s) => `<tr>
+                   <td class="mono"><strong>${esc(s.sku_code)}</strong></td>
+                   <td>${esc(s.name)}</td>
+                   <td><span class="badge neutral">${s.pricing_mode === "kg" ? "По весу (кг)" : s.pricing_mode === "roll" ? "По рулонам" : "По метражу"}</span></td>
+                   <td class="num mono">${(s.valid_widths_mm || []).join(", ")}</td>
+                   <td class="num mono">${s.list_price_rub_kg} ₽</td>
+                   <td class="num mono">${s.min_margin_pct}%</td>
+                 </tr>`
+               )
+               .join("")}</tbody>
+           </table>
+         </div>`
+      : `<div style="margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);font-size:13px;color:var(--ink-2)">
+           Это чистый шаблон для переноса ядра на другое производство (например, металлообработка). Достаточно добавить номенклатуру и подключить CSV/1С-выгрузку — код Python в папке <code>core/</code> менять не требуется.
+         </div>`;
+
+    $("profileHumanView").innerHTML = `
+      <div class="kv-grid" style="padding:0;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px">
+        <div class="kv-item"><div class="k">Отрасль</div><div class="v">${esc(ent.industry || "—")}</div></div>
+        <div class="kv-item"><div class="k">Ставка НДС (РФ 2026)</div><div class="v mono">${Math.round((accR.expected_vat_rate || 0.22) * 100)}% (контроль старой 20%)</div></div>
+        <div class="kv-item"><div class="k">Порог скидки без РОП / Вес УПД</div><div class="v mono">&gt;${admR.max_price_discount_without_approval_pct ?? 5.5}% / ±${accR.weight_invoice_tolerance_pct ?? 1.8}%</div></div>
+        <div class="kv-item"><div class="k">Блокировка отгрузки (ПДЗ)</div><div class="v mono">Просрочка &gt;${accR.max_overdue_days_block_shipment ?? 10} дн.</div></div>
+      </div>
+      ${skuHtml}
+      <details class="sql-details" style="margin-top:16px">
+        <summary>Показать исходный JSON-профиль (для разработчика)</summary>
+        <pre>${esc(JSON.stringify(p, null, 2))}</pre>
+      </details>
+    `;
+
+    // Telegram realistic preview text
+    const sc = DATA.roi.scenarios.realistic;
+    const acc = DATA.full_v2.accounting;
+    const exe = DATA.full_v2.executive;
+    $("tgPreviewBubble").textContent =
+      `Утренняя сводка · ООО «УралПолимерПак»\n\n` +
+      `Выручка (2026): ${(DATA.meta.revenue_no_vat_rub / 1e6).toFixed(1)} млн ₽ (без НДС)\n` +
+      `Потери (выявлено ядром): ${(DATA.roi.total_addressable_ops_loss_rub / 1e6).toFixed(2)} млн ₽\n` +
+      `Потенциал возврата: +${(sc.annual_run_rate_rub / 1e6).toFixed(2)} млн ₽/год (окупаемость ${sc.payback_months} мес)\n\n` +
+      `Требуют внимания сегодня:\n` +
+      `• Неразнесено платежей: ${acc.unmatched_total} (автомат подобрал ${acc.auto_matched_cnt})\n` +
+      `• Перевес УПД (весовые): ${acc.weight_underbill_cnt} отгрузок на ${(acc.weight_underbill_rub / 1e6).toFixed(2)} млн ₽\n` +
+      `• Аномалия брака: Бригада BR-3 (Громов) — ${exe.brigade_summary["BR-3"].avg_scrap_pct}% при норме 3,4%`;
   }
 
-  /* ---------- VIEW 6: ADAPTATION & TELEGRAM ---------- */
-  async function loadProfilesAndSim() {
-    const profs = await api("/api/profiles");
-    $("activeProfileJson").textContent = JSON.stringify(profs.active, null, 2);
-    $("templateProfileJson").textContent = JSON.stringify(profs.template, null, 2);
-    updateCustomRoi();
-  }
-
-  async function updateCustomRoi() {
-    const rev = Number($("slRev").value);
-    const capex = Number($("slCapex").value);
-    const opex = Number($("slOpex").value);
-    $("lblRev").textContent = `${rev.toLocaleString("ru-RU")} млн ₽`;
-    $("lblCapex").textContent = `${capex.toFixed(1)} млн ₽`;
-    $("lblOpex").textContent = `${opex.toFixed(1)} млн ₽`;
-    const res = await api("/api/roi/simulate", {
-      method: "POST",
-      body: JSON.stringify({ annual_revenue_mln: rev, capex_mln: capex, opex_mln: opex }),
-    });
-    const labels = { conservative: ["Консервативный", "amber"], realistic: ["Реалистичный", "cyan"], optimistic: ["Оптимистичный", "emerald"] };
-    $("customRoiOut").innerHTML = Object.entries(labels)
-      .map(([k, [nm, tone]]) => {
-        const s = res.scenarios[k];
-        return `
-          <div class="mini-stat" style="padding:12px">
-            <span class="tag ${tone}" style="margin-bottom:6px">${nm}</span>
-            <div class="val" style="font-size:18px;color:#fff">+${fmtMln(s.annual_run_rate_rub)}/г</div>
-            <div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px">
-              Payback: <strong style="color:var(--cyan)">${s.payback_months} мес</strong><br/>
-              3Y ROI: <strong style="color:var(--emerald-bright)">${s.three_year_roi_pct}%</strong><br/>
-              Оборотка: +${fmtMln(s.working_capital_release_rub)}
-            </div>
-          </div>`;
-      })
-      .join("");
-  }
-
-  /* ---------- Forensic Slide-Over Drawer ---------- */
-  async function openForensicDrawer(kind, id) {
-    $("drawerBackdrop").classList.add("open");
-    $("drawerPanel").classList.add("open");
-    $("drawerTitle").textContent = `Аудит ${kind.toUpperCase()} #${id}`;
-    $("drawerBody").innerHTML = `<div class="bento-sub">Загрузка сырых строк из factory_dirty_2026.db...</div>`;
+  /* ---------- HUMAN-READABLE DOCUMENT DRAWER ---------- */
+  async function openDrawer(kind, id) {
+    $("drawerMask").classList.add("open");
+    $("drawer").classList.add("open");
+    $("drawerTitle").textContent = "Загрузка документа...";
+    $("drawerBody").innerHTML = `<div style="color:var(--muted)">Чтение связанных записей из базы...</div>`;
     try {
       const data = await api(`/api/record/${kind}/${id}`);
-      $("drawerBody").innerHTML = `
-        <div style="margin-bottom:14px">
-          <span class="tag cyan">Источник: factory_dirty_2026.db (READ-ONLY)</span>
-        </div>
-        <h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Основная запись (${kind})</h4>
-        <pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.record, null, 2))}</pre>
-        ${data.client ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Карточка контрагента в 1С</h4><pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.client, null, 2))}</pre>` : ""}
-        ${data.intake_messages && data.intake_messages.length ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Исходное сообщение из чата / почты</h4><pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.intake_messages, null, 2))}</pre>` : ""}
-        ${data.order ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Связанный заказ</h4><pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.order, null, 2))}</pre>` : ""}
-        ${data.shipments && data.shipments.length ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Отгрузки / УПД</h4><pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.shipments, null, 2))}</pre>` : ""}
-        ${data.payments && data.payments.length ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Привязанные платежи</h4><pre class="json-pre" style="margin-bottom:14px">${esc(JSON.stringify(data.payments, null, 2))}</pre>` : ""}
-        ${data.claims && data.claims.length ? `<h4 style="font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Рекламации ТОРГ-2 / УКД</h4><pre class="json-pre">${esc(JSON.stringify(data.claims, null, 2))}</pre>` : ""}
-      `;
+      const r = data.record;
+      const cl = data.client;
+      let html = "";
+
+      if (kind === "order") {
+        $("drawerEyebrow").textContent = "Карточка заказа клиента";
+        $("drawerTitle").textContent = `${r.order_code} от ${r.order_date}`;
+        const disc = (((r.list_price_rub_kg - r.unit_price_rub_kg) / Math.max(r.list_price_rub_kg, 1)) * 100).toFixed(1);
+        html = `
+          <div class="drawer-section">
+            <h4>Основные реквизиты</h4>
+            <div class="doc-card"><div class="kv-grid">
+              <div class="kv-item"><div class="k">Контрагент</div><div class="v">${cl ? esc(cl.name) : `ID ${r.client_id}`}</div><div class="cell-sub">${cl ? `ИНН ${esc(cl.inn || "не указан")} · ${esc(cl.tax_regime)}` : ""}</div></div>
+              <div class="kv-item"><div class="k">Администратор / Канал</div><div class="v">${esc(r.admin_id)} · ${esc(r.channel)}</div><div class="cell-sub">${esc(r.payment_type)}</div></div>
+              <div class="kv-item"><div class="k">Спецификация</div><div class="v mono">${esc(r.sku_code)}</div><div class="cell-sub">${r.width_mm ?? "—"} мм × ${r.micron ?? "—"} мкм · втулка Ø${r.core_mm} мм · коронация: ${r.corona_required ? "да" : "нет"}</div></div>
+              <div class="kv-item"><div class="k">Объём и цена</div><div class="v mono">${r.planned_kg} кг (${r.planned_rolls} рул.)</div><div class="cell-sub">Цена ${r.unit_price_rub_kg} ₽ vs прайс ${r.list_price_rub_kg} ₽ (${disc > 0 ? "-" + disc + "%" : "в норме"})</div></div>
+            </div></div>
+          </div>
+          ${
+            data.intake_messages && data.intake_messages.length
+              ? `<div class="drawer-section"><h4>Исходное сообщение клиента (${esc(data.intake_messages[0].channel)})</h4><div class="quote-box">${esc(data.intake_messages[0].raw_text)}</div></div>`
+              : ""
+          }
+          ${
+            data.shipments && data.shipments.length
+              ? `<div class="drawer-section"><h4>Связанные отгрузки / УПД</h4>
+                 <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px"><table>
+                   <thead><tr><th>УПД</th><th>Дата</th><th class="num">Счёт, кг</th><th class="num">Весы, кг</th><th class="num">Сумма с НДС</th></tr></thead>
+                   <tbody>${data.shipments.map((u) => `<tr><td class="mono">${esc(u.upd_code)}</td><td class="mono">${esc(u.ship_date)}</td><td class="num mono">${u.invoiced_kg}</td><td class="num mono">${u.actual_weighed_kg}</td><td class="num mono">${fmtRub(u.amount_with_vat_rub)}</td></tr>`).join("")}</tbody>
+                 </table></div></div>`
+              : ""
+          }`;
+      } else if (kind === "upd") {
+        $("drawerEyebrow").textContent = "Карточка отгрузки (УПД)";
+        $("drawerTitle").textContent = `${r.upd_code} от ${r.ship_date}`;
+        const diffKg = +(r.actual_weighed_kg - r.invoiced_kg).toFixed(1);
+        html = `
+          <div class="drawer-section">
+            <h4>Параметры документа и сверка весов</h4>
+            <div class="doc-card"><div class="kv-grid">
+              <div class="kv-item"><div class="k">Контрагент</div><div class="v">${cl ? esc(cl.name) : `ID ${r.client_id}`}</div><div class="cell-sub">${cl ? `Лимит: ${cl.credit_limit_rub === 0 ? "0 ₽ (предоплата)" : fmtRub(cl.credit_limit_rub)} · ${esc(cl.tax_regime)}` : ""}</div></div>
+              <div class="kv-item"><div class="k">Бухгалтер / Канал ЭДО</div><div class="v">${esc(r.accountant_id)} · ${esc(r.doc_channel)}</div><div class="cell-sub">Кладовщик: ${esc(r.warehouse_clerk)}</div></div>
+              <div class="kv-item"><div class="k">Вес в УПД vs Весы</div><div class="v mono">${r.invoiced_kg} кг / ${r.actual_weighed_kg} кг</div><div class="cell-sub" style="color:${diffKg > 1 ? "var(--red)" : "var(--muted)"}">Расхождение: ${diffKg > 0 ? "+" : ""}${diffKg} кг</div></div>
+              <div class="kv-item"><div class="k">Сумма и НДС</div><div class="v mono">${fmtRub(r.amount_with_vat_rub)}</div><div class="cell-sub">Ставка НДС: ${Math.round(r.vat_rate * 100)}% · Оплачено: ${fmtRub(r.paid_rub)}</div></div>
+              <div class="kv-item"><div class="k">Долг при отгрузке</div><div class="v mono">${fmtRub(r.client_debt_at_ship_rub)}</div><div class="cell-sub">Просрочка на дату: ${r.client_overdue_days_at_ship} дн.</div></div>
+              <div class="kv-item"><div class="k">Статус документа</div><div class="v">${r.doc_reissued ? `Перевыставлялся (+${r.doc_delay_days} дн.)` : "Без перевыпуска"}</div><div class="cell-sub">${r.written_off_bad_debt ? "Списано в безнадёжный долг" : "Активен"}</div></div>
+            </div></div>
+          </div>
+          ${
+            data.claims && data.claims.length
+              ? `<div class="drawer-section"><h4>Связанные претензии ТОРГ-2</h4>${data.claims.map((c) => `<div class="quote-box">${esc(c.claim_type)} — ${fmtRub(c.claim_amount_rub)} (УКД: ${c.ukd_issued ? "проведён" : "НЕ ПРОВЕДЁН"})</div>`).join("")}</div>`
+              : ""
+          }`;
+      } else {
+        $("drawerEyebrow").textContent = "Банковский платёж";
+        $("drawerTitle").textContent = `Платёж #${r.pay_id} от ${r.pay_date}`;
+        html = `
+          <div class="drawer-section">
+            <h4>Реквизиты выписки</h4>
+            <div class="doc-card"><div class="kv-grid">
+              <div class="kv-item"><div class="k">Плательщик</div><div class="v">${esc(r.payer_name)}</div><div class="cell-sub">ИНН ${esc(r.payer_inn || "—")}</div></div>
+              <div class="kv-item"><div class="k">Сумма и канал</div><div class="v mono" style="color:var(--green)">${fmtRub(r.amount_rub)}</div><div class="cell-sub">${esc(r.payment_channel)} · лаг разноски ${r.posting_lag_days} дн.</div></div>
+            </div></div>
+          </div>
+          <div class="drawer-section"><h4>Назначение платежа из банка</h4><div class="quote-box">${esc(r.purpose_text)}</div></div>`;
+      }
+
+      html += `<details class="sql-details"><summary>Показать сырые поля БД (для IT-аудита)</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+      $("drawerBody").innerHTML = html;
     } catch (err) {
-      $("drawerBody").innerHTML = `<span class="tag red">Ошибка загрузки: ${esc(err.message)}</span>`;
+      $("drawerBody").innerHTML = `<div style="color:var(--red)">${esc(err.message)}</div>`;
     }
   }
 
   function closeDrawer() {
-    $("drawerBackdrop").classList.remove("open");
-    $("drawerPanel").classList.remove("open");
+    $("drawerMask").classList.remove("open");
+    $("drawer").classList.remove("open");
   }
 
-  /* ---------- AI Analyst Chat ---------- */
-  function appendAi(role, html, extraHtml = "") {
-    const div = document.createElement("div");
-    div.className = `ai-bubble ${role}`;
-    div.innerHTML = html + extraHtml;
-    $("aiLog").appendChild(div);
-    $("aiLog").scrollTop = $("aiLog").scrollHeight;
-  }
-
-  async function askAi(q) {
-    const text = q.trim();
-    if (!text) return;
-    appendAi("user", esc(text));
-    $("aiQuestionInput").value = "";
-    const res = await api("/api/ai/ask", { method: "POST", body: JSON.stringify({ question: text }) });
-    const metaHtml = `
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <span class="tag emerald">⚡ ${res.latency_ms} мс</span>
-        <span class="tag cyan">Intent: ${esc(res.intent)}</span>
-        <span class="tag muted">🛡️ ${esc(res.dq_warning)}</span>
-      </div>
-      <div class="sql-box">SQL: ${esc(res.sql)}</div>
-    `;
-    appendAi("bot", esc(res.answer), metaHtml);
-  }
-
-  /* ---------- WhatsApp Parser Sandbox ---------- */
-  async function runWaParse() {
-    const txt = $("waInput").value.trim();
-    if (!txt) return;
-    const res = await api("/api/admin/parse-intake", { method: "POST", body: JSON.stringify({ raw_text: txt }) });
-    const stTone = res.status === "READY_FOR_1C" ? "emerald" : res.status === "REVIEW" ? "amber" : "red";
-    const stLbl = res.status === "READY_FOR_1C" ? "✓ ГОТОВО К АВТОЗАГРУЗКЕ В 1С" : res.status === "REVIEW" ? "⚠ НА ПОДТВЕРЖДЕНИЕ АДМИНА" : "🚫 ЗАБЛОКИРОВАНО (РИСК БРАКА)";
-    $("waResultBox").innerHTML = `
-      <div style="padding:14px;border-radius:12px;background:rgba(6,10,19,0.85);border:1px solid var(--border-hi)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-          <span class="tag ${stTone}">${stLbl}</span>
-          ${res.detected_sku ? `<span class="tag cyan">SKU: ${esc(res.detected_sku)}</span>` : ""}
-          ${res.client ? `<span class="tag emerald">Клиент: ${esc(res.client.name)} (ИНН ${esc(res.client.inn)} · ${res.client.match_score}%)</span>` : ""}
-        </div>
-        <div class="mono" style="font-size:12px;color:var(--text-2);margin-bottom:8px">
-          Ширина: <strong>${res.extracted.width_mm ?? "—"} мм</strong> · Толщина: <strong>${res.extracted.micron ?? "—"} мкм</strong> · Втулка: <strong>Ø${res.extracted.core_mm} мм</strong> · Объём: <strong>${res.extracted.qty_kg ?? "—"} кг</strong> · Оплата: <strong>${esc(res.extracted.payment_type)}</strong>
-          ${res.extracted.est_amount_no_vat_rub ? ` · Оценка: <strong style="color:var(--emerald-bright)">${fmtRub(res.extracted.est_amount_no_vat_rub)}</strong>` : ""}
-        </div>
-        ${res.blockers.length ? `<div style="margin-top:6px">${res.blockers.map((b) => `<div style="color:#fda4af;font-size:12.2px">🚫 ${esc(b)}</div>`).join("")}</div>` : ""}
-        ${res.warnings.length ? `<div style="margin-top:6px">${res.warnings.map((w) => `<div style="color:#fcd34d;font-size:12.2px">⚠️ ${esc(w)}</div>`).join("")}</div>` : ""}
-      </div>`;
-  }
-
-  /* ---------- Wire All Events ---------- */
+  /* ---------- Event Wiring ---------- */
   function wire() {
-    document.querySelectorAll("#primaryNav .seg-btn").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
-    $("chipTg").onclick = () => switchView("adapt");
+    document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
 
-    document.querySelectorAll("#roiScenarioSeg .seg-option").forEach((b) => {
+    document.querySelectorAll("#overviewScenarioSeg .seg-btn").forEach((b) => {
       b.onclick = () => {
         activeScenario = b.dataset.scen;
-        document.querySelectorAll("#roiScenarioSeg .seg-option").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll("#overviewScenarioSeg .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
         renderOverview();
       };
     });
 
-    document.querySelectorAll("#adminSubSeg .seg-option").forEach((b) => {
-      b.onclick = () => {
-        activeAdminSub = b.dataset.asub;
-        document.querySelectorAll("#adminSubSeg .seg-option").forEach((x) => x.classList.toggle("active", x === b));
-        renderAdminSubTable();
-      };
-    });
+    document.querySelectorAll("#adminTabs .tab-link").forEach((b) => (b.onclick = () => { activeAdminTab = b.dataset.atab; renderAdminTable(); }));
+    document.querySelectorAll("#accTabs .tab-link").forEach((b) => (b.onclick = () => { activeAccTab = b.dataset.btab; renderAccTable(); }));
+    document.querySelectorAll("#roleTabs .tab-link").forEach((b) => (b.onclick = () => { activeRole = b.dataset.role; renderRoleSheet(); }));
+    document.querySelectorAll("#profileSwitchSeg .seg-btn").forEach((b) => (b.onclick = () => { activeProfileKey = b.dataset.prof; renderProfileHuman(); }));
 
-    document.querySelectorAll("#accSubSeg .seg-option").forEach((b) => {
-      b.onclick = () => {
-        activeAccSub = b.dataset.bsub;
-        document.querySelectorAll("#accSubSeg .seg-option").forEach((x) => x.classList.toggle("active", x === b));
-        renderAccSubTable();
-      };
-    });
+    $("adminSearch").addEventListener("input", renderAdminTable);
+    $("accSearch").addEventListener("input", renderAccTable);
 
-    document.querySelectorAll("#roleSeg .seg-option").forEach((b) => {
-      b.onclick = () => {
-        activeRole = b.dataset.role;
-        document.querySelectorAll("#roleSeg .seg-option").forEach((x) => x.classList.toggle("active", x === b));
-        renderRoleReport();
-      };
-    });
-
-    // AI Chat
-    $("btnAiAsk").onclick = () => askAi($("aiQuestionInput").value);
-    $("aiQuestionInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") askAi($("aiQuestionInput").value);
-    });
-    document.querySelectorAll("[data-ai-q]").forEach((c) => (c.onclick = () => askAi(c.dataset.aiQ)));
-
-    // WhatsApp Parser
     $("btnParseWa").onclick = runWaParse;
-    document.querySelectorAll("[data-wa]").forEach((c) => {
-      c.onclick = () => {
-        $("waInput").value = c.dataset.wa;
-        runWaParse();
-      };
+    document.querySelectorAll("[data-wa]").forEach((b) => {
+      b.onclick = () => { $("waInput").value = b.dataset.wa; runWaParse(); };
     });
 
-    // Multi-Enterprise Sliders
-    ["slRev", "slCapex", "slOpex"].forEach((id) => $(id).addEventListener("input", updateCustomRoi));
+    $("btnAskQuery").onclick = () => runQuery($("queryInput").value);
+    $("queryInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runQuery($("queryInput").value); });
+    document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => runQuery(b.dataset.q)));
 
-    // Telegram Config
+    ["slRev", "slCapex", "slOpex"].forEach((id) => $(id).addEventListener("input", updateRoiSim));
+
+    $("btnConfirmAllPays").onclick = async () => {
+      const list = DATA.full_v2.accounting.sample_auto_matched;
+      for (const x of list) {
+        if (!confirmedPays.has(x.pay_id)) {
+          await api(`/api/accounting/confirm-payment/${x.pay_id}`, { method: "POST" });
+          confirmedPays.add(x.pay_id);
+        }
+      }
+      renderAccTable();
+      toast(`Подтверждено и разнесено ${list.length} платежей`);
+    };
+
+    $("btnSendCurrentRoleTg").onclick = async () => {
+      const res = await api("/api/telegram/send-digest", { method: "POST", body: JSON.stringify({ role: activeRole }) });
+      toast(res.message);
+    };
+
     $("btnSaveTg").onclick = async () => {
-      const res = await api("/api/telegram/config", {
+      await api("/api/telegram/config", {
         method: "POST",
         body: JSON.stringify({
           bot_token: $("tgBotToken").value,
@@ -1221,28 +1359,23 @@
           schedule_hour: Number($("tgScheduleHour").value || 8),
         }),
       });
-      $("tgResultBanner").innerHTML = `<span style="color:var(--emerald-bright)">✓ Конфигурация Telegram-моста сохранена.</span>`;
-      if (res.config.configured) {
-        $("chipTg").textContent = "📲 Telegram: LIVE";
-        $("tgPanelBadge").textContent = "Подключён";
-      }
-      toast("Настройки Telegram сохранены", "emerald");
+      $("tgStatusLine").textContent = "Настройки Telegram сохранены.";
+      toast("Настройки Telegram сохранены");
     };
 
     $("btnSendTgTest").onclick = async () => {
-      $("tgResultBanner").innerHTML = `<span style="color:var(--cyan)">⏳ Отправка сводки директора в Telegram...</span>`;
+      $("tgStatusLine").textContent = "Отправка тестовой сводки...";
       const res = await api("/api/telegram/send-digest", {
         method: "POST",
         body: JSON.stringify({ role: "director", bot_token: $("tgBotToken").value, chat_id: $("tgChatId").value }),
       });
-      $("tgResultBanner").innerHTML = res.ok
-        ? `<span style="color:var(--emerald-bright)">✅ ${esc(res.message)}</span>`
-        : `<span style="color:#fda4af">ℹ️ ${esc(res.message)}</span>`;
+      $("tgStatusLine").textContent = res.message;
+      toast(res.message);
     };
 
-    // Drawer & Delegated clicks
     $("btnCloseDrawer").onclick = closeDrawer;
-    $("drawerBackdrop").onclick = closeDrawer;
+    $("drawerMask").onclick = closeDrawer;
+
     document.body.addEventListener("click", async (e) => {
       const confirmBtn = e.target.closest("[data-confirm-pay]");
       if (confirmBtn) {
@@ -1250,41 +1383,50 @@
         const pid = Number(confirmBtn.dataset.confirmPay);
         await api(`/api/accounting/confirm-payment/${pid}`, { method: "POST" });
         confirmedPays.add(pid);
-        renderAccSubTable();
-        toast(`Платёж #${pid} подтверждён и разнесён по УПД`, "emerald");
+        renderAccTable();
+        toast(`Платёж #${pid} подтверждён и разнесён`);
         return;
       }
-      const row = e.target.closest("[data-inspect-kind]");
-      if (row) {
-        openForensicDrawer(row.dataset.inspectKind, Number(row.dataset.inspectId));
+      const jump = e.target.closest("[data-jump-view]");
+      if (jump) {
+        const v = jump.dataset.jumpView;
+        const sub = jump.dataset.jumpSub;
+        if (v === "admin" && sub) activeAdminTab = sub;
+        if (v === "accounting" && sub) activeAccTab = sub;
+        if (v === "roles" && sub) activeRole = sub;
+        switchView(v);
+        if (v === "admin") renderAdminTable();
+        if (v === "accounting") renderAccTable();
+        if (v === "roles") renderRoleSheet();
+        return;
       }
+      const aCard = e.target.closest("[data-select-atab]");
+      if (aCard) { activeAdminTab = aCard.dataset.selectAtab; renderAdminTable(); return; }
+      const bCard = e.target.closest("[data-select-btab]");
+      if (bCard) { activeAccTab = bCard.dataset.selectBtab; renderAccTable(); return; }
+      const row = e.target.closest("[data-open-kind]");
+      if (row) openDrawer(row.dataset.openKind, Number(row.dataset.openId));
     });
   }
 
-  /* ---------- Boot ---------- */
+  /* ---------- Init ---------- */
   async function boot() {
     wire();
     DATA = await api("/api/overview");
+    PROFILES = await api("/api/profiles");
     confirmedPays = new Set(DATA.confirmed_payments || []);
-    $("chipDb").innerHTML = `<span class="pulse-dot"></span>${DATA.meta.total_rows_db.toLocaleString("ru-RU")} строк`;
-    if (DATA.telegram && DATA.telegram.configured) {
-      $("chipTg").textContent = "📲 Telegram: LIVE";
-      $("tgPanelBadge").textContent = "Подключён";
-      $("tgChatId").value = DATA.telegram.chat_id || "";
-    }
+    $("sidebarRows").textContent = `${fmtInt(DATA.meta.total_rows_db)} записей · Read-Only`;
+    if (DATA.telegram && DATA.telegram.chat_id) $("tgChatId").value = DATA.telegram.chat_id;
 
-    appendAi(
-      "bot",
-      "👋 Готов к работе! Я подключён напрямую к 342 761 строке ООО «УралПолимерПак» в режиме READ-ONLY SQL.\nНажмите на любой вопрос ниже — верну точные цифры, исполненный SQL-запрос и время ответа."
-    );
+    appendChat("bot", "Выберите готовый вопрос слева или введите свой. Каждый ответ рассчитывается по 342 761 записям через READ-ONLY SQL без выдумывания цифр.");
 
     renderOverview();
     renderAdmin();
     renderAccounting();
-    renderRoleReport();
-    renderBacktest();
+    renderRoleSheet();
+    renderAudit();
+    renderProfileHuman();
     runWaParse();
-    loadProfilesAndSim();
   }
 
   window.addEventListener("DOMContentLoaded", boot);

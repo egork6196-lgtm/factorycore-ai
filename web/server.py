@@ -243,6 +243,13 @@ async def api_tg_digest(req: TelegramDigestReq):
             f"⚡ <b>Подозрительные ночные смены (кВт·ч/кг >0.72):</b> {exe['offbook_suspect_count']} смен\n"
             f"⚖️ <b>Перевес Giveaway (рулоны/метры):</b> {exe['giveaway_kg']:,.0f} кг (~{exe['giveaway_est_rub']/1e6:,.2f} млн ₽).",
         ),
+        "warehouse": (
+            "Отчёт Начальника склада",
+            f"📦 <b>Проанализировано рулонов:</b> {exe['rolls_analyzed']:,} шт.\n"
+            f"🏷️ <b>Скан-проблемы QR:</b> {exe['warehouse_double_qr_rolls']} двойных сканов, {exe['warehouse_missing_qr_rolls']} пропусков QR\n"
+            f"⚖️ <b>Ручной ввод веса (без автовесов):</b> {exe['manual_weight_rolls']} рул. | Тяжёлые/сырые втулки: {exe['heavy_wet_cores_rolls']} рул.\n"
+            f"🧹 <b>Индекс чистоты данных (DQ):</b> {rep['data_quality']['dq_health_score_pct']}%.",
+        ),
     }
     title, body = role_templates.get(req.role, role_templates["director"])
     ok, msg = await send_telegram_digest(title, body, bot_token=req.bot_token, chat_id=req.chat_id)
