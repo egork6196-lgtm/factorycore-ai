@@ -42,7 +42,7 @@ export function renderNodeCopilot(container, ctx) {
   const exe = ov.full_v2.executive;
   const scReal = ov.roi.scenarios.realistic;
 
-  // 'orbit' (Concepts 1+4) or 'sankey' (Concept 3 Fluid Money River)
+  const activeRoleId = session.id || session.roleId || "director";
   let viewMode = ctx.initialViewMode || "orbit";
   let aiClamped = true;
   let simRevenueMln = Math.round(ov.meta.revenue_no_vat_rub / 1e6);
@@ -396,10 +396,10 @@ export function renderNodeCopilot(container, ctx) {
       greeting: `Доброе утро, ${session.firstMiddle}`,
       sub: `${fmtTodayHeader(today.meta.as_of_time)} · ИИ-купол поверх 1С, банка и весов ООО «УралПолимерПак»`,
       torus: {
-        eyebrow: "Защищённый резерв чистой прибыли в год",
+        eyebrow: "Резерв чистой прибыли в год",
         heroValue: `+${fmtMoney(scReal.annual_run_rate_rub)}`,
-        subValue: `Поступило сегодня: ${fmtMoney(pToday.cash_rub)} · Окупаемость ${scReal.payback_months} мес`,
-        badgeText: `Разовый приток кэша +${fmtMoney(scReal.working_capital_release_rub)}`,
+        subValue: `Сегодня: ${fmtMoney(pToday.cash_rub)} · окупаемость ${scReal.payback_months} мес`,
+        badgeText: `Приток кэша +${fmtMoney(scReal.working_capital_release_rub)}`,
       },
       capsules: dirCapsules,
       instruments: [
@@ -423,9 +423,9 @@ export function renderNodeCopilot(container, ctx) {
           type: "bars",
           label: "Главные перехваты утечек (год)",
           rows: [
-            { name: "Цех: брак и перевес", val: fmtMoneyCompact(ov.detected_losses_v2_rub.executive_ops_visibility), pct: 95, alert: true },
-            { name: "Демпинг скидок (>5,5%)", val: fmtMoneyCompact(ov.detected_losses_v2_rub.price_leakage), pct: 64, alert: false },
-            { name: "Должники и весы УПД", val: fmtMoneyCompact(ov.detected_losses_v2_rub.overlimit_bad_debt + ov.detected_losses_v2_rub.weight_invoice_gap), pct: 76, alert: false },
+            { name: "Цех: брак и ночь", val: fmtMoneyCompact(ov.detected_losses_v2_rub.executive_ops_visibility), pct: 95, alert: true },
+            { name: "Скидки > 5,5%", val: fmtMoneyCompact(ov.detected_losses_v2_rub.price_leakage), pct: 64, alert: false },
+            { name: "Долги и весы УПД", val: fmtMoneyCompact(ov.detected_losses_v2_rub.overlimit_bad_debt + ov.detected_losses_v2_rub.weight_invoice_gap), pct: 76, alert: false },
           ],
         },
       ],
@@ -731,7 +731,7 @@ export function renderNodeCopilot(container, ctx) {
   }
 
   function renderFull() {
-    const bp = buildRoleBlueprint(session.roleId);
+    const bp = buildRoleBlueprint(activeRoleId);
     container.innerHTML = `
       <section class="glass-window workspace-window materialize">
         <div class="window-header">
@@ -929,7 +929,7 @@ export function renderNodeCopilot(container, ctx) {
     });
 
     function bpPromptFallback() {
-      const bp = buildRoleBlueprint(session.roleId);
+      const bp = buildRoleBlueprint(activeRoleId);
       return bp.prompts[0];
     }
   }

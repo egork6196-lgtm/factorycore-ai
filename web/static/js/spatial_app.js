@@ -545,7 +545,7 @@ function renderApp(extraOpts = {}) {
             ${SPATIAL_ROLES.filter((r) => r.node === "pipeline")
               .map(
                 (r) =>
-                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title)} (${esc(r.person)})</option>`
+                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title.split(" ")[0])} · ${esc(r.person)}</option>`
               )
               .join("")}
           </optgroup>
@@ -553,14 +553,14 @@ function renderApp(extraOpts = {}) {
             ${SPATIAL_ROLES.filter((r) => r.node === "copilot")
               .map(
                 (r) =>
-                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title)} (${esc(r.person)})</option>`
+                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title)} · ${esc(r.person)}</option>`
               )
               .join("")}
           </optgroup>
         </select>
 
         <button class="glass-btn" id="btnOpenSearch" title="Мгновенно пробить клиента, ИНН или платёж (Ctrl+K)">
-          Линза поиска · ⌘K
+          ⌘K Поиск
         </button>
 
         <button class="glass-btn" id="btnOpenTg">

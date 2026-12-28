@@ -33,7 +33,8 @@ export function renderNodePipeline(container, ctx) {
   const entities = store.entities;
 
   // Focus mode defaults to logged-in role ('admin' or 'accountant'), switchable in 1 tap to see full chain!
-  let activeFocus = session.roleId === "accountant" ? "accountant" : "admin";
+  const currentRoleId = session.id || session.roleId;
+  let activeFocus = currentRoleId === "accountant" ? "accountant" : "admin";
   let autoCount = 41 + (store.createdOrders ? store.createdOrders.length : 0);
   let savedTodayRub = 284500;
   let resolvedLocalIds = new Set();

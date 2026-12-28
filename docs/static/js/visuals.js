@@ -13,7 +13,7 @@ export function renderOdometerHtml(text, { boxed = false, id = "" } = {}) {
   const cls = boxed ? "odometer odometer-box" : "odometer";
   const idAttr = id ? ` id="${esc(id)}"` : "";
   const inner = buildOdometerInner(str);
-  return `<span class="${cls}"${idAttr} data-odo-val="${esc(str)}">${inner}</span>`;
+  return `<span class="${cls}"${idAttr} data-odo-val="${esc(str)}" aria-label="${esc(str)}">${inner}</span>`;
 }
 
 function buildOdometerInner(str) {
@@ -24,11 +24,11 @@ function buildOdometerInner(str) {
       const d = Number(ch);
       const offsetEm = (-d * 1.06).toFixed(3);
       let spans = "";
-      for (let k = 0; k <= 9; k++) spans += `<span>${k}</span>`;
-      html += `<span class="odo-digit-col"><span class="odo-ribbon" style="transform:translate3d(0,${offsetEm}em,0)" data-digit="${d}">${spans}</span></span>`;
+      for (let k = 0; k <= 9; k++) spans += `<span${k === d ? "" : ' aria-hidden="true"'}>${k}</span>`;
+      html += `<span class="odo-digit-col" aria-hidden="true"><span class="odo-ribbon" style="transform:translate3d(0,${offsetEm}em,0)" data-digit="${d}">${spans}</span></span>`;
     } else {
       const safe = ch === " " || ch === "\u202F" || ch === "\u00A0" ? "&nbsp;" : esc(ch);
-      html += `<span class="odo-static">${safe}</span>`;
+      html += `<span class="odo-static" aria-hidden="true">${safe}</span>`;
     }
   }
   return html;
@@ -40,6 +40,7 @@ export function updateOdometer(el, nextText) {
   const prevStr = el.getAttribute("data-odo-val") || "";
   if (nextStr === prevStr) return;
   el.setAttribute("data-odo-val", nextStr);
+  el.setAttribute("aria-label", nextStr);
 
   // If digit mask structure matches, animate existing ribbons smoothly in place!
   const prevMask = prevStr.replace(/\d/g, "D");
@@ -316,10 +317,10 @@ export function mountFluidSankey(container, { revenueRub, streams, aiClamped = t
   function buildSvg(clamped) {
     const mainRightThick = clamped ? 88 : 56;
     const branchOffsets = [
-      { yStart: 108, yValve: 50, yEnd: 26, xValve: 335, labelX: 255, labelY: 28 },
-      { yStart: 126, yValve: 78, yEnd: 66, xValve: 520, labelX: 460, labelY: 54 },
-      { yStart: 162, yValve: 222, yEnd: 248, xValve: 390, labelX: 315, labelY: 264 },
-      { yStart: 176, yValve: 238, yEnd: 262, xValve: 595, labelX: 540, labelY: 274 },
+      { yStart: 108, yValve: 50, yEnd: 26, xValve: 325, labelX: 235, labelY: 28 },
+      { yStart: 126, yValve: 78, yEnd: 66, xValve: 505, labelX: 435, labelY: 54 },
+      { yStart: 162, yValve: 222, yEnd: 248, xValve: 375, labelX: 295, labelY: 264 },
+      { yStart: 176, yValve: 238, yEnd: 262, xValve: 575, labelX: 505, labelY: 274 },
     ];
 
     let branchesSvg = "";
@@ -350,7 +351,7 @@ export function mountFluidSankey(container, { revenueRub, streams, aiClamped = t
       if (clamped) {
         branchesSvg += `
           <path class="sankey-return" data-stream-idx="${idx}"
-            d="M ${pos.xValve} ${pos.yValve} C ${pos.xValve + 85} ${pos.yValve}, ${pos.xValve + 135} 143, 820 143"
+            d="M ${pos.xValve} ${pos.yValve} C ${pos.xValve + 85} ${pos.yValve}, ${pos.xValve + 135} 143, 778 143"
             fill="none" stroke="url(#gradSaved)" stroke-width="${savedW.toFixed(1)}" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.78" />
         `;
       }
@@ -404,22 +405,22 @@ export function mountFluidSankey(container, { revenueRub, streams, aiClamped = t
         <text x="14" y="157" font-size="11.5" opacity="0.65" fill="currentColor">Годовой поток</text>
 
         <!-- Main Translucent Glass River -->
-        <path d="M 132 143 C 340 143, 560 143, 828 143"
+        <path d="M 132 143 C 330 143, 540 143, 782 143"
           fill="none" stroke="url(#gradMainRiver)" stroke-width="${mainRightThick}" stroke-linecap="butt" />
         <!-- Specular Top Edge along Main River -->
-        <path d="M 132 ${143 - mainRightThick * 0.46} C 340 ${143 - mainRightThick * 0.46}, 560 ${143 - mainRightThick * 0.46}, 828 ${143 - mainRightThick * 0.46}"
+        <path d="M 132 ${143 - mainRightThick * 0.46} C 330 ${143 - mainRightThick * 0.46}, 540 ${143 - mainRightThick * 0.46}, 782 ${143 - mainRightThick * 0.46}"
           fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.8" />
 
         ${branchesSvg}
         ${valvesSvg}
 
         <!-- Right Protected Profit Gate -->
-        <rect x="830" y="${143 - mainRightThick * 0.5}" width="8" height="${mainRightThick}" rx="4" fill="#30d158" />
-        <text x="848" y="138" font-size="15" font-weight="650" fill="currentColor">${clamped ? "Чистый поток" : "Поток с утечками"}</text>
-        <text x="848" y="157" font-size="12" fill="${clamped ? "#30d158" : "#ff453a"}" font-weight="600">${clamped ? "ИИ-защита активна" : "Клапаны открыты"}</text>
+        <rect x="784" y="${143 - mainRightThick * 0.5}" width="8" height="${mainRightThick}" rx="4" fill="#30d158" />
+        <text x="802" y="138" font-size="14.5" font-weight="650" fill="currentColor">${clamped ? "Чистый поток" : "Поток с утечкой"}</text>
+        <text x="802" y="157" font-size="11.5" fill="${clamped ? "#30d158" : "#ff453a"}" font-weight="600">${clamped ? "ИИ-защита активна" : "Клапаны открыты"}</text>
       </svg>
-      <div class="sankey-lens-ring" id="sankeyLensRing" style="left:54%;top:50%"></div>
-      <div class="glass-card glass-refractive sankey-loupe" id="sankeyLoupe" style="left:54%;top:46%">
+      <div class="sankey-lens-ring" id="sankeyLensRing" style="left:64%;top:50%"></div>
+      <div class="glass-card glass-refractive sankey-loupe" id="sankeyLoupe" style="left:66%;top:52%">
         <div class="t-micro" id="loupeEyebrow">Наведите линзу на поток или клапан</div>
         <div class="t-title-md" style="margin:3px 0 6px" id="loupeTitle">—</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -528,7 +529,7 @@ export function renderPulseLensHtml({ eyebrow, heroValue, subValue, badgeText, o
         <div class="t-micro" style="margin-bottom:6px">${esc(eyebrow)}</div>
         <div class="t-hero-num">${renderOdometerHtml(heroValue, { id: odoId })}</div>
         <div class="t-caption" style="margin-top:8px">${esc(subValue)}</div>
-        ${badgeText ? `<div class="live-pulse-badge" style="margin-top:12px"><span class="pulse-dot"></span>${esc(badgeText)}</div>` : ""}
+        ${badgeText ? `<div class="live-pulse-badge" style="margin-top:10px;font-size:0.72rem;padding:4px 10px"><span class="pulse-dot"></span>${esc(badgeText)}</div>` : ""}
       </div>
     </div>
   `;
