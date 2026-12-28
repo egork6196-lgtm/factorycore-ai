@@ -1,0 +1,3552 @@
+{
+  "meta": {
+    "enterprise": "ООО «УралПолимерПак»",
+    "industry": "Производство и переработка полимерной плёнки и гибкой упаковки (экструзия, бобинорезка, флексопечать)",
+    "fiscal_year": 2026,
+    "total_rows_db": 342761,
+    "table_counts": {
+      "clients": 484,
+      "raw_intake_messages": 5366,
+      "sales_orders": 4203,
+      "production_shifts": 7040,
+      "raw_material_issues": 12521,
+      "production_rolls": 273744,
+      "downtimes_log": 14204,
+      "shipments_upd": 5088,
+      "bank_payments": 7060,
+      "claims_and_returns": 379,
+      "scrap_regrind_log": 12672
+    },
+    "revenue_no_vat_rub": 1757328433.96,
+    "revenue_with_vat_rub": 2088864138.5,
+    "full_v2_runtime_ms": 3779.1,
+    "total_benchmark_sec": 10.08
+  },
+  "ab_dev_v1": {
+    "version": "v1",
+    "rows_scanned": 43184,
+    "elapsed_ms": 361.7,
+    "detectors": {
+      "client_dedup": {
+        "tp": 28,
+        "fp": 209,
+        "fn": 56,
+        "truth_total": 84,
+        "pred_total": 237,
+        "precision_pct": 11.8,
+        "recall_pct": 33.3,
+        "f1_pct": 17.4
+      },
+      "admin_bad_spec": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "truth_total": 9,
+        "pred_total": 2,
+        "precision_pct": 100.0,
+        "recall_pct": 22.2,
+        "f1_pct": 36.3
+      },
+      "admin_dup_order": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "truth_total": 5,
+        "pred_total": 3,
+        "precision_pct": 100.0,
+        "recall_pct": 60.0,
+        "f1_pct": 75.0
+      },
+      "admin_price_leak": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 22,
+        "truth_total": 38,
+        "pred_total": 16,
+        "precision_pct": 100.0,
+        "recall_pct": 42.1,
+        "f1_pct": 59.3
+      },
+      "acc_overlimit_ship": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 4,
+        "truth_total": 21,
+        "pred_total": 17,
+        "precision_pct": 100.0,
+        "recall_pct": 81.0,
+        "f1_pct": 89.5
+      },
+      "acc_weight_underbill": {
+        "tp": 56,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 56,
+        "pred_total": 56,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_vat_doc_errors": {
+        "tp": 35,
+        "fp": 79,
+        "fn": 37,
+        "truth_total": 72,
+        "pred_total": 114,
+        "precision_pct": 30.7,
+        "recall_pct": 48.6,
+        "f1_pct": 37.6
+      },
+      "acc_payment_automatch": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 153,
+        "truth_total": 153,
+        "pred_total": 0,
+        "precision_pct": 0.0,
+        "recall_pct": 0.0,
+        "f1_pct": 0.0
+      }
+    }
+  },
+  "ab_dev_v2": {
+    "version": "v2",
+    "rows_scanned": 43184,
+    "elapsed_ms": 688.2,
+    "detectors": {
+      "client_dedup": {
+        "tp": 84,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 84,
+        "pred_total": 84,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "admin_bad_spec": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "truth_total": 9,
+        "pred_total": 6,
+        "precision_pct": 100.0,
+        "recall_pct": 66.7,
+        "f1_pct": 80.0
+      },
+      "admin_dup_order": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 5,
+        "pred_total": 5,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "admin_price_leak": {
+        "tp": 38,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 38,
+        "pred_total": 38,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_overlimit_ship": {
+        "tp": 21,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 21,
+        "pred_total": 21,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_weight_underbill": {
+        "tp": 56,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 56,
+        "pred_total": 56,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_vat_doc_errors": {
+        "tp": 72,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 72,
+        "pred_total": 72,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_payment_automatch": {
+        "tp": 153,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 153,
+        "pred_total": 153,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      }
+    }
+  },
+  "holdout_v2": {
+    "version": "v2",
+    "rows_scanned": 255887,
+    "elapsed_ms": 2375.5,
+    "detectors": {
+      "client_dedup": {
+        "tp": 84,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 84,
+        "pred_total": 84,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "admin_bad_spec": {
+        "tp": 50,
+        "fp": 0,
+        "fn": 16,
+        "truth_total": 66,
+        "pred_total": 50,
+        "precision_pct": 100.0,
+        "recall_pct": 75.8,
+        "f1_pct": 86.2
+      },
+      "admin_dup_order": {
+        "tp": 18,
+        "fp": 4,
+        "fn": 0,
+        "truth_total": 18,
+        "pred_total": 22,
+        "precision_pct": 81.8,
+        "recall_pct": 100.0,
+        "f1_pct": 90.0
+      },
+      "admin_price_leak": {
+        "tp": 264,
+        "fp": 1,
+        "fn": 0,
+        "truth_total": 264,
+        "pred_total": 265,
+        "precision_pct": 99.6,
+        "recall_pct": 100.0,
+        "f1_pct": 99.8
+      },
+      "acc_overlimit_ship": {
+        "tp": 168,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 168,
+        "pred_total": 168,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_weight_underbill": {
+        "tp": 408,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 408,
+        "pred_total": 408,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_vat_doc_errors": {
+        "tp": 453,
+        "fp": 1,
+        "fn": 0,
+        "truth_total": 453,
+        "pred_total": 454,
+        "precision_pct": 99.8,
+        "recall_pct": 100.0,
+        "f1_pct": 99.9
+      },
+      "acc_payment_automatch": {
+        "tp": 1130,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 1130,
+        "pred_total": 1130,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      }
+    }
+  },
+  "full_eval_v2": {
+    "version": "v2",
+    "rows_scanned": 297619,
+    "elapsed_ms": 2544.7,
+    "detectors": {
+      "client_dedup": {
+        "tp": 84,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 84,
+        "pred_total": 84,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "admin_bad_spec": {
+        "tp": 56,
+        "fp": 0,
+        "fn": 19,
+        "truth_total": 75,
+        "pred_total": 56,
+        "precision_pct": 100.0,
+        "recall_pct": 74.7,
+        "f1_pct": 85.5
+      },
+      "admin_dup_order": {
+        "tp": 23,
+        "fp": 4,
+        "fn": 0,
+        "truth_total": 23,
+        "pred_total": 27,
+        "precision_pct": 85.2,
+        "recall_pct": 100.0,
+        "f1_pct": 92.0
+      },
+      "admin_price_leak": {
+        "tp": 302,
+        "fp": 1,
+        "fn": 0,
+        "truth_total": 302,
+        "pred_total": 303,
+        "precision_pct": 99.7,
+        "recall_pct": 100.0,
+        "f1_pct": 99.8
+      },
+      "acc_overlimit_ship": {
+        "tp": 189,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 189,
+        "pred_total": 189,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_weight_underbill": {
+        "tp": 464,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 464,
+        "pred_total": 464,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      },
+      "acc_vat_doc_errors": {
+        "tp": 525,
+        "fp": 1,
+        "fn": 0,
+        "truth_total": 525,
+        "pred_total": 526,
+        "precision_pct": 99.8,
+        "recall_pct": 100.0,
+        "f1_pct": 99.9
+      },
+      "acc_payment_automatch": {
+        "tp": 1283,
+        "fp": 0,
+        "fn": 0,
+        "truth_total": 1283,
+        "pred_total": 1283,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0
+      }
+    }
+  },
+  "ai_analyst_benchmark_60q": {
+    "total_questions": 60,
+    "exact_numeric_pass": 60,
+    "accuracy_pct": 100.0,
+    "hallucinations": 0,
+    "latency_p50_ms": 0.82,
+    "latency_p95_ms": 3.21,
+    "latency_max_ms": 114.55,
+    "failures": []
+  },
+  "data_quality": {
+    "scope": {
+      "start_date": "FULL",
+      "end_date": "FULL"
+    },
+    "total_rows_scanned": 297619,
+    "dq_health_score_pct": 74.3,
+    "issues": {
+      "clients_missing_inn": 9,
+      "clients_exact_inn_dup_groups": 63,
+      "clients_legacy_20pct_tax_regime": 13,
+      "orders_missing_micron": 13,
+      "orders_missing_width": 0,
+      "shifts_unclosed_gt_14h": 104,
+      "shifts_null_kwh": 64,
+      "rolls_null_weight": 1125,
+      "rolls_manual_weight_entry": 9700,
+      "rolls_orphan_no_order": 990,
+      "rolls_missing_qr_scan": 1490,
+      "rolls_double_qr_scan": 2233,
+      "payments_unmatched_upd": 1283,
+      "payments_null_client": 423,
+      "upds_reissued_due_to_errors": 525
+    },
+    "unclosed_shift_ids": [
+      71,
+      75,
+      159,
+      193,
+      258,
+      273,
+      321,
+      436,
+      452,
+      470,
+      574,
+      598,
+      657,
+      700,
+      721,
+      754,
+      790,
+      860,
+      1072,
+      1100,
+      1111,
+      1194,
+      1318,
+      1339,
+      1469,
+      1493,
+      1536,
+      1605,
+      1657,
+      1729,
+      1773,
+      1855,
+      1861,
+      1878,
+      1950,
+      2133,
+      2168,
+      2171,
+      2233,
+      2340,
+      2392,
+      2499,
+      2500,
+      2535,
+      2541,
+      2680,
+      2722,
+      2727,
+      2818,
+      2916,
+      3038,
+      3055,
+      3096,
+      3208,
+      3225,
+      3230,
+      3236,
+      3298,
+      3384,
+      3437,
+      3837,
+      3909,
+      3924,
+      4012,
+      4213,
+      4276,
+      4441,
+      4537,
+      4563,
+      4623,
+      4706,
+      4708,
+      4936,
+      5045,
+      5051,
+      5052,
+      5113,
+      5172,
+      5192,
+      5228,
+      5256,
+      5414,
+      5601,
+      5661,
+      5722,
+      5746,
+      5766,
+      5779,
+      5828,
+      5948,
+      6004,
+      6063,
+      6304,
+      6313,
+      6422,
+      6429,
+      6516,
+      6618,
+      6624,
+      6740,
+      6830,
+      6900,
+      6936,
+      6954
+    ]
+  },
+  "detected_losses_v2_rub": {
+    "dup_clients": 1162500.0,
+    "bad_specs": 5949513.8,
+    "dup_orders": 2993009.24,
+    "price_leakage": 11788959.72,
+    "sla_penalties_and_leads": 7025700.0,
+    "overlimit_bad_debt": 8343891.03,
+    "weight_invoice_gap": 7471614.8,
+    "unmatched_payments": 2925240.0,
+    "upd_vat_errors": 4095777.79,
+    "recon_cash_claims": 3069009.25,
+    "executive_ops_visibility": 20896597.08
+  },
+  "ground_truth_losses_rub": {
+    "dup_clients": 1163749.3,
+    "bad_specs": 7775726.11,
+    "dup_orders": 2642948.82,
+    "price_leakage": 11746492.92,
+    "sla_penalties_and_leads": 6958721.54,
+    "overlimit_bad_debt": 8592650.15,
+    "weight_invoice_gap": 7471614.8,
+    "unmatched_payments": 2914634.83,
+    "upd_vat_errors": 4298143.48,
+    "recon_cash_claims": 3069009.25,
+    "giveaway_excess": 10923622.28,
+    "brigade_scrap_fraud": 5862439.82,
+    "night_offbook_and_downtime": 7607385.82
+  },
+  "ground_truth_total_losses_rub": 81027139.12,
+  "roi": {
+    "revenue_no_vat_rub": 1757328433.96,
+    "tax_basis_note": "Расчёт эффекта до налога на прибыль (EBITDA-эффект; налог на прибыль РФ 2026 = 25%).",
+    "implementation_capex_rub": 4800000.0,
+    "annual_opex_rub": 1200000.0,
+    "total_addressable_ops_loss_rub": 75721812.71,
+    "linear_routine_payroll_rub": 6076800.0,
+    "executive_soft_time_value_rub": 3175440.0,
+    "scenarios": {
+      "conservative": {
+        "annual_run_rate_rub": 24929420.44,
+        "annual_run_rate_admin_acc_only_rub": 19705271.17,
+        "annual_run_rate_pct_revenue": 1.42,
+        "year1_ramp_effective_pct": 58.3,
+        "year1_gross_rub": 14542161.92,
+        "year1_net_after_capex_opex_rub": 8542161.92,
+        "three_year_gross_rub": 64401002.8,
+        "three_year_total_cost_rub": 8400000.0,
+        "three_year_net_rub": 56001002.8,
+        "three_year_roi_pct": 666.7,
+        "payback_months": 7.7,
+        "working_capital_release_rub": 14044310.01,
+        "cumulative_cashflow_36m_rub": [
+          -4800000.0,
+          -4900000.0,
+          -5000000.0,
+          -5100000.0,
+          -4784509.66,
+          -4053528.98,
+          -2907057.96,
+          -1345096.59,
+          632355.11,
+          2609806.81,
+          4587258.52,
+          6564710.22,
+          8542161.92,
+          10519613.63,
+          12497065.33,
+          14474517.03,
+          16451968.74,
+          18429420.44,
+          20406872.14,
+          22384323.85,
+          24361775.55,
+          26339227.25,
+          28316678.96,
+          30294130.66,
+          32271582.36,
+          34249034.07,
+          36226485.77,
+          38203937.47,
+          40181389.18,
+          42158840.88,
+          44136292.58,
+          46113744.29,
+          48091195.99,
+          50068647.69,
+          52046099.4,
+          54023551.1,
+          56001002.8
+        ],
+        "soft_executive_hours_freed_yr": 554.0,
+        "soft_executive_value_rub": 952632.0,
+        "by_category": {
+          "dup_clients": {
+            "baseline_loss_rub": 1162500.0,
+            "capture_rate_pct": 50.0,
+            "annual_run_rate_saved_rub": 581250.0
+          },
+          "bad_specs": {
+            "baseline_loss_rub": 5949513.8,
+            "capture_rate_pct": 32.0,
+            "annual_run_rate_saved_rub": 1903844.42
+          },
+          "dup_orders": {
+            "baseline_loss_rub": 2993009.24,
+            "capture_rate_pct": 65.0,
+            "annual_run_rate_saved_rub": 1945456.01
+          },
+          "price_leakage": {
+            "baseline_loss_rub": 11788959.72,
+            "capture_rate_pct": 25.0,
+            "annual_run_rate_saved_rub": 2947239.93
+          },
+          "sla_penalties_and_leads": {
+            "baseline_loss_rub": 7025700.0,
+            "capture_rate_pct": 20.0,
+            "annual_run_rate_saved_rub": 1405140.0
+          },
+          "overlimit_bad_debt": {
+            "baseline_loss_rub": 8343891.03,
+            "capture_rate_pct": 22.0,
+            "annual_run_rate_saved_rub": 1835656.03
+          },
+          "weight_invoice_gap": {
+            "baseline_loss_rub": 7471614.8,
+            "capture_rate_pct": 48.0,
+            "annual_run_rate_saved_rub": 3586375.1
+          },
+          "unmatched_payments": {
+            "baseline_loss_rub": 2925240.0,
+            "capture_rate_pct": 45.0,
+            "annual_run_rate_saved_rub": 1316358.0
+          },
+          "upd_vat_errors": {
+            "baseline_loss_rub": 4095777.79,
+            "capture_rate_pct": 50.0,
+            "annual_run_rate_saved_rub": 2047888.9
+          },
+          "recon_cash_claims": {
+            "baseline_loss_rub": 3069009.25,
+            "capture_rate_pct": 30.0,
+            "annual_run_rate_saved_rub": 920702.78
+          },
+          "executive_ops_visibility": {
+            "baseline_loss_rub": 20896597.08,
+            "capture_rate_pct": 25.0,
+            "annual_run_rate_saved_rub": 5224149.27
+          },
+          "linear_labor_fot": {
+            "baseline_loss_rub": 6076800.0,
+            "capture_rate_pct": 20.0,
+            "annual_run_rate_saved_rub": 1215360.0
+          }
+        }
+      },
+      "realistic": {
+        "annual_run_rate_rub": 39545443.94,
+        "annual_run_rate_admin_acc_only_rub": 30768873.17,
+        "annual_run_rate_pct_revenue": 2.25,
+        "year1_ramp_effective_pct": 58.3,
+        "year1_gross_rub": 23068175.63,
+        "year1_net_after_capex_opex_rub": 17068175.63,
+        "three_year_gross_rub": 102159063.51,
+        "three_year_total_cost_rub": 8400000.0,
+        "three_year_net_rub": 93759063.51,
+        "three_year_roi_pct": 1116.2,
+        "payback_months": 6.6,
+        "working_capital_release_rub": 21849686.46,
+        "cumulative_cashflow_36m_rub": [
+          -4800000.0,
+          -4900000.0,
+          -5000000.0,
+          -5100000.0,
+          -4540909.27,
+          -3322727.8,
+          -1445455.61,
+          1090907.32,
+          4286360.98,
+          7481814.65,
+          10677268.31,
+          13872721.97,
+          17068175.63,
+          20263629.29,
+          23459082.95,
+          26654536.62,
+          29849990.28,
+          33045443.94,
+          36240897.6,
+          39436351.26,
+          42631804.92,
+          45827258.59,
+          49022712.25,
+          52218165.91,
+          55413619.57,
+          58609073.23,
+          61804526.9,
+          64999980.56,
+          68195434.22,
+          71390887.88,
+          74586341.54,
+          77781795.2,
+          80977248.86,
+          84172702.53,
+          87368156.19,
+          90563609.85,
+          93759063.51
+        ],
+        "soft_executive_hours_freed_yr": 924.0,
+        "soft_executive_value_rub": 1587720.0,
+        "by_category": {
+          "dup_clients": {
+            "baseline_loss_rub": 1162500.0,
+            "capture_rate_pct": 72.0,
+            "annual_run_rate_saved_rub": 837000.0
+          },
+          "bad_specs": {
+            "baseline_loss_rub": 5949513.8,
+            "capture_rate_pct": 52.0,
+            "annual_run_rate_saved_rub": 3093747.18
+          },
+          "dup_orders": {
+            "baseline_loss_rub": 2993009.24,
+            "capture_rate_pct": 82.0,
+            "annual_run_rate_saved_rub": 2454267.58
+          },
+          "price_leakage": {
+            "baseline_loss_rub": 11788959.72,
+            "capture_rate_pct": 45.0,
+            "annual_run_rate_saved_rub": 5305031.87
+          },
+          "sla_penalties_and_leads": {
+            "baseline_loss_rub": 7025700.0,
+            "capture_rate_pct": 35.0,
+            "annual_run_rate_saved_rub": 2458995.0
+          },
+          "overlimit_bad_debt": {
+            "baseline_loss_rub": 8343891.03,
+            "capture_rate_pct": 38.0,
+            "annual_run_rate_saved_rub": 3170678.59
+          },
+          "weight_invoice_gap": {
+            "baseline_loss_rub": 7471614.8,
+            "capture_rate_pct": 68.0,
+            "annual_run_rate_saved_rub": 5080698.06
+          },
+          "unmatched_payments": {
+            "baseline_loss_rub": 2925240.0,
+            "capture_rate_pct": 65.0,
+            "annual_run_rate_saved_rub": 1901406.0
+          },
+          "upd_vat_errors": {
+            "baseline_loss_rub": 4095777.79,
+            "capture_rate_pct": 70.0,
+            "annual_run_rate_saved_rub": 2867044.45
+          },
+          "recon_cash_claims": {
+            "baseline_loss_rub": 3069009.25,
+            "capture_rate_pct": 48.0,
+            "annual_run_rate_saved_rub": 1473124.44
+          },
+          "executive_ops_visibility": {
+            "baseline_loss_rub": 20896597.08,
+            "capture_rate_pct": 42.0,
+            "annual_run_rate_saved_rub": 8776570.77
+          },
+          "linear_labor_fot": {
+            "baseline_loss_rub": 6076800.0,
+            "capture_rate_pct": 35.0,
+            "annual_run_rate_saved_rub": 2126880.0
+          }
+        }
+      },
+      "optimistic": {
+        "annual_run_rate_rub": 51620904.46,
+        "annual_run_rate_admin_acc_only_rub": 39500878.15,
+        "annual_run_rate_pct_revenue": 2.94,
+        "year1_ramp_effective_pct": 58.3,
+        "year1_gross_rub": 30112194.27,
+        "year1_net_after_capex_opex_rub": 24112194.27,
+        "three_year_gross_rub": 133354003.19,
+        "three_year_total_cost_rub": 8400000.0,
+        "three_year_net_rub": 124954003.19,
+        "three_year_roi_pct": 1487.5,
+        "payback_months": 6.1,
+        "working_capital_release_rub": 28271158.69,
+        "cumulative_cashflow_36m_rub": [
+          -4800000.0,
+          -4900000.0,
+          -5000000.0,
+          -5100000.0,
+          -4339651.59,
+          -2718954.78,
+          -237909.55,
+          3103484.08,
+          7305226.11,
+          11506968.15,
+          15708710.19,
+          19910452.23,
+          24112194.27,
+          28313936.31,
+          32515678.35,
+          36717420.38,
+          40919162.42,
+          45120904.46,
+          49322646.5,
+          53524388.54,
+          57726130.58,
+          61927872.61,
+          66129614.65,
+          70331356.69,
+          74533098.73,
+          78734840.77,
+          82936582.8,
+          87138324.84,
+          91340066.88,
+          95541808.92,
+          99743550.96,
+          103945293.0,
+          108147035.03,
+          112348777.07,
+          116550519.11,
+          120752261.15,
+          124954003.19
+        ],
+        "soft_executive_hours_freed_yr": 1201.0,
+        "soft_executive_value_rub": 2064036.0,
+        "by_category": {
+          "dup_clients": {
+            "baseline_loss_rub": 1162500.0,
+            "capture_rate_pct": 86.0,
+            "annual_run_rate_saved_rub": 999750.0
+          },
+          "bad_specs": {
+            "baseline_loss_rub": 5949513.8,
+            "capture_rate_pct": 68.0,
+            "annual_run_rate_saved_rub": 4045669.38
+          },
+          "dup_orders": {
+            "baseline_loss_rub": 2993009.24,
+            "capture_rate_pct": 92.0,
+            "annual_run_rate_saved_rub": 2753568.5
+          },
+          "price_leakage": {
+            "baseline_loss_rub": 11788959.72,
+            "capture_rate_pct": 62.0,
+            "annual_run_rate_saved_rub": 7309155.03
+          },
+          "sla_penalties_and_leads": {
+            "baseline_loss_rub": 7025700.0,
+            "capture_rate_pct": 48.0,
+            "annual_run_rate_saved_rub": 3372336.0
+          },
+          "overlimit_bad_debt": {
+            "baseline_loss_rub": 8343891.03,
+            "capture_rate_pct": 52.0,
+            "annual_run_rate_saved_rub": 4338823.34
+          },
+          "weight_invoice_gap": {
+            "baseline_loss_rub": 7471614.8,
+            "capture_rate_pct": 80.0,
+            "annual_run_rate_saved_rub": 5977291.84
+          },
+          "unmatched_payments": {
+            "baseline_loss_rub": 2925240.0,
+            "capture_rate_pct": 78.0,
+            "annual_run_rate_saved_rub": 2281687.2
+          },
+          "upd_vat_errors": {
+            "baseline_loss_rub": 4095777.79,
+            "capture_rate_pct": 85.0,
+            "annual_run_rate_saved_rub": 3481411.12
+          },
+          "recon_cash_claims": {
+            "baseline_loss_rub": 3069009.25,
+            "capture_rate_pct": 62.0,
+            "annual_run_rate_saved_rub": 1902785.74
+          },
+          "executive_ops_visibility": {
+            "baseline_loss_rub": 20896597.08,
+            "capture_rate_pct": 58.0,
+            "annual_run_rate_saved_rub": 12120026.31
+          },
+          "linear_labor_fot": {
+            "baseline_loss_rub": 6076800.0,
+            "capture_rate_pct": 50.0,
+            "annual_run_rate_saved_rub": 3038400.0
+          }
+        }
+      }
+    }
+  },
+  "monthly_series": [
+    {
+      "month": 1,
+      "month_label": "Янв",
+      "upds": 233,
+      "tons": 390.8,
+      "revenue_no_vat_rub": 71763019.28,
+      "weight_loss_rub": 239866.16,
+      "price_leak_rub": 543026.88,
+      "bad_debt_rub": 384436.88,
+      "vat_freeze_rub": 268939.52,
+      "admin_acc_losses_rub": 2789765.32
+    },
+    {
+      "month": 2,
+      "month_label": "Фев",
+      "upds": 345,
+      "tons": 602.0,
+      "revenue_no_vat_rub": 112330737.85,
+      "weight_loss_rub": 440952.75,
+      "price_leak_rub": 495442.66,
+      "bad_debt_rub": 377889.23,
+      "vat_freeze_rub": 347265.46,
+      "admin_acc_losses_rub": 3268138.71
+    },
+    {
+      "month": 3,
+      "month_label": "Мар",
+      "upds": 433,
+      "tons": 761.5,
+      "revenue_no_vat_rub": 143674085.66,
+      "weight_loss_rub": 482651.57,
+      "price_leak_rub": 580763.17,
+      "bad_debt_rub": 1157418.11,
+      "vat_freeze_rub": 452683.12,
+      "admin_acc_losses_rub": 4599221.49
+    },
+    {
+      "month": 4,
+      "month_label": "Апр",
+      "upds": 443,
+      "tons": 764.7,
+      "revenue_no_vat_rub": 148532913.62,
+      "weight_loss_rub": 499403.86,
+      "price_leak_rub": 1383795.05,
+      "bad_debt_rub": 243272.71,
+      "vat_freeze_rub": 382131.33,
+      "admin_acc_losses_rub": 4577360.88
+    },
+    {
+      "month": 5,
+      "month_label": "Май",
+      "upds": 434,
+      "tons": 740.9,
+      "revenue_no_vat_rub": 145983883.83,
+      "weight_loss_rub": 401613.48,
+      "price_leak_rub": 719096.32,
+      "bad_debt_rub": 1461843.65,
+      "vat_freeze_rub": 322832.51,
+      "admin_acc_losses_rub": 4902617.69
+    },
+    {
+      "month": 6,
+      "month_label": "Июн",
+      "upds": 445,
+      "tons": 788.0,
+      "revenue_no_vat_rub": 159511972.35,
+      "weight_loss_rub": 664261.34,
+      "price_leak_rub": 1219415.87,
+      "bad_debt_rub": 1266024.2,
+      "vat_freeze_rub": 400007.95,
+      "admin_acc_losses_rub": 5579953.18
+    },
+    {
+      "month": 7,
+      "month_label": "Июл",
+      "upds": 447,
+      "tons": 774.4,
+      "revenue_no_vat_rub": 161856600.36,
+      "weight_loss_rub": 572485.29,
+      "price_leak_rub": 768047.83,
+      "bad_debt_rub": 414837.27,
+      "vat_freeze_rub": 288533.05,
+      "admin_acc_losses_rub": 4046637.18
+    },
+    {
+      "month": 8,
+      "month_label": "Авг",
+      "upds": 413,
+      "tons": 698.7,
+      "revenue_no_vat_rub": 146095081.72,
+      "weight_loss_rub": 537928.62,
+      "price_leak_rub": 1336484.75,
+      "bad_debt_rub": 463461.75,
+      "vat_freeze_rub": 275902.57,
+      "admin_acc_losses_rub": 4638519.49
+    },
+    {
+      "month": 9,
+      "month_label": "Сен",
+      "upds": 472,
+      "tons": 826.7,
+      "revenue_no_vat_rub": 171592942.63,
+      "weight_loss_rub": 629433.67,
+      "price_leak_rub": 1954474.85,
+      "bad_debt_rub": 757563.07,
+      "vat_freeze_rub": 352015.03,
+      "admin_acc_losses_rub": 5850276.8
+    },
+    {
+      "month": 10,
+      "month_label": "Окт",
+      "upds": 488,
+      "tons": 834.9,
+      "revenue_no_vat_rub": 172990586.39,
+      "weight_loss_rub": 848102.22,
+      "price_leak_rub": 644431.0,
+      "bad_debt_rub": 576249.33,
+      "vat_freeze_rub": 379066.52,
+      "admin_acc_losses_rub": 4577129.17
+    },
+    {
+      "month": 11,
+      "month_label": "Ноя",
+      "upds": 465,
+      "tons": 779.5,
+      "revenue_no_vat_rub": 159992785.71,
+      "weight_loss_rub": 654551.74,
+      "price_leak_rub": 1182782.74,
+      "bad_debt_rub": 995781.72,
+      "vat_freeze_rub": 305196.58,
+      "admin_acc_losses_rub": 5212572.73
+    },
+    {
+      "month": 12,
+      "month_label": "Дек",
+      "upds": 470,
+      "tons": 837.3,
+      "revenue_no_vat_rub": 163003824.56,
+      "weight_loss_rub": 708551.17,
+      "price_leak_rub": 961198.6,
+      "bad_debt_rub": 245113.11,
+      "vat_freeze_rub": 321204.15,
+      "admin_acc_losses_rub": 3991210.06
+    }
+  ],
+  "full_v2": {
+    "admin": {
+      "orders_scanned": 4203,
+      "dup_clients_found": 84,
+      "orders_on_dup_client_cnt": 93,
+      "bad_spec_cnt": 56,
+      "dup_order_cnt": 27,
+      "price_leak_cnt": 303,
+      "sla_late_orders_cnt": 217,
+      "sla_lost_leads_cnt": 319,
+      "admin_leaderboard": {
+        "ADM-1": {
+          "orders_cnt": 1032,
+          "revenue_no_vat_rub": 422424954.77,
+          "price_leak_cnt": 43,
+          "price_leak_rub": 1526712.43,
+          "bad_spec_cnt": 20,
+          "sla_breach_cnt": 55
+        },
+        "ADM-2": {
+          "orders_cnt": 1044,
+          "revenue_no_vat_rub": 437899930.22,
+          "price_leak_cnt": 44,
+          "price_leak_rub": 1488865.86,
+          "bad_spec_cnt": 10,
+          "sla_breach_cnt": 50
+        },
+        "ADM-3": {
+          "orders_cnt": 1014,
+          "revenue_no_vat_rub": 440478509.75,
+          "price_leak_cnt": 33,
+          "price_leak_rub": 1358443.12,
+          "bad_spec_cnt": 13,
+          "sla_breach_cnt": 52
+        },
+        "ADM-4": {
+          "orders_cnt": 1113,
+          "revenue_no_vat_rub": 455469155.08,
+          "price_leak_cnt": 183,
+          "price_leak_rub": 7414938.31,
+          "bad_spec_cnt": 13,
+          "sla_breach_cnt": 60
+        }
+      },
+      "sample_dup_clients": [
+        {
+          "dup_id": 401,
+          "canonical_id": 34,
+          "name": "ИП Соколов Т.Ск",
+          "reason": "exact_inn=667169901627"
+        },
+        {
+          "dup_id": 402,
+          "canonical_id": 97,
+          "name": "«ОптТорг-Пермь» ООО",
+          "reason": "exact_inn=1655218518"
+        },
+        {
+          "dup_id": 403,
+          "canonical_id": 235,
+          "name": "ООО \"ИмпульсПром-МСК\" (нал)",
+          "reason": "inn_1digit_typo+name=100.0"
+        },
+        {
+          "dup_id": 404,
+          "canonical_id": 45,
+          "name": "ООО «ПластикТрейд-Урал",
+          "reason": "exact_inn=6671471167"
+        },
+        {
+          "dup_id": 405,
+          "canonical_id": 42,
+          "name": "ооо «ураллогистик-урал»",
+          "reason": "exact_inn=5902363495"
+        },
+        {
+          "dup_id": 406,
+          "canonical_id": 201,
+          "name": "ГК «АгроПак-МСК» ООО",
+          "reason": "inn_1digit_typo+name=100.0"
+        },
+        {
+          "dup_id": 407,
+          "canonical_id": 92,
+          "name": "ООО ФулфилментПро-Пермь",
+          "reason": "inn_1digit_typo+name=100.0"
+        },
+        {
+          "dup_id": 408,
+          "canonical_id": 148,
+          "name": "ао «фрешмаркет-тюмень»",
+          "reason": "exact_inn=6671166687"
+        },
+        {
+          "dup_id": 409,
+          "canonical_id": 40,
+          "name": "ип морозов н.в.",
+          "reason": "exact_inn=665847379965"
+        },
+        {
+          "dup_id": 410,
+          "canonical_id": 56,
+          "name": "ООО-«ПромСнаб-Урал»",
+          "reason": "exact_inn=1655753396"
+        },
+        {
+          "dup_id": 411,
+          "canonical_id": 85,
+          "name": "АО ПластикТрейд-Пермь",
+          "reason": "exact_inn=7203527177"
+        },
+        {
+          "dup_id": 412,
+          "canonical_id": 142,
+          "name": "АО ТехноСклад-Тюмень",
+          "reason": "exact_inn=7453638546"
+        },
+        {
+          "dup_id": 413,
+          "canonical_id": 58,
+          "name": "ООО-«КамаПак-Урал»",
+          "reason": "inn_1digit_typo+name=100.0"
+        },
+        {
+          "dup_id": 414,
+          "canonical_id": 357,
+          "name": "ИП Волков Н.П. ООО",
+          "reason": "null_inn+norm_name=100.0"
+        },
+        {
+          "dup_id": 415,
+          "canonical_id": 76,
+          "name": "ооо «спектрпак-урал»",
+          "reason": "exact_inn=6658656049"
+        },
+        {
+          "dup_id": 416,
+          "canonical_id": 255,
+          "name": "«АкваЛайн-Казань» ООО",
+          "reason": "null_inn+norm_name=100.0"
+        },
+        {
+          "dup_id": 417,
+          "canonical_id": 78,
+          "name": "«СитиМаркет-Урал» ООО",
+          "reason": "exact_inn=7704961201"
+        },
+        {
+          "dup_id": 418,
+          "canonical_id": 105,
+          "name": "ООО \"СеверСнаб-Пермь\" (нал)",
+          "reason": "exact_inn=6658447394"
+        },
+        {
+          "dup_id": 419,
+          "canonical_id": 267,
+          "name": "«ПакМастер-Казань» ООО",
+          "reason": "exact_inn=6658108099"
+        },
+        {
+          "dup_id": 420,
+          "canonical_id": 322,
+          "name": "ТД УралЛогистик-НСК",
+          "reason": "exact_inn=1655799813"
+        }
+      ],
+      "sample_bad_specs": [
+        {
+          "order_id": 57,
+          "order_code": "ЗК-26-00057",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-3",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 2325.0
+        },
+        {
+          "order_id": 53,
+          "order_code": "ЗК-26-00053",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 840.0
+        },
+        {
+          "order_id": 122,
+          "order_code": "ЗК-26-00122",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-4",
+          "errors": [
+            "nonstandard_sku_width_1675mm"
+          ],
+          "planned_kg": 2775.0
+        },
+        {
+          "order_id": 117,
+          "order_code": "ЗК-26-00117",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1740.0
+        },
+        {
+          "order_id": 216,
+          "order_code": "ЗК-26-00216",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-3",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 2160.0
+        },
+        {
+          "order_id": 280,
+          "order_code": "ЗК-26-00280",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_or_missing_micron"
+          ],
+          "planned_kg": 3060.0
+        },
+        {
+          "order_id": 361,
+          "order_code": "ЗК-26-00361",
+          "sku_code": "STR-500-23",
+          "admin_id": "ADM-3",
+          "errors": [
+            "invalid_or_missing_micron"
+          ],
+          "planned_kg": 1520.0
+        },
+        {
+          "order_id": 346,
+          "order_code": "ЗК-26-00346",
+          "sku_code": "FLEX-600-50",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_core_38mm"
+          ],
+          "planned_kg": 2025.0
+        },
+        {
+          "order_id": 746,
+          "order_code": "ЗК-26-00746",
+          "sku_code": "STR-500-23",
+          "admin_id": "ADM-3",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 816.0
+        },
+        {
+          "order_id": 880,
+          "order_code": "ЗК-26-00880",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-4",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 2175.0
+        },
+        {
+          "order_id": 572,
+          "order_code": "ЗК-26-00572",
+          "sku_code": "FLEX-600-50",
+          "admin_id": "ADM-2",
+          "errors": [
+            "nonstandard_sku_width_775mm"
+          ],
+          "planned_kg": 765.0
+        },
+        {
+          "order_id": 1082,
+          "order_code": "ЗК-26-01082",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 2550.0
+        },
+        {
+          "order_id": 1054,
+          "order_code": "ЗК-26-01054",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-3",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1125.0
+        },
+        {
+          "order_id": 1202,
+          "order_code": "ЗК-26-01202",
+          "sku_code": "STR-500-23",
+          "admin_id": "ADM-1",
+          "errors": [
+            "nonstandard_sku_width_675mm"
+          ],
+          "planned_kg": 1968.0
+        },
+        {
+          "order_id": 1138,
+          "order_code": "ЗК-26-01138",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 1950.0
+        },
+        {
+          "order_id": 961,
+          "order_code": "ЗК-26-00961",
+          "sku_code": "LDPE-1500-100",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 1200.0
+        },
+        {
+          "order_id": 1557,
+          "order_code": "ЗК-26-01557",
+          "sku_code": "LDPE-1500-100",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 2960.0
+        },
+        {
+          "order_id": 1304,
+          "order_code": "ЗК-26-01304",
+          "sku_code": "LDPE-1500-100",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1600.0
+        },
+        {
+          "order_id": 1404,
+          "order_code": "ЗК-26-01404",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-4",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1275.0
+        },
+        {
+          "order_id": 1441,
+          "order_code": "ЗК-26-01441",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 780.0
+        },
+        {
+          "order_id": 1271,
+          "order_code": "ЗК-26-01271",
+          "sku_code": "HDPE-800-18",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 2940.0
+        },
+        {
+          "order_id": 1444,
+          "order_code": "ЗК-26-01444",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-2",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1380.0
+        },
+        {
+          "order_id": 1460,
+          "order_code": "ЗК-26-01460",
+          "sku_code": "TECH-1500-120",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_core_152mm"
+          ],
+          "planned_kg": 1050.0
+        },
+        {
+          "order_id": 1978,
+          "order_code": "ЗК-26-01978",
+          "sku_code": "LDPE-1500-100",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 2800.0
+        },
+        {
+          "order_id": 1743,
+          "order_code": "ЗК-26-01743",
+          "sku_code": "SHR-1200-80",
+          "admin_id": "ADM-1",
+          "errors": [
+            "invalid_or_missing_width"
+          ],
+          "planned_kg": 3360.0
+        }
+      ],
+      "sample_dup_orders": [
+        {
+          "order_id": 27,
+          "order_code": "ЗК-26-00027",
+          "orig_order_id": 26,
+          "client_canonical_id": 209,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 2880.0,
+          "est_cost_rub": 440064.0
+        },
+        {
+          "order_id": 606,
+          "order_code": "ЗК-26-00606",
+          "orig_order_id": 605,
+          "client_canonical_id": 181,
+          "sku_code": "TECH-1500-120",
+          "planned_kg": 1125.0,
+          "est_cost_rub": 99000.0
+        },
+        {
+          "order_id": 882,
+          "order_code": "ЗК-26-00882",
+          "orig_order_id": 881,
+          "client_canonical_id": 273,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 3240.0,
+          "est_cost_rub": 511920.0
+        },
+        {
+          "order_id": 859,
+          "order_code": "ЗК-26-00859",
+          "orig_order_id": 858,
+          "client_canonical_id": 133,
+          "sku_code": "STR-500-23",
+          "planned_kg": 3264.0,
+          "est_cost_rub": 470016.0
+        },
+        {
+          "order_id": 1206,
+          "order_code": "ЗК-26-01206",
+          "orig_order_id": 1205,
+          "client_canonical_id": 377,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 2580.0,
+          "est_cost_rub": 421056.0
+        },
+        {
+          "order_id": 938,
+          "order_code": "ЗК-26-00938",
+          "orig_order_id": 937,
+          "client_canonical_id": 244,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 1080.0,
+          "est_cost_rub": 176256.0
+        },
+        {
+          "order_id": 1279,
+          "order_code": "ЗК-26-01279",
+          "orig_order_id": 1278,
+          "client_canonical_id": 235,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 1620.0,
+          "est_cost_rub": 270702.0
+        },
+        {
+          "order_id": 1604,
+          "order_code": "ЗК-26-01604",
+          "orig_order_id": 1603,
+          "client_canonical_id": 299,
+          "sku_code": "STR-500-23",
+          "planned_kg": 1600.0,
+          "est_cost_rub": 244064.0
+        },
+        {
+          "order_id": 1541,
+          "order_code": "ЗК-26-01541",
+          "orig_order_id": 1540,
+          "client_canonical_id": 235,
+          "sku_code": "STR-500-23",
+          "planned_kg": 1152.0,
+          "est_cost_rub": 175726.08
+        },
+        {
+          "order_id": 1901,
+          "order_code": "ЗК-26-01901",
+          "orig_order_id": 1900,
+          "client_canonical_id": 138,
+          "sku_code": "TECH-1500-120",
+          "planned_kg": 2250.0,
+          "est_cost_rub": 211365.0
+        },
+        {
+          "order_id": 1735,
+          "order_code": "ЗК-26-01735",
+          "orig_order_id": 1734,
+          "client_canonical_id": 38,
+          "sku_code": "STR-500-23",
+          "planned_kg": 2096.0,
+          "est_cost_rub": 324838.08
+        },
+        {
+          "order_id": 2136,
+          "order_code": "ЗК-26-02136",
+          "orig_order_id": 2135,
+          "client_canonical_id": 339,
+          "sku_code": "STR-500-23",
+          "planned_kg": 1792.0,
+          "est_cost_rub": 284282.88
+        },
+        {
+          "order_id": 2131,
+          "order_code": "ЗК-26-02131",
+          "orig_order_id": 2130,
+          "client_canonical_id": 153,
+          "sku_code": "LDPE-1500-100",
+          "planned_kg": 3440.0,
+          "est_cost_rub": 568012.8
+        },
+        {
+          "order_id": 2233,
+          "order_code": "ЗК-26-02233",
+          "orig_order_id": 2232,
+          "client_canonical_id": 94,
+          "sku_code": "STR-500-23",
+          "planned_kg": 2624.0,
+          "est_cost_rub": 416271.36
+        },
+        {
+          "order_id": 2336,
+          "order_code": "ЗК-26-02336",
+          "orig_order_id": 2335,
+          "client_canonical_id": 226,
+          "sku_code": "STR-500-23",
+          "planned_kg": 976.0,
+          "est_cost_rub": 154832.64
+        },
+        {
+          "order_id": 2669,
+          "order_code": "ЗК-26-02669",
+          "orig_order_id": 2668,
+          "client_canonical_id": 288,
+          "sku_code": "HDPE-800-18",
+          "planned_kg": 1575.0,
+          "est_cost_rub": 244755.0
+        },
+        {
+          "order_id": 2801,
+          "order_code": "ЗК-26-02801",
+          "orig_order_id": 3052,
+          "client_canonical_id": 29,
+          "sku_code": "STR-500-23",
+          "planned_kg": 3232.0,
+          "est_cost_rub": 508781.44
+        },
+        {
+          "order_id": 2922,
+          "order_code": "ЗК-26-02922",
+          "orig_order_id": 2921,
+          "client_canonical_id": 199,
+          "sku_code": "STR-500-23",
+          "planned_kg": 3232.0,
+          "est_cost_rub": 508781.44
+        },
+        {
+          "order_id": 3102,
+          "order_code": "ЗК-26-03102",
+          "orig_order_id": 2854,
+          "client_canonical_id": 220,
+          "sku_code": "STR-500-23",
+          "planned_kg": 1472.0,
+          "est_cost_rub": 231722.24
+        },
+        {
+          "order_id": 3488,
+          "order_code": "ЗК-26-03488",
+          "orig_order_id": 3459,
+          "client_canonical_id": 48,
+          "sku_code": "HDPE-800-18",
+          "planned_kg": 875.0,
+          "est_cost_rub": 130200.0
+        },
+        {
+          "order_id": 3699,
+          "order_code": "ЗК-26-03699",
+          "orig_order_id": 3698,
+          "client_canonical_id": 53,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 1260.0,
+          "est_cost_rub": 208908.0
+        },
+        {
+          "order_id": 3596,
+          "order_code": "ЗК-26-03596",
+          "orig_order_id": 3595,
+          "client_canonical_id": 53,
+          "sku_code": "LDPE-1500-100",
+          "planned_kg": 800.0,
+          "est_cost_rub": 126048.0
+        },
+        {
+          "order_id": 3539,
+          "order_code": "ЗК-26-03539",
+          "orig_order_id": 3538,
+          "client_canonical_id": 228,
+          "sku_code": "LDPE-1500-100",
+          "planned_kg": 1920.0,
+          "est_cost_rub": 302515.2
+        },
+        {
+          "order_id": 4019,
+          "order_code": "ЗК-26-04019",
+          "orig_order_id": 3994,
+          "client_canonical_id": 340,
+          "sku_code": "FLEX-600-50",
+          "planned_kg": 1935.0,
+          "est_cost_rub": 401706.0
+        },
+        {
+          "order_id": 3894,
+          "order_code": "ЗК-26-03894",
+          "orig_order_id": 3893,
+          "client_canonical_id": 75,
+          "sku_code": "SHR-1200-80",
+          "planned_kg": 1800.0,
+          "est_cost_rub": 296100.0
+        }
+      ],
+      "sample_price_leaks": [
+        {
+          "order_id": 2894,
+          "order_code": "ЗК-26-02894",
+          "order_date": "2026-09-15",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 11.1,
+          "fact_margin_pct": 21.3,
+          "leak_rub": 114485.4
+        },
+        {
+          "order_id": 1210,
+          "order_code": "ЗК-26-01210",
+          "order_date": "2026-04-19",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 11.87,
+          "fact_margin_pct": 20.6,
+          "leak_rub": 102258.0
+        },
+        {
+          "order_id": 3731,
+          "order_code": "ЗК-26-03731",
+          "order_date": "2026-11-15",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 9.81,
+          "fact_margin_pct": 22.4,
+          "leak_rub": 98955.0
+        },
+        {
+          "order_id": 3604,
+          "order_code": "ЗК-26-03604",
+          "order_date": "2026-11-23",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 10.2,
+          "fact_margin_pct": 22.1,
+          "leak_rub": 98787.6
+        },
+        {
+          "order_id": 3990,
+          "order_code": "ЗК-26-03990",
+          "order_date": "2026-12-08",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 12.14,
+          "fact_margin_pct": 14.9,
+          "leak_rub": 89712.0
+        },
+        {
+          "order_id": 2511,
+          "order_code": "ЗК-26-02511",
+          "order_date": "2026-08-24",
+          "admin_id": "ADM-3",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 11.94,
+          "fact_margin_pct": 14.6,
+          "leak_rub": 88976.4
+        },
+        {
+          "order_id": 2409,
+          "order_code": "ЗК-26-02409",
+          "order_date": "2026-08-10",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 9.19,
+          "fact_margin_pct": 22.9,
+          "leak_rub": 83606.4
+        },
+        {
+          "order_id": 3508,
+          "order_code": "ЗК-26-03508",
+          "order_date": "2026-11-15",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 9.5,
+          "fact_margin_pct": 22.7,
+          "leak_rub": 81792.0
+        },
+        {
+          "order_id": 2809,
+          "order_code": "ЗК-26-02809",
+          "order_date": "2026-09-01",
+          "admin_id": "ADM-2",
+          "sku_code": "LDPE-1500-100",
+          "disc_pct": 12.26,
+          "fact_margin_pct": 11.5,
+          "leak_rub": 78705.6
+        },
+        {
+          "order_id": 1109,
+          "order_code": "ЗК-26-01109",
+          "order_date": "2026-04-27",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 8.53,
+          "fact_margin_pct": 23.5,
+          "leak_rub": 78028.65
+        },
+        {
+          "order_id": 3029,
+          "order_code": "ЗК-26-03029",
+          "order_date": "2026-09-22",
+          "admin_id": "ADM-4",
+          "sku_code": "LDPE-1500-100",
+          "disc_pct": 11.69,
+          "fact_margin_pct": 12.1,
+          "leak_rub": 77001.6
+        },
+        {
+          "order_id": 4115,
+          "order_code": "ЗК-26-04115",
+          "order_date": "2026-12-19",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 8.92,
+          "fact_margin_pct": 23.2,
+          "leak_rub": 76262.4
+        },
+        {
+          "order_id": 1275,
+          "order_code": "ЗК-26-01275",
+          "order_date": "2026-05-01",
+          "admin_id": "ADM-4",
+          "sku_code": "STR-500-23",
+          "disc_pct": 12.46,
+          "fact_margin_pct": 3.7,
+          "leak_rub": 76128.8
+        },
+        {
+          "order_id": 2986,
+          "order_code": "ЗК-26-02986",
+          "order_date": "2026-09-15",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 7.52,
+          "fact_margin_pct": 24.3,
+          "leak_rub": 75427.2
+        },
+        {
+          "order_id": 2461,
+          "order_code": "ЗК-26-02461",
+          "order_date": "2026-08-11",
+          "admin_id": "ADM-4",
+          "sku_code": "HDPE-800-18",
+          "disc_pct": 10.91,
+          "fact_margin_pct": 15.1,
+          "leak_rub": 75364.8
+        },
+        {
+          "order_id": 2342,
+          "order_code": "ЗК-26-02342",
+          "order_date": "2026-07-03",
+          "admin_id": "ADM-4",
+          "sku_code": "LDPE-1500-100",
+          "disc_pct": 11.63,
+          "fact_margin_pct": 12.1,
+          "leak_rub": 75148.8
+        },
+        {
+          "order_id": 3974,
+          "order_code": "ЗК-26-03974",
+          "order_date": "2026-12-04",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 10.07,
+          "fact_margin_pct": 16.8,
+          "leak_rub": 74424.0
+        },
+        {
+          "order_id": 12,
+          "order_code": "ЗК-26-00012",
+          "order_date": "2026-01-28",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 12.45,
+          "fact_margin_pct": 15.1,
+          "leak_rub": 72220.2
+        },
+        {
+          "order_id": 2863,
+          "order_code": "ЗК-26-02863",
+          "order_date": "2026-09-16",
+          "admin_id": "ADM-1",
+          "sku_code": "LDPE-1500-100",
+          "disc_pct": 12.0,
+          "fact_margin_pct": 11.8,
+          "leak_rub": 70952.0
+        },
+        {
+          "order_id": 1765,
+          "order_code": "ЗК-26-01765",
+          "order_date": "2026-06-04",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 9.63,
+          "fact_margin_pct": 17.0,
+          "leak_rub": 70599.6
+        },
+        {
+          "order_id": 2816,
+          "order_code": "ЗК-26-02816",
+          "order_date": "2026-09-23",
+          "admin_id": "ADM-4",
+          "sku_code": "HDPE-800-18",
+          "disc_pct": 12.44,
+          "fact_margin_pct": 13.7,
+          "leak_rub": 70112.0
+        },
+        {
+          "order_id": 2626,
+          "order_code": "ЗК-26-02626",
+          "order_date": "2026-08-14",
+          "admin_id": "ADM-2",
+          "sku_code": "HDPE-800-18",
+          "disc_pct": 10.25,
+          "fact_margin_pct": 15.8,
+          "leak_rub": 70057.75
+        },
+        {
+          "order_id": 3949,
+          "order_code": "ЗК-26-03949",
+          "order_date": "2026-12-13",
+          "admin_id": "ADM-4",
+          "sku_code": "FLEX-600-50",
+          "disc_pct": 11.6,
+          "fact_margin_pct": 20.9,
+          "leak_rub": 69720.75
+        },
+        {
+          "order_id": 3019,
+          "order_code": "ЗК-26-03019",
+          "order_date": "2026-09-17",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 9.84,
+          "fact_margin_pct": 16.7,
+          "leak_rub": 67740.0
+        },
+        {
+          "order_id": 2746,
+          "order_code": "ЗК-26-02746",
+          "order_date": "2026-09-07",
+          "admin_id": "ADM-4",
+          "sku_code": "SHR-1200-80",
+          "disc_pct": 10.61,
+          "fact_margin_pct": 16.0,
+          "leak_rub": 67178.4
+        }
+      ]
+    },
+    "accounting": {
+      "upds_scanned": 5088,
+      "payments_scanned": 7060,
+      "unmatched_total": 1283,
+      "auto_matched_cnt": 1283,
+      "unresolved_cnt": 0,
+      "overlimit_cnt": 189,
+      "weight_underbill_cnt": 464,
+      "weight_underbill_rub": 6679801.87,
+      "weight_overbill_cnt": 176,
+      "vat_doc_errors_cnt": 526,
+      "cash_leak_cnt": 27,
+      "cash_leak_rub": 1323312.02,
+      "missing_ukd_cnt": 144,
+      "missing_ukd_vat_rub": 1745697.23,
+      "accountant_leaderboard": {
+        "ACC-1": {
+          "upds_cnt": 1604,
+          "vat_doc_errors_cnt": 124,
+          "weight_underbill_cnt": 151,
+          "weight_underbill_rub": 2075981.18,
+          "overlimit_cnt": 54
+        },
+        "ACC-2": {
+          "upds_cnt": 1711,
+          "vat_doc_errors_cnt": 165,
+          "weight_underbill_cnt": 134,
+          "weight_underbill_rub": 1973837.67,
+          "overlimit_cnt": 64
+        },
+        "ACC-3": {
+          "upds_cnt": 1773,
+          "vat_doc_errors_cnt": 237,
+          "weight_underbill_cnt": 179,
+          "weight_underbill_rub": 2629983.02,
+          "overlimit_cnt": 71
+        }
+      },
+      "sample_overlimit": [
+        {
+          "upd_id": 2082,
+          "upd_code": "УПД-26-02082",
+          "ship_date": "2026-06-24",
+          "client_id": 448,
+          "client_name": "ООО СпектрПак-Тюмень",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 854580.19,
+          "limit_rub": 350000.0,
+          "overdue_days": 18,
+          "written_off": 1,
+          "est_risk_rub": 548229.96
+        },
+        {
+          "upd_id": 678,
+          "upd_code": "УПД-26-00678",
+          "ship_date": "2026-03-30",
+          "client_id": 162,
+          "client_name": "ГК «УралЛогистик-Челябинск»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 1811159.96,
+          "limit_rub": 1500000.0,
+          "overdue_days": 50,
+          "written_off": 1,
+          "est_risk_rub": 538730.76
+        },
+        {
+          "upd_id": 3537,
+          "upd_code": "УПД-26-03537",
+          "ship_date": "2026-09-14",
+          "client_id": 238,
+          "client_name": "ТД «СитиМаркет-МСК»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 1893223.0,
+          "limit_rub": 1500000.0,
+          "overdue_days": 36,
+          "written_off": 1,
+          "est_risk_rub": 478201.66
+        },
+        {
+          "upd_id": 1740,
+          "upd_code": "УПД-26-01740",
+          "ship_date": "2026-05-10",
+          "client_id": 221,
+          "client_name": "ИП Козлов К.В.",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 3803672.8,
+          "limit_rub": 3000000.0,
+          "overdue_days": 31,
+          "written_off": 1,
+          "est_risk_rub": 453285.33
+        },
+        {
+          "upd_id": 527,
+          "upd_code": "УПД-26-00527",
+          "ship_date": "2026-03-03",
+          "client_id": 238,
+          "client_name": "ТД «СитиМаркет-МСК»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 1895984.52,
+          "limit_rub": 1500000.0,
+          "overdue_days": 33,
+          "written_off": 1,
+          "est_risk_rub": 398004.7
+        },
+        {
+          "upd_id": 2356,
+          "upd_code": "УПД-26-02356",
+          "ship_date": "2026-06-11",
+          "client_id": 207,
+          "client_name": "ООО «МегаПак-МСК»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 581884.3,
+          "limit_rub": 350000.0,
+          "overdue_days": 53,
+          "written_off": 1,
+          "est_risk_rub": 384784.91
+        },
+        {
+          "upd_id": 4280,
+          "upd_code": "УПД-26-04280",
+          "ship_date": "2026-11-15",
+          "client_id": 21,
+          "client_name": "ООО «СтальПак»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 3322992.6,
+          "limit_rub": 2800000.0,
+          "overdue_days": 53,
+          "written_off": 1,
+          "est_risk_rub": 283980.87
+        },
+        {
+          "upd_id": 566,
+          "upd_code": "УПД-26-00566",
+          "ship_date": "2026-02-20",
+          "client_id": 296,
+          "client_name": "АО «ПромСнаб-Самара»",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 910314.05,
+          "limit_rub": 750000.0,
+          "overdue_days": 33,
+          "written_off": 1,
+          "est_risk_rub": 271626.87
+        },
+        {
+          "upd_id": 2551,
+          "upd_code": "УПД-26-02551",
+          "ship_date": "2026-07-15",
+          "client_id": 242,
+          "client_name": "ООО «УралЛогистик-Казань»",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 3832097.31,
+          "limit_rub": 3000000.0,
+          "overdue_days": 33,
+          "written_off": 1,
+          "est_risk_rub": 266267.29
+        },
+        {
+          "upd_id": 1341,
+          "upd_code": "УПД-26-01341",
+          "ship_date": "2026-05-01",
+          "client_id": 285,
+          "client_name": "ГК «ПластикТрейд-Самара»",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 9998998.09,
+          "limit_rub": 8000000.0,
+          "overdue_days": 18,
+          "written_off": 1,
+          "est_risk_rub": 265299.6
+        },
+        {
+          "upd_id": 2617,
+          "upd_code": "УПД-26-02617",
+          "ship_date": "2026-08-03",
+          "client_id": 161,
+          "client_name": "ООО «АгроПак-Челябинск»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 1948862.75,
+          "limit_rub": 1500000.0,
+          "overdue_days": 61,
+          "written_off": 1,
+          "est_risk_rub": 260594.16
+        },
+        {
+          "upd_id": 7,
+          "upd_code": "УПД-26-00007",
+          "ship_date": "2026-01-22",
+          "client_id": 24,
+          "client_name": "ООО «ЮгАгро»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 7052793.11,
+          "limit_rub": 5000000.0,
+          "overdue_days": 23,
+          "written_off": 1,
+          "est_risk_rub": 257498.34
+        },
+        {
+          "upd_id": 1292,
+          "upd_code": "УПД-26-01292",
+          "ship_date": "2026-05-04",
+          "client_id": 389,
+          "client_name": "ИП Новиков Р.В.",
+          "accountant_id": "ACC-3",
+          "reason": "prepay_shipped_unpaid",
+          "debt_rub": 375256.28,
+          "limit_rub": 0.0,
+          "overdue_days": 0,
+          "written_off": 1,
+          "est_risk_rub": 246901.62
+        },
+        {
+          "upd_id": 2251,
+          "upd_code": "УПД-26-02251",
+          "ship_date": "2026-06-28",
+          "client_id": 396,
+          "client_name": "ТД «СпектрПак-Уфа»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 442761.31,
+          "limit_rub": 350000.0,
+          "overdue_days": 20,
+          "written_off": 1,
+          "est_risk_rub": 235679.29
+        },
+        {
+          "upd_id": 4292,
+          "upd_code": "УПД-26-04292",
+          "ship_date": "2026-11-18",
+          "client_id": 447,
+          "client_name": "«АгроПак-Самара» ООО",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 1771925.47,
+          "limit_rub": 1500000.0,
+          "overdue_days": 25,
+          "written_off": 1,
+          "est_risk_rub": 223217.45
+        },
+        {
+          "upd_id": 4050,
+          "upd_code": "УПД-26-04050",
+          "ship_date": "2026-10-19",
+          "client_id": 347,
+          "client_name": "ООО «ПакМастер-НСК»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 960299.77,
+          "limit_rub": 750000.0,
+          "overdue_days": 50,
+          "written_off": 1,
+          "est_risk_rub": 219148.93
+        },
+        {
+          "upd_id": 1708,
+          "upd_code": "УПД-26-01708",
+          "ship_date": "2026-05-06",
+          "client_id": 224,
+          "client_name": "ТД «ЮгАгро-МСК»",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 10049600.39,
+          "limit_rub": 8000000.0,
+          "overdue_days": 34,
+          "written_off": 1,
+          "est_risk_rub": 204274.58
+        },
+        {
+          "upd_id": 4648,
+          "upd_code": "УПД-26-04648",
+          "ship_date": "2026-11-24",
+          "client_id": 111,
+          "client_name": "ООО «АльфаПак-Пермь»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 10783201.31,
+          "limit_rub": 8000000.0,
+          "overdue_days": 16,
+          "written_off": 1,
+          "est_risk_rub": 202362.82
+        },
+        {
+          "upd_id": 1651,
+          "upd_code": "УПД-26-01651",
+          "ship_date": "2026-05-29",
+          "client_id": 3,
+          "client_name": "ООО «ПищеПром»",
+          "accountant_id": "ACC-2",
+          "reason": "prepay_shipped_unpaid",
+          "debt_rub": 176401.74,
+          "limit_rub": 0.0,
+          "overdue_days": 0,
+          "written_off": 1,
+          "est_risk_rub": 117069.0
+        },
+        {
+          "upd_id": 4022,
+          "upd_code": "УПД-26-04022",
+          "ship_date": "2026-11-03",
+          "client_id": 35,
+          "client_name": "ТД «ИмпульсПром»",
+          "accountant_id": "ACC-2",
+          "reason": "overdue_block",
+          "debt_rub": 1610613.03,
+          "limit_rub": 750000.0,
+          "overdue_days": 52,
+          "written_off": 0,
+          "est_risk_rub": 44126.38
+        },
+        {
+          "upd_id": 686,
+          "upd_code": "УПД-26-00686",
+          "ship_date": "2026-03-27",
+          "client_id": 154,
+          "client_name": "ООО «ВекторЛогистик-Тюмень»",
+          "accountant_id": "ACC-2",
+          "reason": "prepay_shipped_unpaid",
+          "debt_rub": 1339649.77,
+          "limit_rub": 0.0,
+          "overdue_days": 0,
+          "written_off": 0,
+          "est_risk_rub": 36702.73
+        },
+        {
+          "upd_id": 3242,
+          "upd_code": "УПД-26-03242",
+          "ship_date": "2026-08-22",
+          "client_id": 411,
+          "client_name": "АО ПластикТрейд-Пермь",
+          "accountant_id": "ACC-1",
+          "reason": "overdue_block",
+          "debt_rub": 3990651.17,
+          "limit_rub": 2800000.0,
+          "overdue_days": 59,
+          "written_off": 0,
+          "est_risk_rub": 31806.8
+        },
+        {
+          "upd_id": 4814,
+          "upd_code": "УПД-26-04814",
+          "ship_date": "2026-12-08",
+          "client_id": 126,
+          "client_name": "ООО «СтройИзол-Тюмень»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 1134913.98,
+          "limit_rub": 750000.0,
+          "overdue_days": 41,
+          "written_off": 0,
+          "est_risk_rub": 31093.53
+        },
+        {
+          "upd_id": 2920,
+          "upd_code": "УПД-26-02920",
+          "ship_date": "2026-09-04",
+          "client_id": 92,
+          "client_name": "ООО «ФулфилментПро-Пермь»",
+          "accountant_id": "ACC-3",
+          "reason": "overdue_block",
+          "debt_rub": 6774879.46,
+          "limit_rub": 5000000.0,
+          "overdue_days": 52,
+          "written_off": 0,
+          "est_risk_rub": 30857.04
+        },
+        {
+          "upd_id": 179,
+          "upd_code": "УПД-26-00179",
+          "ship_date": "2026-01-23",
+          "client_id": 68,
+          "client_name": "ГК «ФрешМаркет-Урал»",
+          "accountant_id": "ACC-1",
+          "reason": "prepay_shipped_unpaid",
+          "debt_rub": 1119854.01,
+          "limit_rub": 0.0,
+          "overdue_days": 0,
+          "written_off": 0,
+          "est_risk_rub": 30680.93
+        }
+      ],
+      "sample_weight_underbill": [
+        {
+          "upd_id": 3086,
+          "upd_code": "УПД-26-03086",
+          "ship_date": "2026-08-13",
+          "order_id": 2555,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 3360.0,
+          "actual_kg": 3555.5,
+          "diff_kg": 195.5,
+          "diff_pct": 5.82,
+          "unbilled_rub": 42042.28
+        },
+        {
+          "upd_id": 2447,
+          "upd_code": "УПД-26-02447",
+          "ship_date": "2026-07-30",
+          "order_id": 2023,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3300.0,
+          "actual_kg": 3474.3,
+          "diff_kg": 174.3,
+          "diff_pct": 5.28,
+          "unbilled_rub": 40936.1
+        },
+        {
+          "upd_id": 4269,
+          "upd_code": "УПД-26-04269",
+          "ship_date": "2026-11-17",
+          "order_id": 3529,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3180.0,
+          "actual_kg": 3358.5,
+          "diff_kg": 178.5,
+          "diff_pct": 5.61,
+          "unbilled_rub": 39751.95
+        },
+        {
+          "upd_id": 4009,
+          "upd_code": "УПД-26-04009",
+          "ship_date": "2026-10-25",
+          "order_id": 3315,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 3040.0,
+          "actual_kg": 3227.1,
+          "diff_kg": 187.1,
+          "diff_pct": 6.15,
+          "unbilled_rub": 39487.45
+        },
+        {
+          "upd_id": 3648,
+          "upd_code": "УПД-26-03648",
+          "ship_date": "2026-09-22",
+          "order_id": 3019,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3000.0,
+          "actual_kg": 3178.6,
+          "diff_kg": 178.6,
+          "diff_pct": 5.95,
+          "unbilled_rub": 36954.13
+        },
+        {
+          "upd_id": 3713,
+          "upd_code": "УПД-26-03713",
+          "ship_date": "2026-09-22",
+          "order_id": 3075,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 2580.0,
+          "actual_kg": 2738.3,
+          "diff_kg": 158.3,
+          "diff_pct": 6.14,
+          "unbilled_rub": 36333.02
+        },
+        {
+          "upd_id": 2828,
+          "upd_code": "УПД-26-02828",
+          "ship_date": "2026-07-12",
+          "order_id": 2338,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 3120.0,
+          "actual_kg": 3276.9,
+          "diff_kg": 156.9,
+          "diff_pct": 5.03,
+          "unbilled_rub": 35796.74
+        },
+        {
+          "upd_id": 3242,
+          "upd_code": "УПД-26-03242",
+          "ship_date": "2026-08-22",
+          "order_id": 2685,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 3200.0,
+          "actual_kg": 3368.3,
+          "diff_kg": 168.3,
+          "diff_pct": 5.26,
+          "unbilled_rub": 35748.6
+        },
+        {
+          "upd_id": 4975,
+          "upd_code": "УПД-26-04975",
+          "ship_date": "2026-12-08",
+          "order_id": 4107,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3040.0,
+          "actual_kg": 3213.7,
+          "diff_kg": 173.7,
+          "diff_pct": 5.71,
+          "unbilled_rub": 35160.35
+        },
+        {
+          "upd_id": 2279,
+          "upd_code": "УПД-26-02279",
+          "ship_date": "2026-06-25",
+          "order_id": 1877,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3430.0,
+          "actual_kg": 3600.4,
+          "diff_kg": 170.4,
+          "diff_pct": 4.97,
+          "unbilled_rub": 34374.79
+        },
+        {
+          "upd_id": 3502,
+          "upd_code": "УПД-26-03502",
+          "ship_date": "2026-09-11",
+          "order_id": 2898,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 2800.0,
+          "actual_kg": 2964.5,
+          "diff_kg": 164.5,
+          "diff_pct": 5.88,
+          "unbilled_rub": 34237.39
+        },
+        {
+          "upd_id": 2510,
+          "upd_code": "УПД-26-02510",
+          "ship_date": "2026-07-09",
+          "order_id": 2071,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 2880.0,
+          "actual_kg": 3029.4,
+          "diff_kg": 149.4,
+          "diff_pct": 5.19,
+          "unbilled_rub": 34164.79
+        },
+        {
+          "upd_id": 4099,
+          "upd_code": "УПД-26-04099",
+          "ship_date": "2026-10-25",
+          "order_id": 3393,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 3000.0,
+          "actual_kg": 3151.5,
+          "diff_kg": 151.5,
+          "diff_pct": 5.05,
+          "unbilled_rub": 34023.87
+        },
+        {
+          "upd_id": 2440,
+          "upd_code": "УПД-26-02440",
+          "ship_date": "2026-07-08",
+          "order_id": 2016,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 2880.0,
+          "actual_kg": 3034.8,
+          "diff_kg": 154.8,
+          "diff_pct": 5.38,
+          "unbilled_rub": 33494.08
+        },
+        {
+          "upd_id": 1637,
+          "upd_code": "УПД-26-01637",
+          "ship_date": "2026-06-02",
+          "order_id": 1348,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 3325.0,
+          "actual_kg": 3493.7,
+          "diff_kg": 168.7,
+          "diff_pct": 5.07,
+          "unbilled_rub": 32788.53
+        },
+        {
+          "upd_id": 4800,
+          "upd_code": "УПД-26-04800",
+          "ship_date": "2026-12-22",
+          "order_id": 3963,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 2580.0,
+          "actual_kg": 2730.1,
+          "diff_kg": 150.1,
+          "diff_pct": 5.82,
+          "unbilled_rub": 32742.81
+        },
+        {
+          "upd_id": 569,
+          "upd_code": "УПД-26-00569",
+          "ship_date": "2026-02-28",
+          "order_id": 469,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 3120.0,
+          "actual_kg": 3278.8,
+          "diff_kg": 158.8,
+          "diff_pct": 5.09,
+          "unbilled_rub": 32585.76
+        },
+        {
+          "upd_id": 4470,
+          "upd_code": "УПД-26-04470",
+          "ship_date": "2026-11-27",
+          "order_id": 3694,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 2820.0,
+          "actual_kg": 2965.9,
+          "diff_kg": 145.9,
+          "diff_pct": 5.17,
+          "unbilled_rub": 32154.9
+        },
+        {
+          "upd_id": 4388,
+          "upd_code": "УПД-26-04388",
+          "ship_date": "2026-11-17",
+          "order_id": 3631,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 3360.0,
+          "actual_kg": 3516.4,
+          "diff_kg": 156.4,
+          "diff_pct": 4.65,
+          "unbilled_rub": 31505.22
+        },
+        {
+          "upd_id": 3031,
+          "upd_code": "УПД-26-03031",
+          "ship_date": "2026-08-20",
+          "order_id": 2509,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 2220.0,
+          "actual_kg": 2349.7,
+          "diff_kg": 129.7,
+          "diff_pct": 5.84,
+          "unbilled_rub": 30633.84
+        },
+        {
+          "upd_id": 4562,
+          "upd_code": "УПД-26-04562",
+          "ship_date": "2026-12-05",
+          "order_id": 3765,
+          "accountant_id": "ACC-3",
+          "invoiced_kg": 2905.0,
+          "actual_kg": 3061.2,
+          "diff_kg": 156.2,
+          "diff_pct": 5.38,
+          "unbilled_rub": 30145.04
+        },
+        {
+          "upd_id": 5007,
+          "upd_code": "УПД-26-05007",
+          "ship_date": "2026-12-29",
+          "order_id": 4134,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 2460.0,
+          "actual_kg": 2596.2,
+          "diff_kg": 136.2,
+          "diff_pct": 5.54,
+          "unbilled_rub": 29575.83
+        },
+        {
+          "upd_id": 4692,
+          "upd_code": "УПД-26-04692",
+          "ship_date": "2026-11-28",
+          "order_id": 3874,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 2940.0,
+          "actual_kg": 3073.8,
+          "diff_kg": 133.8,
+          "diff_pct": 4.55,
+          "unbilled_rub": 29398.54
+        },
+        {
+          "upd_id": 1114,
+          "upd_code": "УПД-26-01114",
+          "ship_date": "2026-04-04",
+          "order_id": 924,
+          "accountant_id": "ACC-1",
+          "invoiced_kg": 2880.0,
+          "actual_kg": 3025.6,
+          "diff_kg": 145.6,
+          "diff_pct": 5.06,
+          "unbilled_rub": 29303.46
+        },
+        {
+          "upd_id": 3374,
+          "upd_code": "УПД-26-03374",
+          "ship_date": "2026-10-04",
+          "order_id": 2794,
+          "accountant_id": "ACC-2",
+          "invoiced_kg": 2320.0,
+          "actual_kg": 2455.3,
+          "diff_kg": 135.3,
+          "diff_pct": 5.83,
+          "unbilled_rub": 29257.27
+        }
+      ],
+      "sample_vat_errors": [
+        {
+          "upd_id": 3110,
+          "upd_code": "УПД-26-03110",
+          "ship_date": "2026-08-27",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.0,
+          "delay_days": 38,
+          "reasons": [
+            "vat_22pct_vs_expected_0pct",
+            "doc_reissued_delay_38d"
+          ],
+          "freeze_cost_rub": 29907.32
+        },
+        {
+          "upd_id": 1592,
+          "upd_code": "УПД-26-01592",
+          "ship_date": "2026-06-05",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 42,
+          "reasons": [
+            "doc_reissued_delay_42d"
+          ],
+          "freeze_cost_rub": 25978.24
+        },
+        {
+          "upd_id": 1470,
+          "upd_code": "УПД-26-01470",
+          "ship_date": "2026-04-25",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.0,
+          "delay_days": 45,
+          "reasons": [
+            "vat_22pct_vs_expected_0pct",
+            "doc_reissued_delay_45d"
+          ],
+          "freeze_cost_rub": 25255.0
+        },
+        {
+          "upd_id": 70,
+          "upd_code": "УПД-26-00070",
+          "ship_date": "2026-01-23",
+          "accountant_id": "ACC-3",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 42,
+          "reasons": [
+            "doc_reissued_delay_42d"
+          ],
+          "freeze_cost_rub": 21958.5
+        },
+        {
+          "upd_id": 2714,
+          "upd_code": "УПД-26-02714",
+          "ship_date": "2026-08-01",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 37,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_37d"
+          ],
+          "freeze_cost_rub": 19389.47
+        },
+        {
+          "upd_id": 2193,
+          "upd_code": "УПД-26-02193",
+          "ship_date": "2026-06-20",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 36,
+          "reasons": [
+            "doc_reissued_delay_36d"
+          ],
+          "freeze_cost_rub": 19339.69
+        },
+        {
+          "upd_id": 3803,
+          "upd_code": "УПД-26-03803",
+          "ship_date": "2026-10-16",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 44,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_44d"
+          ],
+          "freeze_cost_rub": 19037.45
+        },
+        {
+          "upd_id": 3501,
+          "upd_code": "УПД-26-03501",
+          "ship_date": "2026-09-09",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 43,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_43d"
+          ],
+          "freeze_cost_rub": 18760.65
+        },
+        {
+          "upd_id": 897,
+          "upd_code": "УПД-26-00897",
+          "ship_date": "2026-03-20",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 39,
+          "reasons": [
+            "doc_reissued_delay_39d"
+          ],
+          "freeze_cost_rub": 18073.64
+        },
+        {
+          "upd_id": 58,
+          "upd_code": "УПД-26-00058",
+          "ship_date": "2026-02-04",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 43,
+          "reasons": [
+            "doc_reissued_delay_43d"
+          ],
+          "freeze_cost_rub": 17622.62
+        },
+        {
+          "upd_id": 1081,
+          "upd_code": "УПД-26-01081",
+          "ship_date": "2026-05-03",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.0,
+          "delay_days": 39,
+          "reasons": [
+            "vat_22pct_vs_expected_0pct",
+            "doc_reissued_delay_39d"
+          ],
+          "freeze_cost_rub": 17309.83
+        },
+        {
+          "upd_id": 4126,
+          "upd_code": "УПД-26-04126",
+          "ship_date": "2026-10-16",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 40,
+          "reasons": [
+            "doc_reissued_delay_40d"
+          ],
+          "freeze_cost_rub": 16747.99
+        },
+        {
+          "upd_id": 2821,
+          "upd_code": "УПД-26-02821",
+          "ship_date": "2026-07-20",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 37,
+          "reasons": [
+            "doc_reissued_delay_37d"
+          ],
+          "freeze_cost_rub": 16567.46
+        },
+        {
+          "upd_id": 811,
+          "upd_code": "УПД-26-00811",
+          "ship_date": "2026-03-27",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 44,
+          "reasons": [
+            "doc_reissued_delay_44d"
+          ],
+          "freeze_cost_rub": 16521.77
+        },
+        {
+          "upd_id": 2254,
+          "upd_code": "УПД-26-02254",
+          "ship_date": "2026-06-17",
+          "accountant_id": "ACC-3",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 31,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_31d"
+          ],
+          "freeze_cost_rub": 16185.29
+        },
+        {
+          "upd_id": 2694,
+          "upd_code": "УПД-26-02694",
+          "ship_date": "2026-08-04",
+          "accountant_id": "ACC-3",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 46,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_46d"
+          ],
+          "freeze_cost_rub": 16164.91
+        },
+        {
+          "upd_id": 4473,
+          "upd_code": "УПД-26-04473",
+          "ship_date": "2026-11-12",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 40,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_40d"
+          ],
+          "freeze_cost_rub": 15633.0
+        },
+        {
+          "upd_id": 4902,
+          "upd_code": "УПД-26-04902",
+          "ship_date": "2026-12-13",
+          "accountant_id": "ACC-3",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 27,
+          "reasons": [
+            "doc_reissued_delay_27d"
+          ],
+          "freeze_cost_rub": 15525.59
+        },
+        {
+          "upd_id": 4269,
+          "upd_code": "УПД-26-04269",
+          "ship_date": "2026-11-17",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 28,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_28d"
+          ],
+          "freeze_cost_rub": 15438.38
+        },
+        {
+          "upd_id": 2124,
+          "upd_code": "УПД-26-02124",
+          "ship_date": "2026-07-03",
+          "accountant_id": "ACC-1",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 45,
+          "reasons": [
+            "doc_reissued_delay_45d"
+          ],
+          "freeze_cost_rub": 15329.74
+        },
+        {
+          "upd_id": 3911,
+          "upd_code": "УПД-26-03911",
+          "ship_date": "2026-10-28",
+          "accountant_id": "ACC-3",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.0,
+          "delay_days": 27,
+          "reasons": [
+            "vat_22pct_vs_expected_0pct",
+            "doc_reissued_delay_27d"
+          ],
+          "freeze_cost_rub": 15197.69
+        },
+        {
+          "upd_id": 3569,
+          "upd_code": "УПД-26-03569",
+          "ship_date": "2026-09-22",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 26,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_26d"
+          ],
+          "freeze_cost_rub": 14918.94
+        },
+        {
+          "upd_id": 4915,
+          "upd_code": "УПД-26-04915",
+          "ship_date": "2026-12-22",
+          "accountant_id": "ACC-1",
+          "doc_channel": "ЭДО (Диадок)",
+          "vat_rate": 0.2,
+          "expected_vat": 0.22,
+          "delay_days": 19,
+          "reasons": [
+            "vat_20pct_vs_expected_22pct",
+            "doc_reissued_delay_19d"
+          ],
+          "freeze_cost_rub": 14886.99
+        },
+        {
+          "upd_id": 3902,
+          "upd_code": "УПД-26-03902",
+          "ship_date": "2026-10-20",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.0,
+          "delay_days": 29,
+          "reasons": [
+            "vat_22pct_vs_expected_0pct",
+            "doc_reissued_delay_29d"
+          ],
+          "freeze_cost_rub": 14606.28
+        },
+        {
+          "upd_id": 1480,
+          "upd_code": "УПД-26-01480",
+          "ship_date": "2026-04-27",
+          "accountant_id": "ACC-2",
+          "doc_channel": "Бумага",
+          "vat_rate": 0.22,
+          "expected_vat": 0.22,
+          "delay_days": 32,
+          "reasons": [
+            "doc_reissued_delay_32d"
+          ],
+          "freeze_cost_rub": 14270.34
+        }
+      ],
+      "sample_auto_matched": [
+        {
+          "pay_id": 5,
+          "pay_date": "2026-02-18",
+          "payer_name": "АО «СеверСнаб-МСК»",
+          "matched_upd_id": 4,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 173013.84,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 6,
+          "pay_date": "2026-03-10",
+          "payer_name": "ООО «УралЛогистик-Казань»",
+          "matched_upd_id": 5,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 168259.35,
+          "purpose": "Оплата сч. ЗК-260004 за плёнку"
+        },
+        {
+          "pay_id": 9,
+          "pay_date": "2026-02-28",
+          "payer_name": "ООО «ЮгАгро»",
+          "matched_upd_id": 8,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 124699.74,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 10,
+          "pay_date": "2026-01-14",
+          "payer_name": "ООО «ХлебКомбинат-Урал»",
+          "matched_upd_id": 9,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 344041.83,
+          "purpose": "Оплата сч. ЗК-260007 за плёнку"
+        },
+        {
+          "pay_id": 11,
+          "pay_date": "2026-01-28",
+          "payer_name": "ИП Волков В.",
+          "matched_upd_id": 10,
+          "method": "3rd_party_payer+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 162650.26,
+          "purpose": "Оплата за упаковочную плёнку по дог. без счёта, за «ФулфилментПро-Челябинск»"
+        },
+        {
+          "pay_id": 14,
+          "pay_date": "2026-02-11",
+          "payer_name": "ООО «РегионТорг-Уфа»",
+          "matched_upd_id": 12,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 318668.46,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 29,
+          "pay_date": "2026-03-01",
+          "payer_name": "ИП Васильев В.",
+          "matched_upd_id": 21,
+          "method": "3rd_party_payer+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 197572.88,
+          "purpose": "Оплата за упаковочную плёнку по дог. без счёта, за ИП-Семёнов-К.А."
+        },
+        {
+          "pay_id": 42,
+          "pay_date": "2026-03-19",
+          "payer_name": "ИП Петров К.А.",
+          "matched_upd_id": 29,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 80412.46,
+          "purpose": "Оплата сч. ЗК-260022 за плёнку"
+        },
+        {
+          "pay_id": 43,
+          "pay_date": "2026-02-12",
+          "payer_name": "АО «ХлебКомбинат-Пермь»",
+          "matched_upd_id": 30,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 175492.04,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 47,
+          "pay_date": "2026-03-15",
+          "payer_name": "ИП Новиков О.И.",
+          "matched_upd_id": 32,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 417789.95,
+          "purpose": "Оплата сч. ЗК-260025 за плёнку"
+        },
+        {
+          "pay_id": 58,
+          "pay_date": "2026-02-16",
+          "payer_name": "ООО «ИмпульсПром-НСК»",
+          "matched_upd_id": 39,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 128547.03,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 68,
+          "pay_date": "2026-02-22",
+          "payer_name": "ООО «ФрешМаркет-НСК»",
+          "matched_upd_id": 45,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 193102.75,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 69,
+          "pay_date": "2026-01-25",
+          "payer_name": "ООО «РусьПродукт-МСК»",
+          "matched_upd_id": 46,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 319890.72,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 70,
+          "pay_date": "2026-02-06",
+          "payer_name": "ООО «РусьПродукт-МСК»",
+          "matched_upd_id": 46,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 319890.72,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 72,
+          "pay_date": "2026-02-07",
+          "payer_name": "ИП Козлов Е.С.",
+          "matched_upd_id": 47,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 249543.08,
+          "purpose": "Оплата сч. ЗК-260036 за плёнку"
+        },
+        {
+          "pay_id": 79,
+          "pay_date": "2026-03-05",
+          "payer_name": "ООО «ПромСнаб-МСК»",
+          "matched_upd_id": 52,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 102389.23,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 81,
+          "pay_date": "2026-02-27",
+          "payer_name": "ООО «ВегаПром-Тюмень»",
+          "matched_upd_id": 53,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 188862.1,
+          "purpose": "Оплата сч. ЗК-260041 за плёнку"
+        },
+        {
+          "pay_id": 90,
+          "pay_date": "2026-03-11",
+          "payer_name": "ООО «СпектрПак-НСК»",
+          "matched_upd_id": 59,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 361276.66,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 92,
+          "pay_date": "2026-02-11",
+          "payer_name": "ООО «УралРитейл-Казань»",
+          "matched_upd_id": 61,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 117683.06,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 96,
+          "pay_date": "2026-03-02",
+          "payer_name": "ООО «СибСнаб-Урал»",
+          "matched_upd_id": 63,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 174871.15,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 105,
+          "pay_date": "2026-01-27",
+          "payer_name": "ТД «МегаПак-Челябинск»",
+          "matched_upd_id": 69,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 132431.49,
+          "purpose": "Оплата сч. ЗК-260054 за плёнку"
+        },
+        {
+          "pay_id": 107,
+          "pay_date": "2026-03-15",
+          "payer_name": "ИП Васильев Т.С.",
+          "matched_upd_id": 70,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 424931.69,
+          "purpose": "Оплата сч. ЗК-260055 за плёнку"
+        },
+        {
+          "pay_id": 115,
+          "pay_date": "2026-02-15",
+          "payer_name": "ГК «РегионТорг-Пермь»",
+          "matched_upd_id": 74,
+          "method": "client_inn+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 67278.47,
+          "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+        },
+        {
+          "pay_id": 121,
+          "pay_date": "2026-03-14",
+          "payer_name": "ООО «СтройИзол»",
+          "matched_upd_id": 79,
+          "method": "typo_order_code+amount",
+          "confidence": "HIGH",
+          "amount_rub": 117404.28,
+          "purpose": "Оплата сч. ЗК-260061 за плёнку"
+        },
+        {
+          "pay_id": 140,
+          "pay_date": "2026-02-06",
+          "payer_name": "ИП Семёнов А.",
+          "matched_upd_id": 91,
+          "method": "3rd_party_payer+amount_window",
+          "confidence": "HIGH",
+          "amount_rub": 180356.98,
+          "purpose": "Оплата за упаковочную плёнку по дог. без счёта, за «АльфаПак-Уфа»"
+        }
+      ],
+      "sample_cash_leaks": [
+        {
+          "upd_id": 202,
+          "upd_code": "УПД-26-00202",
+          "ship_date": "2026-01-19",
+          "accountant_id": "ACC-3",
+          "expected_rub": 231998.08,
+          "recorded_rub": 209662.13,
+          "leak_rub": 22335.95
+        },
+        {
+          "upd_id": 275,
+          "upd_code": "УПД-26-00275",
+          "ship_date": "2026-02-02",
+          "accountant_id": "ACC-1",
+          "expected_rub": 569401.11,
+          "recorded_rub": 486363.34,
+          "leak_rub": 83037.77
+        },
+        {
+          "upd_id": 336,
+          "upd_code": "УПД-26-00336",
+          "ship_date": "2026-03-04",
+          "accountant_id": "ACC-3",
+          "expected_rub": 302285.37,
+          "recorded_rub": 265762.58,
+          "leak_rub": 36522.79
+        },
+        {
+          "upd_id": 348,
+          "upd_code": "УПД-26-00348",
+          "ship_date": "2026-02-17",
+          "accountant_id": "ACC-2",
+          "expected_rub": 432491.85,
+          "recorded_rub": 405280.13,
+          "leak_rub": 27211.72
+        },
+        {
+          "upd_id": 677,
+          "upd_code": "УПД-26-00677",
+          "ship_date": "2026-03-16",
+          "accountant_id": "ACC-1",
+          "expected_rub": 310694.61,
+          "recorded_rub": 265867.94,
+          "leak_rub": 44826.67
+        },
+        {
+          "upd_id": 811,
+          "upd_code": "УПД-26-00811",
+          "ship_date": "2026-03-27",
+          "accountant_id": "ACC-2",
+          "expected_rub": 585732.36,
+          "recorded_rub": 549125.28,
+          "leak_rub": 36607.08
+        },
+        {
+          "upd_id": 911,
+          "upd_code": "УПД-26-00911",
+          "ship_date": "2026-03-12",
+          "accountant_id": "ACC-3",
+          "expected_rub": 202001.64,
+          "recorded_rub": 184577.24,
+          "leak_rub": 17424.4
+        },
+        {
+          "upd_id": 1163,
+          "upd_code": "УПД-26-01163",
+          "ship_date": "2026-04-19",
+          "accountant_id": "ACC-3",
+          "expected_rub": 249812.31,
+          "recorded_rub": 223712.58,
+          "leak_rub": 26099.73
+        },
+        {
+          "upd_id": 1290,
+          "upd_code": "УПД-26-01290",
+          "ship_date": "2026-04-26",
+          "accountant_id": "ACC-2",
+          "expected_rub": 387276.08,
+          "recorded_rub": 332772.2,
+          "leak_rub": 54503.88
+        },
+        {
+          "upd_id": 1385,
+          "upd_code": "УПД-26-01385",
+          "ship_date": "2026-04-15",
+          "accountant_id": "ACC-1",
+          "expected_rub": 392776.56,
+          "recorded_rub": 367852.76,
+          "leak_rub": 24923.8
+        },
+        {
+          "upd_id": 1801,
+          "upd_code": "УПД-26-01801",
+          "ship_date": "2026-05-10",
+          "accountant_id": "ACC-3",
+          "expected_rub": 311666.63,
+          "recorded_rub": 271065.82,
+          "leak_rub": 40600.81
+        },
+        {
+          "upd_id": 2090,
+          "upd_code": "УПД-26-02090",
+          "ship_date": "2026-06-30",
+          "accountant_id": "ACC-3",
+          "expected_rub": 747620.1,
+          "recorded_rub": 663854.14,
+          "leak_rub": 83765.96
+        },
+        {
+          "upd_id": 2180,
+          "upd_code": "УПД-26-02180",
+          "ship_date": "2026-06-07",
+          "accountant_id": "ACC-2",
+          "expected_rub": 351845.36,
+          "recorded_rub": 305179.28,
+          "leak_rub": 46666.08
+        },
+        {
+          "upd_id": 2361,
+          "upd_code": "УПД-26-02361",
+          "ship_date": "2026-06-14",
+          "accountant_id": "ACC-3",
+          "expected_rub": 451578.51,
+          "recorded_rub": 401581.17,
+          "leak_rub": 49997.34
+        },
+        {
+          "upd_id": 2809,
+          "upd_code": "УПД-26-02809",
+          "ship_date": "2026-07-17",
+          "accountant_id": "ACC-1",
+          "expected_rub": 329163.0,
+          "recorded_rub": 290703.96,
+          "leak_rub": 38459.04
+        },
+        {
+          "upd_id": 2853,
+          "upd_code": "УПД-26-02853",
+          "ship_date": "2026-07-10",
+          "accountant_id": "ACC-3",
+          "expected_rub": 856604.91,
+          "recorded_rub": 784468.07,
+          "leak_rub": 72136.84
+        },
+        {
+          "upd_id": 2878,
+          "upd_code": "УПД-26-02878",
+          "ship_date": "2026-08-27",
+          "accountant_id": "ACC-1",
+          "expected_rub": 394355.22,
+          "recorded_rub": 364075.22,
+          "leak_rub": 30280.0
+        },
+        {
+          "upd_id": 3107,
+          "upd_code": "УПД-26-03107",
+          "ship_date": "2026-09-04",
+          "accountant_id": "ACC-2",
+          "expected_rub": 397974.24,
+          "recorded_rub": 353722.59,
+          "leak_rub": 44251.65
+        },
+        {
+          "upd_id": 3186,
+          "upd_code": "УПД-26-03186",
+          "ship_date": "2026-08-22",
+          "accountant_id": "ACC-2",
+          "expected_rub": 297919.1,
+          "recorded_rub": 267177.08,
+          "leak_rub": 30742.02
+        },
+        {
+          "upd_id": 3568,
+          "upd_code": "УПД-26-03568",
+          "ship_date": "2026-10-04",
+          "accountant_id": "ACC-3",
+          "expected_rub": 426722.62,
+          "recorded_rub": 363313.92,
+          "leak_rub": 63408.7
+        }
+      ]
+    },
+    "executive": {
+      "version": "v2",
+      "shifts_analyzed": 6874,
+      "shifts_excluded_dirty": 166,
+      "rolls_analyzed": 272619,
+      "day_avg_kgh": 133.52,
+      "night_avg_kgh": 122.76,
+      "night_productivity_drop_pct": 8.05,
+      "night_pause_cluster_hours": 613.6,
+      "offbook_suspect_shift_ids": [
+        171,
+        252,
+        651,
+        652,
+        892,
+        1131,
+        1211,
+        1292,
+        1531,
+        1691,
+        1851,
+        1932,
+        2011,
+        2172,
+        2252,
+        2411,
+        2492,
+        2571,
+        2572,
+        2651,
+        3211,
+        3372,
+        3772,
+        4171,
+        4252,
+        4412,
+        4571,
+        4652,
+        4731,
+        4811,
+        4812,
+        5132,
+        5211,
+        5291,
+        5771,
+        5851,
+        6011,
+        6012,
+        6572
+      ],
+      "offbook_suspect_count": 39,
+      "offbook_est_rub": 4348797.62,
+      "brigade_summary": {
+        "BR-1": {
+          "master": "Мастер Алексеев",
+          "shifts_cnt": 858,
+          "good_tons": 1348.7,
+          "avg_scrap_pct": 3.4,
+          "regrind_shrinkage_pct": 4.95,
+          "regrind_missing_kg": 862.2,
+          "is_anomaly": false,
+          "est_excess_scrap_rub": 0.0
+        },
+        "BR-2": {
+          "master": "Мастер Дмитриев",
+          "shifts_cnt": 853,
+          "good_tons": 1344.5,
+          "avg_scrap_pct": 3.38,
+          "regrind_shrinkage_pct": 4.99,
+          "regrind_missing_kg": 882.2,
+          "is_anomaly": false,
+          "est_excess_scrap_rub": 0.0
+        },
+        "BR-3": {
+          "master": "Мастер Громов",
+          "shifts_cnt": 862,
+          "good_tons": 1229.0,
+          "avg_scrap_pct": 10.3,
+          "regrind_shrinkage_pct": 25.08,
+          "regrind_missing_kg": 34699.8,
+          "is_anomaly": true,
+          "est_excess_scrap_rub": 6144708.71
+        },
+        "BR-4": {
+          "master": "Мастер Егоров",
+          "shifts_cnt": 866,
+          "good_tons": 1367.1,
+          "avg_scrap_pct": 3.41,
+          "regrind_shrinkage_pct": 5.02,
+          "regrind_missing_kg": 918.7,
+          "is_anomaly": false,
+          "est_excess_scrap_rub": 0.0
+        }
+      },
+      "excess_scrap_est_rub": 6144708.71,
+      "giveaway_kg": 75698.1,
+      "giveaway_est_rub": 10403090.75,
+      "warehouse_missing_qr_rolls": 1490,
+      "warehouse_double_qr_rolls": 2233,
+      "manual_weight_rolls": 9700,
+      "heavy_wet_cores_rolls": 4743
+    }
+  },
+  "charts": [
+    "C:\\Users\\egork\\.gemini\\antigravity\\scratch\\factory-backtest-lab\\output\\charts\\01_v1_vs_v2_accuracy.png",
+    "C:\\Users\\egork\\.gemini\\antigravity\\scratch\\factory-backtest-lab\\output\\charts\\02_losses_and_savings_breakdown.png",
+    "C:\\Users\\egork\\.gemini\\antigravity\\scratch\\factory-backtest-lab\\output\\charts\\03_monthly_revenue_and_losses.png",
+    "C:\\Users\\egork\\.gemini\\antigravity\\scratch\\factory-backtest-lab\\output\\charts\\04_human_factor_anomalies.png",
+    "C:\\Users\\egork\\.gemini\\antigravity\\scratch\\factory-backtest-lab\\output\\charts\\05_roi_payback_3yr.png"
+  ]
+}

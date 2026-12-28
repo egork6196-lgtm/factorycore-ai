@@ -1,0 +1,39 @@
+{
+  "_comment": "Шаблон адаптации ядра FactoryCore AI под любое другое производственное или перерабатывающее предприятие (например, металлообработка / лазерная резка / мебельный цех). Код в папке core/ менять НЕ нужно — достаточно заполнить этот JSON и подключить CSV/SQLite выгрузку из 1С/CRM.",
+  "enterprise": {
+    "id": "custom_metal_plant_template",
+    "name": "ООО «УралМеталлРезка» (Шаблон адаптации)",
+    "inn": "0000000000",
+    "industry": "Лазерная резка, гибка и порошковая покраска металла",
+    "fiscal_year": 2026,
+    "currency": "RUB",
+    "vat_rate_current": 0.22,
+    "vat_rate_legacy": 0.20,
+    "profit_tax_rate": 0.25,
+    "working_capital_rate_annual": 0.20,
+    "electricity_rub_per_kwh": 9.2,
+    "working_days_year": 300
+  },
+  "admin_rules": {
+    "client_fuzzy_match_threshold": 84,
+    "duplicate_order_window_hours": 48,
+    "duplicate_order_qty_tol_pct": 5.0,
+    "max_price_discount_without_approval_pct": 5.0,
+    "max_sla_order_processing_hours": 4.0
+  },
+  "accounting_rules": {
+    "expected_vat_rate": 0.22,
+    "legacy_vat_rate": 0.20,
+    "weight_invoice_tolerance_pct": 2.0,
+    "max_overdue_days_block_shipment": 10,
+    "payment_match_amount_tol_rub": 10.0,
+    "cash_gap_alert_rub": 1500.0
+  },
+  "executive_rules": {
+    "scrap_normal_max_pct": 6.0,
+    "scrap_anomaly_multiplier": 1.5,
+    "kwh_per_kg_max_norm": 1.1,
+    "night_vs_day_drop_alert_pct": 12.0,
+    "shift_max_sane_hours": 14.0
+  }
+}

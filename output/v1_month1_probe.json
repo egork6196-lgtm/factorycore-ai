@@ -1,0 +1,277 @@
+{
+  "slice": "2026-01-01..2026-01-31",
+  "rows_scanned_in_slice": 15790,
+  "elapsed_ms": 217.1,
+  "detectors": {
+    "client_dedup_full_dir": {
+      "tp": 37,
+      "fp": 196,
+      "fn": 47,
+      "truth_total": 84,
+      "pred_total": 233,
+      "precision_pct": 15.9,
+      "recall_pct": 44.0,
+      "f1_pct": 23.4,
+      "sample_fp_ids": [
+        47,
+        51,
+        54,
+        56,
+        58
+      ],
+      "sample_fn_ids": [
+        401,
+        403,
+        404,
+        406,
+        411
+      ]
+    },
+    "admin_bad_spec": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "truth_total": 3,
+      "pred_total": 1,
+      "precision_pct": 100.0,
+      "recall_pct": 33.3,
+      "f1_pct": 50.0,
+      "sample_fp_ids": [],
+      "sample_fn_ids": [
+        23,
+        238
+      ]
+    },
+    "admin_dup_order": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "truth_total": 2,
+      "pred_total": 2,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "sample_fp_ids": [],
+      "sample_fn_ids": []
+    },
+    "admin_price_leak": {
+      "tp": 17,
+      "fp": 1,
+      "fn": 0,
+      "truth_total": 17,
+      "pred_total": 18,
+      "precision_pct": 94.4,
+      "recall_pct": 100.0,
+      "f1_pct": 97.1,
+      "sample_fp_ids": [
+        211
+      ],
+      "sample_fn_ids": []
+    },
+    "acc_overlimit_ship": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "truth_total": 10,
+      "pred_total": 9,
+      "precision_pct": 100.0,
+      "recall_pct": 90.0,
+      "f1_pct": 94.7,
+      "sample_fp_ids": [],
+      "sample_fn_ids": [
+        246
+      ]
+    },
+    "acc_weight_underbill": {
+      "tp": 22,
+      "fp": 0,
+      "fn": 0,
+      "truth_total": 22,
+      "pred_total": 22,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "sample_fp_ids": [],
+      "sample_fn_ids": []
+    },
+    "acc_vat_doc_errors": {
+      "tp": 11,
+      "fp": 14,
+      "fn": 12,
+      "truth_total": 23,
+      "pred_total": 25,
+      "precision_pct": 44.0,
+      "recall_pct": 47.8,
+      "f1_pct": 45.8,
+      "sample_fp_ids": [
+        13,
+        42,
+        43,
+        49,
+        53
+      ],
+      "sample_fn_ids": [
+        11,
+        20,
+        38,
+        59,
+        69
+      ]
+    },
+    "acc_payment_automatch": {
+      "total_unmatched_m1": 19,
+      "matched_correct": 0,
+      "matched_wrong": 0,
+      "recall_pct": 0.0
+    }
+  },
+  "executive_v1_distortions": {
+    "unclosed_shifts_leaked_into_avg": 9,
+    "null_kwh_shifts_leaked": 4,
+    "day_avg_kgh_v1_distorted": 90.78,
+    "night_avg_kgh_v1_distorted": 85.85,
+    "giveaway_rub_v1_inflated": 735210.0
+  },
+  "real_failure_examples": {
+    "client_dedup_fp": [
+      {
+        "id": 47,
+        "name": "ООО «МегаПак-Урал»",
+        "inn": "6315190229"
+      },
+      {
+        "id": 51,
+        "name": "ООО «УралРитейл-Урал»",
+        "inn": "5902994717"
+      },
+      {
+        "id": 54,
+        "name": "ТД «МолПродукт-Урал»",
+        "inn": "7704567468"
+      },
+      {
+        "id": 56,
+        "name": "ООО «ПромСнаб-Урал»",
+        "inn": "5902771093"
+      },
+      {
+        "id": 58,
+        "name": "ИП Морозов А.И.",
+        "inn": "590299727875"
+      }
+    ],
+    "client_dedup_fn": [
+      {
+        "id": 401,
+        "name": "ООО \"СитиМаркет-Тюмень\" (нал)",
+        "inn": "6315735866"
+      },
+      {
+        "id": 403,
+        "name": "АО \"ВекторЛогистик-МСК\" (нал)",
+        "inn": "7453534656"
+      },
+      {
+        "id": 404,
+        "name": "«ОмегаТрейд-Самара» ООО",
+        "inn": "6658745643"
+      },
+      {
+        "id": 406,
+        "name": "ооо «экоферма-самара»",
+        "inn": "6671036915"
+      },
+      {
+        "id": 411,
+        "name": "«СеверСнаб-Самара» ООО",
+        "inn": "7453143866"
+      }
+    ],
+    "bad_spec_fn": [
+      {
+        "order_id": 23,
+        "sku": "LDPE-1500-100",
+        "width_mm": 1500,
+        "core_mm": 76,
+        "corona": 1,
+        "notes": ""
+      },
+      {
+        "order_id": 238,
+        "sku": "STR-500-23",
+        "width_mm": 500,
+        "core_mm": 152,
+        "corona": 0,
+        "notes": "Втулка со слов менеджера"
+      }
+    ],
+    "vat_fp": [
+      {
+        "upd_id": 13,
+        "vat_rate": 0.05,
+        "client_tax": "УСН 5%"
+      },
+      {
+        "upd_id": 42,
+        "vat_rate": 0.05,
+        "client_tax": "УСН 5%"
+      },
+      {
+        "upd_id": 43,
+        "vat_rate": 0.05,
+        "client_tax": "УСН 5%"
+      },
+      {
+        "upd_id": 49,
+        "vat_rate": 0.05,
+        "client_tax": "УСН 5%"
+      },
+      {
+        "upd_id": 53,
+        "vat_rate": 0.07,
+        "client_tax": "УСН 7%"
+      }
+    ],
+    "price_leak_fp": [
+      {
+        "order_id": 211,
+        "sku": "SHR-1200-80",
+        "unit_price": 181.75,
+        "dynamic_list": 205.64,
+        "resin_cost": 124.8
+      }
+    ],
+    "unmatched_pay_samples": [
+      {
+        "pay_id": 237,
+        "payer_name": "ООО «ФлексоТрейд-Казань»",
+        "amount_rub": 213644.98,
+        "purpose": "Оплата сч. ЗК-260123 за плёнку"
+      },
+      {
+        "pay_id": 414,
+        "payer_name": "АО «АльфаПак-Уфа»",
+        "amount_rub": 162606.38,
+        "purpose": "Оплата сч. ЗК-260218 за плёнку"
+      },
+      {
+        "pay_id": 460,
+        "payer_name": "ООО «СитиМаркет-Уфа»",
+        "amount_rub": 409297.35,
+        "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+      },
+      {
+        "pay_id": 5,
+        "payer_name": "АО «УралХим»",
+        "amount_rub": 136619.42,
+        "purpose": "Оплата за полимерную продукцию по договору поставки, в т.ч. НДС 22%"
+      },
+      {
+        "pay_id": 196,
+        "payer_name": "ИП Морозов Д.",
+        "amount_rub": 104959.93,
+        "purpose": "Оплата за упаковочную плёнку по дог. без счёта, за «ДоставкаПлюс-Пермь»"
+      }
+    ]
+  }
+}
