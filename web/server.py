@@ -18,6 +18,7 @@ from core.admin_engine import AdminAutomationEngine
 from core.ai_analyst import ZeroHallucinationAIAnalyst
 from core.config import EnterpriseProfile
 from core.roi_calculator import ROICalculator
+from simulator.today_feed import generate_today_and_entities, get_client_detail
 from web.telegram_bridge import public_tg_config, save_tg_config, send_telegram_digest
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -30,6 +31,8 @@ DB_PATH = BASE_DIR / "factory_dirty_2026.db"
 
 app = FastAPI(title="FactoryCore AI — Платформа автоматизации производства")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/css", StaticFiles(directory=STATIC_DIR / "css", check_dir=False), name="css")
+app.mount("/js", StaticFiles(directory=STATIC_DIR / "js", check_dir=False), name="js")
 app.mount("/charts", StaticFiles(directory=CHARTS_DIR), name="charts")
 
 profile = EnterpriseProfile.load(PROFILE_PATH)
@@ -39,6 +42,19 @@ ai_analyst = ZeroHallucinationAIAnalyst(profile, adapter)
 clients_cache_df = adapter.load_table("clients")
 confirmed_payments: set[int] = set()
 approved_blocks: set[int] = set()
+_today_cache: Optional[dict[str, Any]] = None
+_entities_cache: Optional[dict[str, Any]] = None
+
+
+def _get_today_and_entities() -> tuple[dict[str, Any], dict[str, Any]]:
+    global _today_cache, _entities_cache
+    if _today_cache is None or _entities_cache is None:
+        _today_cache, _entities_cache = generate_today_and_entities(
+            db_path=DB_PATH,
+            report_path=REPORT_PATH,
+            profile_path=PROFILE_PATH,
+        )
+    return _today_cache, _entities_cache
 
 
 def _load_report() -> dict[str, Any]:
@@ -80,6 +96,7 @@ async def index():
 @app.get("/api/overview")
 async def api_overview():
     rep = _load_report()
+    failure_notes_md = FAILURE_NOTES_PATH.read_text(encoding="utf-8") if FAILURE_NOTES_PATH.exists() else ""
     return {
         "meta": rep["meta"],
         "data_quality": rep["data_quality"],
@@ -94,10 +111,35 @@ async def api_overview():
         "holdout_v2": rep["holdout_v2"],
         "full_eval_v2": rep["full_eval_v2"],
         "ai_analyst_benchmark_60q": rep["ai_analyst_benchmark_60q"],
+        "failure_notes_md": failure_notes_md,
         "confirmed_payments": sorted(list(confirmed_payments)),
         "approved_blocks": sorted(list(approved_blocks)),
         "telegram": public_tg_config(),
     }
+
+
+@app.get("/api/today")
+async def api_today():
+    """Оперативный срез «сегодняшнего дня» с относительными датами (day_offset)."""
+    today_feed, _ = _get_today_and_entities()
+    return today_feed
+
+
+@app.get("/api/entities")
+async def api_entities():
+    """Каталог сущностей (484 клиента, заказы, УПД, платежи, претензии, сотрудники, SKU)."""
+    _, entities_bundle = _get_today_and_entities()
+    return entities_bundle
+
+
+@app.get("/api/client/{client_id}")
+async def api_client_detail(client_id: int):
+    """Полная карточка клиента: реквизиты, заказы, УПД, платежи, претензии, переписка, дубли."""
+    today_feed, entities_bundle = _get_today_and_entities()
+    detail = get_client_detail(client_id, today_feed, entities_bundle, db_path=DB_PATH)
+    if detail is None:
+        raise HTTPException(404, "Клиент не найден")
+    return detail
 
 
 @app.post("/api/admin/parse-intake")
