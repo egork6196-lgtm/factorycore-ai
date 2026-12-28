@@ -113,7 +113,8 @@ html, body {
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand-orb {
@@ -159,13 +160,14 @@ html, body {
 .seg-nav {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px;
   border-radius: 12px;
   background: rgba(13, 21, 36, 0.85);
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .seg-btn {
@@ -201,6 +203,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .status-chip {
@@ -215,6 +218,7 @@ html, body {
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--border);
   color: var(--text-2);
+  white-space: nowrap;
 }
 .status-chip .pulse-dot {
   width: 7px;
@@ -837,8 +841,9 @@ input[type="range"] {
 .toast.emerald { border-left-color: var(--emerald); }
 .toast.red { border-left-color: var(--red); }
 
-@media (max-width: 1260px) {
+@media (max-width: 1200px) {
   .header-inner { flex-wrap: wrap; }
+  .seg-nav { flex-wrap: wrap; }
 }
 @media (max-width: 1140px) {
   .hero-bento, .grid-4, .grid-3, .grid-2, .grid-asym, .footer-inner {
