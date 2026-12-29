@@ -1,6 +1,8 @@
-// FactoryCore Spatial AI — Концепт №2: Dual-Palette 60 FPS WebGL2 Digital Twin + Flight Engine
-// - Theme A ("daylight"): Apple Park Daylight Alabaster 3D plates + 60 FPS GPU Optical Camera Dolly-Zoom Dive directly into roof cutaways
-// - Theme B ("obsidian"): Fey Pure Mineral Obsidian (#08090B) & Brushed Titanium 3D plates + 4K-mastered Monochrome Obsidian FPV Video Flights
+// FactoryCore Spatial AI — Концепт №2: Non-Stop Living Factory Loops + 3D FPV Flights WebGL2 Engine
+// - Streams BOTH continuous passive ambient Flow video loops (idle_k0..k5.mp4) AND 3D camera dolly-zoom flights
+//   (fly_0_to_1..5.mp4 / fly_1..5_to_0.mp4) directly into 60 FPS WebGL2 textures in BOTH Theme A ("daylight") & Theme B ("obsidian")!
+// - Zero frozen static frames after landing: K0 streams & extrusion lines animate passively on the main screen,
+//   fly seamlessly through open-top roof cutaways, and immediately hand off into living room loops upon landing.
 
 const VERT_SRC = `#version 300 es
 precision highp float;
@@ -24,16 +26,21 @@ precision highp float;
 in vec2 v_uv;
 out vec4 outColor;
 
-uniform sampler2D u_tex;
-uniform sampler2D u_texAlt;
-uniform float u_altMix;       // 0.0 = resting on u_tex, 0..1 = crossfade / optical dolly-zoom flight
-uniform int u_dollyMode;      // 0 = pure crossfade (theme toggle), 1 = dive in (K0 -> Ki), -1 = fly out (Ki -> K0)
-uniform vec2 u_dollyAnchor;   // Normalized (ax, ay) building roof cutaway center on K0
+uniform sampler2D u_tex;        // Instant static plate poster (k0..k5.jpg)
+uniform sampler2D u_texAlt;     // Target static plate for theme crossfade or GPU dolly fallback
+uniform sampler2D u_texIdle;    // Live 60 FPS continuous passive ambient video loop (idle_k0..k5.mp4)
+uniform sampler2D u_texFlight;  // Live 60 FPS 3D camera dolly-zoom flight video (fly_0_to_i.mp4)
+
+uniform float u_altMix;         // 0..1 static crossfade or GPU optical dolly-zoom fallback
+uniform float u_idleMix;        // 0..1 smooth blend from static poster onto living idle video loop
+uniform float u_flightMix;      // 0..1 smooth blend onto active 3D flight video
+uniform int u_dollyMode;        // 0 = pure crossfade, 1 = dive in, -1 = fly out (GPU fallback)
+uniform vec2 u_dollyAnchor;
 uniform float u_time;
 uniform vec2 u_mouse;
 uniform vec2 u_resolution;
 uniform float u_parallax;
-uniform float u_daylight;     // 1.0 = Daylight A, 0.0 = Obsidian B
+uniform float u_daylight;
 uniform vec4 u_shock;
 uniform vec3 u_shockColor;
 
@@ -54,7 +61,7 @@ vec3 sampleRadialBlur(sampler2D samp, vec2 uv, vec2 pivot, float strength) {
   return acc;
 }
 
-vec3 evalSceneColor(vec2 uv) {
+vec3 evalStaticOrFallback(vec2 uv) {
   if (u_altMix <= 0.0005) {
     return texture(u_tex, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
   }
@@ -64,13 +71,11 @@ vec3 evalSceneColor(vec2 uv) {
     return mix(c0, c1, u_altMix);
   }
 
-  // Smooth 60 FPS Optical Camera Dolly-Zoom straight through the open-top roof cutaway!
   float p = u_altMix;
   float motionBell = sin(p * 3.14159265);
   float blurAmt = motionBell * 0.085;
 
   if (u_dollyMode == 1) {
-    // Diving from K0 (u_tex) into Building (u_texAlt) around u_dollyAnchor
     float k0Zoom = mix(1.0, 2.95, p * p * (3.0 - 2.0 * p));
     vec2 uvK0 = (uv - u_dollyAnchor) / k0Zoom + u_dollyAnchor;
     float roomZoom = mix(0.46, 1.0, 1.0 - pow(1.0 - p, 2.2));
@@ -81,7 +86,6 @@ vec3 evalSceneColor(vec2 uv) {
     float blend = smoothstep(0.16, 0.86, p);
     return mix(cK0, cRoom, blend);
   } else {
-    // Ascending from Building (u_tex) out to K0 (u_texAlt)
     float roomZoom = mix(1.0, 0.48, p * p);
     vec2 uvRoom = (uv - vec2(0.5)) / max(0.25, roomZoom) + vec2(0.5);
     float k0Zoom = mix(2.85, 1.0, 1.0 - pow(1.0 - p, 2.3));
@@ -94,10 +98,27 @@ vec3 evalSceneColor(vec2 uv) {
   }
 }
 
+vec3 evalSceneColor(vec2 uv) {
+  vec2 clamped = clamp(uv, vec2(0.001), vec2(0.999));
+  vec3 baseCol = evalStaticOrFallback(clamped);
+
+  if (u_idleMix > 0.001) {
+    vec3 idleCol = texture(u_texIdle, clamped).rgb;
+    baseCol = mix(baseCol, idleCol, u_idleMix);
+  }
+
+  if (u_flightMix > 0.001) {
+    vec3 flyCol = texture(u_texFlight, clamped).rgb;
+    baseCol = mix(baseCol, flyCol, u_flightMix);
+  }
+
+  return baseCol;
+}
+
 void main() {
   float edgeFade = smoothstep(0.0, 0.11, v_uv.x) * smoothstep(1.0, 0.89, v_uv.x)
                  * smoothstep(0.0, 0.11, v_uv.y) * smoothstep(1.0, 0.89, v_uv.y);
-  vec2 parallax = (u_mouse - vec2(0.5)) * vec2(-0.0032, -0.0026) * edgeFade * u_parallax;
+  vec2 parallax = (u_mouse - vec2(0.5)) * vec2(-0.0034, -0.0028) * edgeFade * u_parallax;
   vec2 uv = clamp(v_uv + parallax, vec2(0.001), vec2(0.999));
 
   vec2 aspect = vec2(u_resolution.x / max(1.0, u_resolution.y), 1.0);
@@ -124,7 +145,7 @@ void main() {
   float mDist = length(mDelta);
   float attenMouse = exp(-mDist * mDist * 5.2);
 
-  // Pure neutral studio Blinn-Phong specular highlight (ZERO blue/cyan/orange tint!)
+  // Pure neutral studio Blinn-Phong specular highlight (ZERO blue/cyan/orange tint)
   vec3 N = normalize(vec3(grad * 5.8, 1.0));
   vec3 V = vec3(0.0, 0.0, 1.0);
   vec3 L = normalize(vec3(mDelta, 0.26));
@@ -132,14 +153,13 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), 36.0) * edgeStrength;
 
   col += vec3(0.98, 0.99, 1.0) * spec * attenMouse * mix(0.68, 0.45, u_daylight) * u_parallax;
-  col += vec3(1.0) * attenMouse * mix(0.025, 0.030, u_daylight) * u_parallax;
+  col += vec3(1.0) * attenMouse * mix(0.024, 0.028, u_daylight) * u_parallax;
   col += u_shockColor * ring * 0.42;
 
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
-// Exact normalized building cutaway centers on K0 for optical camera dolly-zoom dives
 const ZONE_ANCHORS = {
   1: [0.150, 0.545],
   2: [0.348, 0.395],
@@ -150,9 +170,11 @@ const ZONE_ANCHORS = {
 
 export function mountTwinStageEngine({
   canvas,
-  videoEl,
+  flightVideoEl,
+  idleVideoEl,
   plateBanks,
-  videoUrlsObsidian,
+  flightVideoBanks,
+  idleVideoBanks,
   initialTheme = "daylight",
 }) {
   const gl = canvas ? canvas.getContext("webgl2", { alpha: false, antialias: true }) : null;
@@ -162,6 +184,10 @@ export function mountTwinStageEngine({
   let baseTexKey = `${activeTheme}:0`;
   let altTexKey = `${activeTheme}:0`;
   let altMix = 0.0;
+  let idleMix = 0.0;
+  let targetIdleMix = 0.0;
+  let flightMix = 0.0;
+  let targetFlightMix = 0.0;
   let dollyMode = 0;
   let dollyAnchor = [0.5, 0.5];
   let parallaxWeight = 1.0;
@@ -170,6 +196,8 @@ export function mountTwinStageEngine({
   let destroyed = false;
   let rafId = 0;
   let flightToken = 0;
+  let idleToken = 0;
+  let currentIdleUrl = "";
 
   const mouse = { tx: 0.5, ty: 0.48, x: 0.5, y: 0.48 };
   const shock = { x: 0.5, y: 0.5, r: 0.0, strength: 0.0, color: [0.92, 0.94, 0.98] };
@@ -178,9 +206,71 @@ export function mountTwinStageEngine({
   function warmVideoCache(url) {
     if (!url || preloadedLinkSet.has(url)) return;
     preloadedLinkSet.add(url);
-    fetch(url, { headers: { Range: "bytes=0-65535" } }).catch(() => {});
+    fetch(url, { headers: { Range: "bytes=0-131071" } }).catch(() => {});
   }
-  Object.values(videoUrlsObsidian || {}).forEach(warmVideoCache);
+
+  function warmThemeVideos(th) {
+    const idleBank = (idleVideoBanks && idleVideoBanks[th]) || {};
+    const flyBank = (flightVideoBanks && flightVideoBanks[th]) || {};
+    Object.values(idleBank).forEach(warmVideoCache);
+    Object.values(flyBank).forEach(warmVideoCache);
+  }
+  warmThemeVideos(activeTheme);
+
+  function startIdleLoop(themeName, zoneInt) {
+    if (!idleVideoEl) return;
+    const url = idleVideoBanks && idleVideoBanks[themeName] && idleVideoBanks[themeName][zoneInt];
+    if (!url) {
+      targetIdleMix = 0.0;
+      return;
+    }
+    if (currentIdleUrl === url && !idleVideoEl.paused && idleVideoEl.readyState >= 2) {
+      targetIdleMix = 1.0;
+      return;
+    }
+
+    const myIdle = ++idleToken;
+    currentIdleUrl = url;
+    // Fade gracefully to matching poster frame while new loop decodes (~60-110ms)
+    idleMix = 0.0;
+    targetIdleMix = 0.0;
+
+    const onReady = () => {
+      if (destroyed || myIdle !== idleToken) return;
+      targetIdleMix = 1.0;
+    };
+
+    idleVideoEl.pause();
+    idleVideoEl.loop = true;
+    idleVideoEl.muted = true;
+    idleVideoEl.playsInline = true;
+    idleVideoEl.setAttribute("playsinline", "");
+    idleVideoEl.setAttribute("webkit-playsinline", "");
+    idleVideoEl.src = url;
+    idleVideoEl.playbackRate = 1.0;
+    idleVideoEl.addEventListener("playing", onReady, { once: true });
+    idleVideoEl.addEventListener("canplay", onReady, { once: true });
+
+    const p = idleVideoEl.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (myIdle === idleToken) targetIdleMix = 0.0;
+      });
+    }
+  }
+
+  // Auto-resume passive idle loop on first user touch if mobile battery-saver deferred initial autoplay
+  const unlockIdleOnGesture = () => {
+    if (idleVideoEl && currentIdleUrl && idleVideoEl.paused) {
+      const p = idleVideoEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          targetIdleMix = 1.0;
+        }).catch(() => {});
+      }
+    }
+  };
+  window.addEventListener("pointerdown", unlockIdleOnGesture, { passive: true });
 
   let applyCssFallback = () => {
     if (canvas && plateBanks[activeTheme] && plateBanks[activeTheme][currZone]) {
@@ -215,7 +305,11 @@ export function mountTwinStageEngine({
     const locs = {
       tex: gl.getUniformLocation(prog, "u_tex"),
       texAlt: gl.getUniformLocation(prog, "u_texAlt"),
+      texIdle: gl.getUniformLocation(prog, "u_texIdle"),
+      texFlight: gl.getUniformLocation(prog, "u_texFlight"),
       altMix: gl.getUniformLocation(prog, "u_altMix"),
+      idleMix: gl.getUniformLocation(prog, "u_idleMix"),
+      flightMix: gl.getUniformLocation(prog, "u_flightMix"),
       dollyMode: gl.getUniformLocation(prog, "u_dollyMode"),
       dollyAnchor: gl.getUniformLocation(prog, "u_dollyAnchor"),
       time: gl.getUniformLocation(prog, "u_time"),
@@ -231,21 +325,37 @@ export function mountTwinStageEngine({
       gl.getExtension("EXT_texture_filter_anisotropic") ||
       gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
 
-    const createPlaceholder = (rgb) => {
+    const createDynamicTex = (rgb) => {
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([...rgb, 255]));
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        1,
+        1,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array([...rgb, 255])
+      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return tex;
     };
 
-    const placeholderDark = createPlaceholder([8, 9, 11]);
-    const placeholderLight = createPlaceholder([236, 238, 242]);
+    const placeholderDark = createDynamicTex([8, 9, 11]);
+    const placeholderLight = createDynamicTex([236, 238, 242]);
+    const liveIdleTex = createDynamicTex([128, 130, 135]);
+    const liveFlightTex = createDynamicTex([128, 130, 135]);
     const textures = {};
 
     ["daylight", "obsidian"].forEach((th) => {
       const bank = (plateBanks && plateBanks[th]) || {};
       Object.entries(bank).forEach(([zKey, url]) => {
-        const tex = createPlaceholder(th === "daylight" ? [236, 238, 242] : [8, 9, 11]);
+        const tex = createDynamicTex(th === "daylight" ? [236, 238, 242] : [8, 9, 11]);
         textures[`${th}:${zKey}`] = tex;
         const img = new Image();
         img.decoding = "async";
@@ -286,6 +396,18 @@ export function mountTwinStageEngine({
       mouse.ty = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
     }
 
+    function uploadVideoFrame(tex, vidEl) {
+      if (!vidEl || vidEl.readyState < 2 || vidEl.videoWidth <= 0) return false;
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vidEl);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function render(now) {
       if (destroyed) return;
       resize();
@@ -296,13 +418,32 @@ export function mountTwinStageEngine({
       const targetDay = activeTheme === "daylight" ? 1.0 : 0.0;
       daylightUniform += (targetDay - daylightUniform) * 0.12;
 
-      // Advance pure theme crossfade automatically when dollyMode === 0
       if (dollyMode === 0 && altMix > 0.0 && altMix < 1.0) {
-        altMix = Math.min(1.0, altMix + 0.075);
+        altMix = Math.min(1.0, altMix + 0.08);
         if (altMix >= 1.0) {
           baseTexKey = altTexKey;
           altMix = 0.0;
         }
+      }
+
+      // Upload live passive idle video loop frame into GPU texture
+      const hasIdleFrame =
+        idleVideoEl && !idleVideoEl.paused && uploadVideoFrame(liveIdleTex, idleVideoEl);
+      if (hasIdleFrame && targetIdleMix > 0.5) {
+        idleMix = Math.min(1.0, idleMix + 0.085);
+      } else if (!hasIdleFrame) {
+        idleMix = Math.max(0.0, idleMix - 0.12);
+      }
+
+      // Upload live 3D flight video frame into GPU texture
+      const hasFlightFrame =
+        targetFlightMix > 0.01 || flightMix > 0.01
+          ? uploadVideoFrame(liveFlightTex, flightVideoEl)
+          : false;
+      if (targetFlightMix > 0.5 && hasFlightFrame) {
+        flightMix = Math.min(1.0, flightMix + 0.22);
+      } else if (targetFlightMix < 0.5) {
+        flightMix = Math.max(0.0, flightMix - 0.16);
       }
 
       if (shock.strength > 0.002) {
@@ -326,7 +467,17 @@ export function mountTwinStageEngine({
       gl.bindTexture(gl.TEXTURE_2D, textures[altTexKey] || fallback);
       gl.uniform1i(locs.texAlt, 1);
 
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, liveIdleTex);
+      gl.uniform1i(locs.texIdle, 2);
+
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, liveFlightTex);
+      gl.uniform1i(locs.texFlight, 3);
+
       gl.uniform1f(locs.altMix, altMix);
+      gl.uniform1f(locs.idleMix, idleMix);
+      gl.uniform1f(locs.flightMix, flightMix);
       gl.uniform1i(locs.dollyMode, dollyMode);
       gl.uniform2f(locs.dollyAnchor, dollyAnchor[0], dollyAnchor[1]);
       gl.uniform1f(locs.time, t);
@@ -349,16 +500,18 @@ export function mountTwinStageEngine({
     applyCssFallback = () => {};
   }
 
-  function setZoneStateImmediate(zoneInt) {
+  function setZoneStateImmediate(zoneInt, { restartIdle = true } = {}) {
     currZone = Number(zoneInt);
     baseTexKey = `${activeTheme}:${currZone}`;
     altTexKey = baseTexKey;
     altMix = 0.0;
     dollyMode = 0;
     applyCssFallback();
+    if (restartIdle) {
+      startIdleLoop(activeTheme, currZone);
+    }
   }
 
-  // Smooth 60 FPS GPU Optical Camera Dolly-Zoom for Daylight Mode (and instant fallback if video blocked on iOS Low Power Mode!)
   function playGpuOpticalDolly(fromZone, destZone, modeDir, anchorPt, durationMs = 1320) {
     if (!gl) {
       setZoneStateImmediate(destZone);
@@ -366,11 +519,13 @@ export function mountTwinStageEngine({
     }
     const myToken = ++flightToken;
     targetParallax = 0.0;
+    targetFlightMix = 0.0;
     baseTexKey = `${activeTheme}:${fromZone}`;
     altTexKey = `${activeTheme}:${destZone}`;
     dollyMode = modeDir;
     dollyAnchor = anchorPt || [0.5, 0.5];
     altMix = 0.001;
+    startIdleLoop(activeTheme, destZone);
 
     return new Promise((resolve) => {
       const tStart = performance.now();
@@ -380,13 +535,12 @@ export function mountTwinStageEngine({
           return;
         }
         const raw = Math.min(1.0, (now - tStart) / durationMs);
-        // Apple spring-cubic ease-in-out
         const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
         altMix = Math.max(0.001, eased);
         if (raw < 1.0) {
           requestAnimationFrame(step);
         } else {
-          setZoneStateImmediate(destZone);
+          setZoneStateImmediate(destZone, { restartIdle: false });
           targetParallax = 1.0;
           resolve(true);
         }
@@ -395,14 +549,15 @@ export function mountTwinStageEngine({
     });
   }
 
-  async function playObsidianVideoClip(clipKey, fromZone, destZone, modeDir, anchorPt, playbackRate = 1.25) {
-    const url = videoUrlsObsidian && videoUrlsObsidian[clipKey];
-    if (!videoEl || !url) {
+  async function playThemeFlightClip(clipKey, fromZone, destZone, modeDir, anchorPt, playbackRate = 1.25) {
+    const bank = flightVideoBanks && flightVideoBanks[activeTheme];
+    const url = bank && bank[clipKey];
+    if (!flightVideoEl || !url || !gl) {
       return playGpuOpticalDolly(fromZone, destZone, modeDir, anchorPt, 1250);
     }
 
     const myToken = ++flightToken;
-    targetParallax = 0.0;
+    targetParallax = 0.15;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -417,30 +572,37 @@ export function mountTwinStageEngine({
           return;
         }
         if (useGpuFallback && !startedPlaying) {
-          // If iOS Low Power Mode blocked <video>.play(), seamlessly run 60fps GPU Optical Dolly-Zoom instead!
-          videoEl.classList.remove("is-active");
-          flightToken--; // preserve sequence
+          targetFlightMix = 0.0;
+          flightToken--;
           playGpuOpticalDolly(fromZone, destZone, modeDir, anchorPt, 1250).then(resolve);
           return;
         }
-        setZoneStateImmediate(destZone);
-        videoEl.classList.remove("is-active");
+        // Destination idle loop is already decoded and running underneath!
+        setZoneStateImmediate(destZone, { restartIdle: false });
+        startIdleLoop(activeTheme, destZone);
+        targetFlightMix = 0.0;
         setTimeout(() => {
           if (myToken === flightToken) {
-            videoEl.pause();
+            flightVideoEl.pause();
             targetParallax = 1.0;
           }
-        }, 140);
+        }, 180);
         resolve(true);
       };
 
       const onPlaying = () => {
         if (myToken !== flightToken) return;
         startedPlaying = true;
-        videoEl.classList.add("is-active");
+        targetFlightMix = 1.0;
+        // Pre-spin destination room's continuous idle loop while the 3D camera is mid-flight!
         setTimeout(() => {
-          if (myToken === flightToken) setZoneStateImmediate(destZone);
-        }, 220);
+          if (myToken === flightToken) {
+            currZone = Number(destZone);
+            baseTexKey = `${activeTheme}:${currZone}`;
+            altTexKey = baseTexKey;
+            startIdleLoop(activeTheme, currZone);
+          }
+        }, 260);
       };
 
       const onEnded = () => finish(false);
@@ -449,21 +611,23 @@ export function mountTwinStageEngine({
 
       function cleanupListeners() {
         clearTimeout(safetyTimer);
-        videoEl.removeEventListener("playing", onPlaying);
-        videoEl.removeEventListener("ended", onEnded);
-        videoEl.removeEventListener("error", onError);
+        flightVideoEl.removeEventListener("playing", onPlaying);
+        flightVideoEl.removeEventListener("ended", onEnded);
+        flightVideoEl.removeEventListener("error", onError);
       }
 
-      videoEl.pause();
-      videoEl.addEventListener("playing", onPlaying, { once: true });
-      videoEl.addEventListener("ended", onEnded, { once: true });
-      videoEl.addEventListener("error", onError, { once: true });
+      flightVideoEl.pause();
+      flightVideoEl.addEventListener("playing", onPlaying, { once: true });
+      flightVideoEl.addEventListener("ended", onEnded, { once: true });
+      flightVideoEl.addEventListener("error", onError, { once: true });
 
-      videoEl.src = url;
-      videoEl.muted = true;
-      videoEl.playsInline = true;
-      videoEl.playbackRate = playbackRate;
-      const p = videoEl.play();
+      flightVideoEl.src = url;
+      flightVideoEl.muted = true;
+      flightVideoEl.playsInline = true;
+      flightVideoEl.setAttribute("playsinline", "");
+      flightVideoEl.setAttribute("webkit-playsinline", "");
+      flightVideoEl.playbackRate = playbackRate;
+      const p = flightVideoEl.play();
       if (p && typeof p.catch === "function") {
         p.catch(() => finish(true));
       }
@@ -471,10 +635,7 @@ export function mountTwinStageEngine({
   }
 
   async function runSingleHop(fromZone, destZone, clipKey, modeDir, anchorPt, rate) {
-    if (activeTheme === "daylight") {
-      return playGpuOpticalDolly(fromZone, destZone, modeDir, anchorPt, rate > 1.4 ? 860 : 1320);
-    }
-    return playObsidianVideoClip(clipKey, fromZone, destZone, modeDir, anchorPt, rate);
+    return playThemeFlightClip(clipKey, fromZone, destZone, modeDir, anchorPt, rate);
   }
 
   return {
@@ -485,10 +646,9 @@ export function mountTwinStageEngine({
       const clean = nextTheme === "obsidian" ? "obsidian" : "daylight";
       if (clean === activeTheme) return;
       activeTheme = clean;
-      if (videoEl) {
-        videoEl.classList.remove("is-active");
-        videoEl.pause();
-      }
+      warmThemeVideos(activeTheme);
+      targetFlightMix = 0.0;
+      if (flightVideoEl) flightVideoEl.pause();
       if (gl) {
         altTexKey = `${activeTheme}:${currZone}`;
         dollyMode = 0;
@@ -496,15 +656,15 @@ export function mountTwinStageEngine({
       } else {
         applyCssFallback();
       }
+      startIdleLoop(activeTheme, currZone);
     },
     setZoneInstant(zoneInt) {
       flightToken++;
-      if (videoEl) {
-        videoEl.classList.remove("is-active");
-        videoEl.pause();
-      }
+      targetFlightMix = 0.0;
+      flightMix = 0.0;
+      if (flightVideoEl) flightVideoEl.pause();
       targetParallax = 1.0;
-      setZoneStateImmediate(zoneInt);
+      setZoneStateImmediate(zoneInt, { restartIdle: true });
     },
     async flyToZone(targetZone) {
       const dest = Number(targetZone);
@@ -522,7 +682,7 @@ export function mountTwinStageEngine({
         if (!okUp) return false;
         return runSingleHop(0, dest, `0_to_${dest}`, 1, ZONE_ANCHORS[dest], 1.32);
       }
-      setZoneStateImmediate(dest);
+      setZoneStateImmediate(dest, { restartIdle: true });
       return true;
     },
     triggerShockwave(clientX, clientY, rgb = [0.92, 0.94, 0.98]) {
@@ -538,6 +698,8 @@ export function mountTwinStageEngine({
     destroy() {
       destroyed = true;
       flightToken++;
+      idleToken++;
+      window.removeEventListener("pointerdown", unlockIdleOnGesture);
       cancelAnimationFrame(rafId);
     },
   };

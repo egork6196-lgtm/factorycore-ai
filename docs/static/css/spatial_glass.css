@@ -10,11 +10,11 @@ html[data-theme="obsidian"] {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
 
-  --tracking-tight: -0.024em;
-  --tracking-snug: -0.015em;
-  --tracking-headline: -0.009em;
-  --tracking-normal: 0em;
-  --tracking-wide: 0.012em;
+  --tracking-tight: -0.026em;
+  --tracking-snug: -0.017em;
+  --tracking-headline: -0.011em;
+  --tracking-normal: -0.003em;
+  --tracking-wide: 0.011em;
 
   color-scheme: dark;
 
@@ -22,62 +22,84 @@ html[data-theme="obsidian"] {
   --bg-graphite: #08090b;
   --stage-gradient: linear-gradient(180deg, #0c0d10 0%, #08090b 54%, #060709 100%);
 
-  /* Anti-Halation Titanium Silver Typography */
-  --label-primary: #f4f5f8;
-  --label-secondary: #98a0ad;
-  --label-tertiary: #666e7b;
+  /* Official Apple Liquid Glass Vibrancy & Anti-Halation Typography */
+  --label-primary: #f7f8fa;
+  --label-secondary: #b6becb;
+  --label-tertiary: #848d9c;
+  --glass-text-halo: 0 1px 10px rgba(0, 0, 0, 0.78), 0 0.5px 1.5px rgba(0, 0, 0, 0.92);
 
   /* Restrained Micro-Signals (Zero 2010 electric cyan, zero egg-yolk yellow) */
-  --sys-cyan: #a3abb8;    /* Neutral Brushed Titanium Overline */
+  --sys-cyan: #c0c7d4;
   --sys-blue: #e5e7eb;
-  --sys-green: #34d399;   /* Fey Desaturated Bullish Emerald */
-  --sys-amber: #ff6b4a;   /* Surgical Signal Coral-Orange */
+  --sys-green: #34d399;
+  --sys-amber: #ff6b4a;
   --sys-coral: #ff6b4a;
 
-  /* Neutral Smoked Quartz Liquid Glass Surfaces */
-  --bar-glass: rgba(16, 17, 20, 0.78);
-  --modal-glass: rgba(15, 16, 19, 0.92);
-  --popover-glass: rgba(16, 17, 20, 0.96);
+  /* 3D Volumetric Optical Smoked-Quartz Liquid Glass Surfaces */
+  --bar-glass: rgba(20, 22, 27, 0.44);
+  --modal-glass: rgba(16, 18, 22, 0.76);
+  --popover-glass: rgba(18, 20, 25, 0.82);
+  --popover-glass-top: rgba(32, 35, 43, 0.62);
+  --popover-glass-bot: rgba(13, 15, 19, 0.72);
+  --popover-well-bg: rgba(8, 9, 12, 0.46);
 
-  --slab-glare: rgba(255, 255, 255, 0.09);
-  --slab-bg-top: rgba(24, 25, 30, 0.72);
-  --slab-bg-mid: rgba(15, 16, 20, 0.76);
-  --slab-bg-bot: rgba(11, 12, 15, 0.82);
+  --slab-glare: rgba(255, 255, 255, 0.18);
+  --slab-sheen: linear-gradient(
+    176deg,
+    rgba(255, 255, 255, 0.19) 0%,
+    rgba(255, 255, 255, 0.05) 34%,
+    rgba(255, 255, 255, 0) 48%
+  );
+  --meniscus-dome: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.02) 72%,
+    transparent 100%
+  );
+  --slab-bg-top: rgba(36, 39, 48, 0.42);
+  --slab-bg-mid: rgba(17, 19, 24, 0.30);
+  --slab-bg-bot: rgba(11, 12, 16, 0.46);
   --slab-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 20px 44px rgba(0, 0, 0, 0.68),
-    0 2px 10px rgba(0, 0, 0, 0.45);
+    inset 0 2px 1px rgba(255, 255, 255, 0.48),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 -8px 18px rgba(255, 255, 255, 0.08),
+    0 3.5px 0 rgba(255, 255, 255, 0.11),
+    0 5px 0 rgba(0, 0, 0, 0.78),
+    var(--sx, 0px) calc(22px + var(--sy, 0px)) 48px -6px rgba(0, 0, 0, 0.78),
+    0 6px 16px rgba(0, 0, 0, 0.48);
 
   --rim-grad-neutral: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.30) 0%,
-    rgba(255, 255, 255, 0.08) 44%,
-    rgba(255, 255, 255, 0.03) 76%,
-    rgba(255, 255, 255, 0.12) 100%
+    155deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.20) 38%,
+    rgba(255, 255, 255, 0.07) 70%,
+    rgba(255, 255, 255, 0.34) 100%
   );
   --rim-grad-alert: linear-gradient(
-    165deg,
-    rgba(255, 107, 74, 0.55) 0%,
-    rgba(255, 255, 255, 0.10) 46%,
-    rgba(255, 255, 255, 0.04) 76%,
-    rgba(255, 107, 74, 0.22) 100%
+    155deg,
+    rgba(255, 107, 74, 0.78) 0%,
+    rgba(255, 255, 255, 0.24) 44%,
+    rgba(255, 255, 255, 0.08) 74%,
+    rgba(255, 107, 74, 0.42) 100%
   );
   --rim-grad-emerald: linear-gradient(
-    165deg,
-    rgba(52, 211, 153, 0.46) 0%,
-    rgba(255, 255, 255, 0.10) 46%,
-    rgba(255, 255, 255, 0.04) 76%,
-    rgba(52, 211, 153, 0.18) 100%
+    155deg,
+    rgba(52, 211, 153, 0.72) 0%,
+    rgba(255, 255, 255, 0.24) 44%,
+    rgba(255, 255, 255, 0.08) 74%,
+    rgba(52, 211, 153, 0.38) 100%
   );
 
-  --well-bg: rgba(255, 255, 255, 0.036);
+  --well-bg: rgba(9, 10, 14, 0.36);
   --well-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.09);
 
-  --btn-glass-bg: rgba(255, 255, 255, 0.065);
-  --btn-glass-hover: rgba(255, 255, 255, 0.12);
-  --btn-glass-border: rgba(255, 255, 255, 0.11);
+  --btn-glass-bg: rgba(255, 255, 255, 0.09);
+  --btn-glass-hover: rgba(255, 255, 255, 0.16);
+  --btn-glass-border: rgba(255, 255, 255, 0.17);
 
   /* High-Contrast Solid Alabaster Primary CTA (Exact Fey / Linear Signature) */
   --cta-bg: #f4f5f8;
@@ -113,56 +135,81 @@ html[data-theme="daylight"] {
   --bg-graphite: #eceef2;
   --stage-gradient: linear-gradient(180deg, #f5f6f9 0%, #eceef2 55%, #e2e5ec 100%);
 
-  --label-primary: #111317;
-  --label-secondary: #4e5562;
-  --label-tertiary: #737b8a;
+  /* Official Apple WWDC25 Daylight Vibrancy Typography */
+  --label-primary: #0d0f13;
+  --label-secondary: #39404d;
+  --label-tertiary: #565f6e;
+  --glass-text-halo: 0 1px 10px rgba(255, 255, 255, 0.84), 0 0.5px 1px rgba(255, 255, 255, 0.94);
 
-  --sys-cyan: #525967;
-  --sys-blue: #111317;
-  --sys-green: #059669;
-  --sys-amber: #d9381e;
-  --sys-coral: #d9381e;
+  --sys-cyan: #3a414f;
+  --sys-blue: #0d0f13;
+  --sys-green: #047857;
+  --sys-amber: #cf3017;
+  --sys-coral: #cf3017;
 
-  --bar-glass: rgba(255, 255, 255, 0.76);
-  --modal-glass: rgba(250, 251, 253, 0.92);
-  --popover-glass: rgba(252, 253, 255, 0.96);
+  /* 3D Volumetric Optical Crown-Crystal Liquid Glass Surfaces */
+  --bar-glass: rgba(255, 255, 255, 0.46);
+  --modal-glass: rgba(252, 253, 255, 0.78);
+  --popover-glass: rgba(253, 254, 255, 0.84);
+  --popover-glass-top: rgba(255, 255, 255, 0.68);
+  --popover-glass-bot: rgba(242, 245, 251, 0.62);
+  --popover-well-bg: rgba(255, 255, 255, 0.54);
 
-  --slab-glare: rgba(255, 255, 255, 0.88);
-  --slab-bg-top: rgba(255, 255, 255, 0.80);
-  --slab-bg-mid: rgba(248, 249, 252, 0.72);
-  --slab-bg-bot: rgba(242, 244, 248, 0.78);
+  --slab-glare: rgba(255, 255, 255, 0.82);
+  --slab-sheen: linear-gradient(
+    176deg,
+    rgba(255, 255, 255, 0.60) 0%,
+    rgba(255, 255, 255, 0.16) 36%,
+    rgba(255, 255, 255, 0) 50%
+  );
+  --meniscus-dome: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(255, 255, 255, 0.08) 72%,
+    transparent 100%
+  );
+  --slab-bg-top: rgba(255, 255, 255, 0.46);
+  --slab-bg-mid: rgba(248, 250, 254, 0.28);
+  --slab-bg-bot: rgba(236, 240, 248, 0.40);
   --slab-shadow:
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
-    0 14px 34px rgba(15, 18, 24, 0.08),
-    0 2px 8px rgba(15, 18, 24, 0.05);
+    inset 0 2.2px 1px rgba(255, 255, 255, 0.98),
+    inset 1.8px 0 2px rgba(255, 255, 255, 0.70),
+    inset 0 0 0 1.2px rgba(255, 255, 255, 0.64),
+    inset 0 -9px 18px rgba(255, 255, 255, 0.40),
+    0 3.5px 0 rgba(255, 255, 255, 0.76),
+    0 4.5px 0 rgba(15, 18, 28, 0.14),
+    var(--sx, 0px) calc(20px + var(--sy, 0px)) 44px -6px rgba(15, 18, 28, 0.20),
+    0 6px 16px rgba(15, 18, 28, 0.09);
 
   --rim-grad-neutral: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.65) 45%,
-    rgba(17, 19, 24, 0.08) 100%
+    155deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.74) 42%,
+    rgba(17, 19, 24, 0.14) 76%,
+    rgba(255, 255, 255, 0.90) 100%
   );
   --rim-grad-alert: linear-gradient(
-    165deg,
-    rgba(217, 56, 30, 0.45) 0%,
-    rgba(255, 255, 255, 0.85) 48%,
-    rgba(217, 56, 30, 0.18) 100%
+    155deg,
+    rgba(217, 56, 30, 0.68) 0%,
+    rgba(255, 255, 255, 0.88) 46%,
+    rgba(217, 56, 30, 0.32) 100%
   );
   --rim-grad-emerald: linear-gradient(
-    165deg,
-    rgba(5, 150, 105, 0.38) 0%,
-    rgba(255, 255, 255, 0.85) 48%,
-    rgba(5, 150, 105, 0.16) 100%
+    155deg,
+    rgba(5, 150, 105, 0.58) 0%,
+    rgba(255, 255, 255, 0.88) 46%,
+    rgba(5, 150, 105, 0.28) 100%
   );
 
-  --well-bg: rgba(17, 19, 24, 0.042);
+  --well-bg: rgba(255, 255, 255, 0.38);
   --well-shadow:
-    inset 0 1px 2px rgba(15, 18, 24, 0.055),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.88);
+    inset 0 1.5px 2.5px rgba(15, 18, 24, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.65);
 
-  --btn-glass-bg: rgba(17, 19, 24, 0.052);
-  --btn-glass-hover: rgba(17, 19, 24, 0.095);
-  --btn-glass-border: rgba(17, 19, 24, 0.09);
+  --btn-glass-bg: rgba(255, 255, 255, 0.48);
+  --btn-glass-hover: rgba(255, 255, 255, 0.72);
+  --btn-glass-border: rgba(17, 19, 24, 0.12);
 
   /* Sleek Solid Obsidian Pill CTA (Exact Reference A "Inspect Line >" Signature) */
   --cta-bg: #111317;
@@ -202,6 +249,7 @@ body {
   color: var(--label-primary);
   font-family: var(--font-sans);
   font-optical-sizing: auto;
+  font-feature-settings: "cv01" 1, "cv05" 1, "cv11" 1, "ss03" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -258,7 +306,7 @@ textarea {
   position: relative;
   z-index: 50;
   width: min(1540px, 100%);
-  height: 44px;
+  height: 46px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -266,13 +314,13 @@ textarea {
   gap: 10px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--bar-glass);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 0 0.5px var(--btn-glass-border),
-    0 10px 26px rgba(0, 0, 0, 0.14);
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 15%), var(--slab-glare) 0%, transparent 74%),
+    var(--slab-sheen),
+    linear-gradient(165deg, var(--slab-bg-top) 0%, var(--slab-bg-mid) 52%, var(--slab-bg-bot) 100%);
+  -webkit-backdrop-filter: blur(15px) saturate(170%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidPillLens) blur(9px) saturate(170%) contrast(1.06);
+  box-shadow: var(--slab-shadow);
 }
 
 .brand-cluster {
@@ -395,7 +443,7 @@ textarea {
 .rt-stage-frame {
   position: relative;
   aspect-ratio: 16 / 9;
-  width: min(100%, calc((100vh - 108px) * 16 / 9));
+  width: min(100%, calc((100vh - 122px) * 16 / 9));
   max-height: 100%;
   container-type: inline-size;
   overflow: hidden;
@@ -464,7 +512,7 @@ textarea {
 
 .cqw-hero {
   font-size: 1.72cqw;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: var(--tracking-tight);
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -472,29 +520,29 @@ textarea {
 
 .cqw-title {
   font-size: 1.18cqw;
-  font-weight: 640;
+  font-weight: 650;
   letter-spacing: var(--tracking-snug);
   line-height: 1.16;
 }
 
 .cqw-headline {
   font-size: 0.96cqw;
-  font-weight: 610;
+  font-weight: 620;
   letter-spacing: var(--tracking-headline);
   line-height: 1.22;
 }
 
 .cqw-sub {
   font-size: 0.78cqw;
-  font-weight: 480;
+  font-weight: 515;
   color: var(--label-secondary);
   letter-spacing: var(--tracking-normal);
-  line-height: 1.28;
+  line-height: 1.30;
 }
 
 .cqw-micro {
   font-size: 0.69cqw;
-  font-weight: 550;
+  font-weight: 580;
   color: var(--label-tertiary);
   letter-spacing: var(--tracking-wide);
   line-height: 1.24;
@@ -734,20 +782,20 @@ textarea {
   position: relative;
   z-index: 30;
   width: min(1540px, 100%);
-  height: 46px;
+  height: 50px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 11px;
   padding: 0 12px 0 16px;
   border-radius: 999px;
-  background: var(--bar-glass);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 0 0.5px var(--btn-glass-border),
-    0 12px 30px rgba(0, 0, 0, 0.16);
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 18%), var(--slab-glare) 0%, transparent 74%),
+    var(--slab-sheen),
+    linear-gradient(165deg, var(--slab-bg-top) 0%, var(--slab-bg-mid) 52%, var(--slab-bg-bot) 100%);
+  -webkit-backdrop-filter: blur(15px) saturate(170%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidPillLens) blur(9px) saturate(170%) contrast(1.06);
+  box-shadow: var(--slab-shadow);
 }
 
 .ai-mini-orb {
@@ -1214,25 +1262,27 @@ textarea {
   /* Pure Neutral iOS 26 / Fey Liquid Glass Slab on Mobile */
   .c1-mob-slab {
     position: relative !important;
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 14px 16px !important;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    text-shadow: var(--glass-text-halo);
     background:
       radial-gradient(
         220px circle at var(--mx, 50%) var(--my, 18%),
         var(--slab-glare) 0%,
         transparent 70%
       ),
+      var(--slab-sheen),
       linear-gradient(
-        160deg,
+        162deg,
         var(--slab-bg-top) 0%,
-        var(--slab-bg-mid) 54%,
+        var(--slab-bg-mid) 52%,
         var(--slab-bg-bot) 100%
       );
-    -webkit-backdrop-filter: blur(26px) saturate(140%);
-    backdrop-filter: blur(26px) saturate(140%);
+    -webkit-backdrop-filter: blur(13px) saturate(168%) contrast(1.06);
+    backdrop-filter: url(#appleLiquidLens) blur(8px) saturate(168%) contrast(1.06);
     box-shadow: var(--slab-shadow);
     overflow: hidden;
   }
@@ -1242,7 +1292,7 @@ textarea {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.5px;
     background: var(--rim-grad-neutral);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,

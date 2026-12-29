@@ -1,8 +1,10 @@
 /* ============================================================================
-   FactoryCore Spatial AI — Концепт №2: Pure Neutral Liquid Glass System (A & B)
-   - Theme A ("daylight"): Apple Park Daylight & Pure Clear White Optical Glass
-   - Theme B ("obsidian"): Fey Pure Mineral Obsidian (#08090B) & Smoked Quartz
-   - Zero muddy blue tint, zero yellow-cyan gradient borders, zero glossy 2008 blue buttons
+   FactoryCore Spatial AI — Концепт №2: 3D Volumetric Optical Apple Liquid Glass
+   - Theme A ("daylight"): Apple Park Daylight & Pure Optical Crown Crystal
+   - Theme B ("obsidian"): Fey Pure Mineral Obsidian (#08090B) & Smoked Quartz Crystal
+   - Real Curved-Edge Optical Lensing (`url(#appleLiquidLens)`), 3D Extruded Bevel Thickness,
+     60 FPS Tilt Parallax, Cursor Fresnel Specular Sheen, Caustic Elevation Shadows,
+     and Official Apple WWDC25 SF Pro Typography & Vibrancy
    ============================================================================ */
 
 .twin-visual-viewport {
@@ -17,27 +19,16 @@
   display: none;
 }
 
-.twin-dock-track {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.twin-flight-video {
+/* Hardware-decoded offscreen video sources streamed at 60 FPS directly into WebGL2 textures */
+.twin-offscreen-video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  z-index: 3;
-  opacity: 0;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.001;
   pointer-events: none;
-  transition: opacity 130ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.twin-flight-video.is-active {
-  opacity: 1;
+  z-index: 0;
 }
 
 .twin-ar-svg {
@@ -67,42 +58,49 @@
     filter 240ms ease;
 }
 
-/* ==================== PURE NEUTRAL APPLE LIQUID GLASS SLAB (ADAPTS TO A & B) ==================== */
+/* ==================== 3D VOLUMETRIC OPTICAL APPLE LIQUID GLASS SLAB ==================== */
 
 .wet-slab {
   position: absolute;
-  border-radius: 1.35cqw;
-  padding: 0.95cqw 1.15cqw;
+  border-radius: 1.45cqw;
+  padding: 0.98cqw 1.18cqw;
   color: var(--label-primary);
+  text-shadow: var(--glass-text-halo);
   background:
     radial-gradient(
-      240px circle at var(--mx, 50%) var(--my, 15%),
+      260px circle at var(--mx, 50%) var(--my, 15%),
       var(--slab-glare) 0%,
       transparent 72%
     ),
+    var(--slab-sheen),
     linear-gradient(
-      160deg,
+      162deg,
       var(--slab-bg-top) 0%,
-      var(--slab-bg-mid) 54%,
+      var(--slab-bg-mid) 52%,
       var(--slab-bg-bot) 100%
     );
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(13px) saturate(168%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidLens) blur(7.5px) saturate(168%) contrast(1.06);
   box-shadow: var(--slab-shadow);
+  transform: perspective(1150px)
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
   overflow: hidden;
   transition:
-    transform 260ms var(--ease-spring),
-    box-shadow 260ms var(--ease-spring),
-    background 240ms ease;
+    background 240ms ease,
+    border-color 220ms ease;
 }
 
-/* Achromatic Optical Specular Rim (1px masked hairline, ZERO yellow/cyan border) */
+/* Sculpted 1.6px Optical Specular Bevel Rim (Fresnel edge refraction ring) */
 .wet-slab::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.6px;
   background: var(--rim-grad-neutral);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -110,6 +108,26 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+  z-index: 2;
+}
+
+/* Curved Upper Meniscus Glass Dome Highlight */
+.wet-slab::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 1px;
+  height: 36%;
+  border-radius: 999px 999px 50% 50%;
+  background: var(--meniscus-dome);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wet-slab > * {
+  position: relative;
+  z-index: 3;
 }
 
 .wet-slab.tone-amber::before {
@@ -120,44 +138,52 @@
   background: var(--rim-grad-emerald);
 }
 
-/* ==================== K0 MASTERPLAN SPATIAL LIQUID GLASS BUILDING BEACONS ==================== */
+/* ==================== K0 MASTERPLAN 3D VOLUMETRIC LIQUID GLASS BUILDING BEACONS ==================== */
 
 @keyframes beaconMaterialize {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-100% + 0.55cqw)) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -100%) scale(1);
   }
 }
 
 .twin-beacon {
   position: absolute;
-  transform: translate(-50%, -100%);
-  animation: beaconMaterialize 340ms var(--ease-spring) both;
+  transform: perspective(1080px)
+    translate3d(calc(-50% + var(--tx, 0px)), calc(-100% + var(--ty, 0px)), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  animation: beaconMaterialize 300ms var(--ease-spring) both;
   min-width: 15.8cqw;
   max-width: 19.8cqw;
-  padding: 0.68cqw 0.88cqw;
-  border-radius: 1.15cqw;
+  padding: 0.70cqw 0.90cqw;
+  border-radius: 1.22cqw;
   cursor: pointer;
   text-align: left;
   border: none;
   color: var(--label-primary);
+  text-shadow: var(--glass-text-halo);
   background:
     radial-gradient(
-      180px circle at var(--mx, 50%) var(--my, 20%),
+      200px circle at var(--mx, 50%) var(--my, 20%),
       var(--slab-glare) 0%,
       transparent 74%
     ),
-    linear-gradient(160deg, var(--slab-bg-top) 0%, var(--slab-bg-bot) 100%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  backdrop-filter: blur(24px) saturate(140%);
+    var(--slab-sheen),
+    linear-gradient(
+      162deg,
+      var(--slab-bg-top) 0%,
+      var(--slab-bg-mid) 52%,
+      var(--slab-bg-bot) 100%
+    );
+  -webkit-backdrop-filter: blur(12px) saturate(168%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidLens) blur(7px) saturate(168%) contrast(1.06);
   box-shadow: var(--slab-shadow);
-  transition:
-    transform 240ms var(--ease-spring),
-    box-shadow 240ms var(--ease-spring);
+  will-change: transform, box-shadow;
+  overflow: hidden;
+  transition: filter 180ms ease;
 }
 
 .twin-beacon::before {
@@ -165,7 +191,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.5px;
   background: var(--rim-grad-neutral);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -173,10 +199,33 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+  z-index: 2;
+}
+
+.twin-beacon::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 1px;
+  height: 38%;
+  border-radius: 999px 999px 50% 50%;
+  background: var(--meniscus-dome);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.twin-beacon > * {
+  position: relative;
+  z-index: 3;
 }
 
 .twin-beacon:hover {
-  transform: translate(-50%, calc(-100% - 0.36cqw)) scale(1.03);
+  transform: perspective(1080px)
+    translate3d(calc(-50% + var(--tx, 0px)), calc(-100% - 0.36cqw + var(--ty, 0px)), 14px)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    scale(1.03);
 }
 
 .twin-beacon.is-alert::before {
@@ -187,14 +236,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.45cqw;
-  height: 1.45cqw;
+  width: 1.48cqw;
+  height: 1.48cqw;
   border-radius: 50%;
   font-size: 0.72cqw;
   font-weight: 700;
   background: var(--btn-glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 0.75px var(--btn-glass-border);
   color: var(--label-primary);
+  text-shadow: none;
   flex-shrink: 0;
 }
 
@@ -208,23 +260,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25cqw;
-  padding: 0.18cqw 0.54cqw;
+  padding: 0.18cqw 0.56cqw;
   border-radius: 999px;
   font-size: 0.64cqw;
-  font-weight: 600;
+  font-weight: 620;
   white-space: nowrap;
   flex-shrink: 0;
   background: var(--btn-glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
-  color: var(--label-secondary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 0.75px var(--btn-glass-border);
+  color: var(--label-primary);
+  text-shadow: none;
 }
 
-/* ==================== INNER WELLS & TACTILE MONOCHROME / MICRO-SIGNAL BUTTONS ==================== */
+/* ==================== CARVED INNER CRYSTAL WELLS & TACTILE BUTTONS ==================== */
 
 .wet-well {
   position: relative;
-  border-radius: 0.88cqw;
-  padding: 0.58cqw 0.74cqw;
+  border-radius: 0.92cqw;
+  padding: 0.58cqw 0.76cqw;
   background: var(--well-bg);
   box-shadow: var(--well-shadow);
 }
@@ -235,40 +290,47 @@
   align-items: center;
   justify-content: center;
   gap: 0.38cqw;
-  padding: 0.44cqw 0.88cqw;
+  padding: 0.44cqw 0.90cqw;
   border-radius: 999px;
   border: none;
   cursor: pointer;
   font-size: 0.74cqw;
-  font-weight: 620;
-  letter-spacing: -0.006em;
+  font-weight: 630;
+  letter-spacing: -0.008em;
   color: var(--cta-fg);
   background: var(--cta-bg);
   box-shadow: var(--cta-shadow);
+  text-shadow: none;
   transition: transform 180ms var(--ease-spring), filter 180ms ease;
 }
 
 .wet-action-btn:hover {
   transform: translateY(-1px) scale(1.02);
-  filter: brightness(0.95);
+  filter: brightness(0.96);
 }
 
 .wet-action-btn.amber {
   background: var(--btn-alert-bg);
   color: var(--btn-alert-fg);
-  box-shadow: inset 0 0 0 1px var(--btn-alert-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px var(--btn-alert-border);
 }
 
 .wet-action-btn.emerald {
   background: var(--btn-emerald-bg);
   color: var(--btn-emerald-fg);
-  box-shadow: inset 0 0 0 1px var(--btn-emerald-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px var(--btn-emerald-border);
 }
 
 .wet-action-btn.subtle {
   background: var(--btn-glass-bg);
   color: var(--label-primary);
-  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 0.75px var(--btn-glass-border);
 }
 
 /* ==================== 3D STANDING OPTICAL GLASS CYLINDER (ACCOUNTING BANK BEAKER) ==================== */
@@ -280,15 +342,15 @@
   border-radius: 2.7cqw / 0.95cqw;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(160, 168, 180, 0.06) 30%,
-    rgba(17, 19, 24, 0.14) 70%,
-    rgba(255, 255, 255, 0.26) 100%
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(160, 168, 180, 0.08) 30%,
+    rgba(17, 19, 24, 0.16) 70%,
+    rgba(255, 255, 255, 0.34) 100%
   );
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    inset 0 0 0 0.5px var(--btn-glass-border),
-    0 8px 20px rgba(0, 0, 0, 0.18);
+    inset 0 1.8px 1px rgba(255, 255, 255, 0.78),
+    inset 0 0 0 0.75px var(--btn-glass-border),
+    0 10px 22px rgba(0, 0, 0, 0.20);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -302,11 +364,11 @@
   border-radius: 0 0 2.2cqw 2.2cqw / 0 0 0.75cqw 0.75cqw;
   background: linear-gradient(
     180deg,
-    rgba(52, 211, 153, 0.78) 0%,
-    rgba(16, 185, 129, 0.68) 60%,
-    rgba(5, 150, 105, 0.82) 100%
+    rgba(52, 211, 153, 0.82) 0%,
+    rgba(16, 185, 129, 0.72) 60%,
+    rgba(5, 150, 105, 0.86) 100%
   );
-  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.62);
   transition: height 520ms var(--ease-spring);
 }
 
@@ -318,7 +380,7 @@
   top: -0.45cqw;
   height: 0.9cqw;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(52, 211, 153, 0.7) 78%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.94) 0%, rgba(52, 211, 153, 0.72) 78%);
   animation: liquidSlosh 3.4s ease-in-out infinite;
 }
 
@@ -349,40 +411,239 @@
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* ==================== BOTTOM SPATIAL CAMPUS NAVIGATOR DOCK ==================== */
+/* ============================================================================
+   SCULPTURAL BOTTOM VOLUMETRIC LIQUID GLASS GENERAL DIRECTOR AI-ASSISTANT DOCK
+   + FLOATING VOLUMETRIC LIQUID GLASS AI ANSWER POPOVER LENS
+   ============================================================================ */
 
-.twin-campus-dock {
+.director-ai-dock-wrap {
+  position: relative;
   width: min(1540px, 100%);
-  min-height: 46px;
-  padding: 5px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 48;
+}
+
+.director-ai-liquid-dock {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 12px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  color: var(--label-primary);
+  text-shadow: var(--glass-text-halo);
+  background:
+    radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 20%),
+      var(--slab-glare) 0%,
+      transparent 75%
+    ),
+    var(--slab-sheen),
+    linear-gradient(
+      165deg,
+      var(--slab-bg-top) 0%,
+      var(--slab-bg-mid) 52%,
+      var(--slab-bg-bot) 100%
+    );
+  -webkit-backdrop-filter: blur(15px) saturate(170%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidPillLens) blur(9px) saturate(172%) contrast(1.06);
+  box-shadow: var(--slab-shadow);
+  overflow: hidden;
+}
+
+.director-ai-liquid-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--rim-grad-neutral);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.director-ai-liquid-dock::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 1px;
+  height: 40%;
+  border-radius: 999px;
+  background: var(--meniscus-dome);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.director-ai-liquid-dock > * {
+  position: relative;
+  z-index: 3;
+}
+
+.dock-ai-core {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  background: var(--bar-glass);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
+  padding-left: 4px;
+  flex-shrink: 0;
+}
+
+.dock-ai-badge {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.12;
+}
+
+.dock-ai-badge-title {
+  font-size: 0.78rem;
+  font-weight: 660;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.dock-ai-badge-sub {
+  font-size: 0.65rem;
+  font-weight: 570;
+  color: var(--label-secondary);
+  white-space: nowrap;
+}
+
+.dock-ai-wave-canvas {
+  width: 64px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.dock-ai-trough-form {
+  flex: 1 1 280px;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 13px;
+  border-radius: 999px;
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+.dock-ai-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--label-primary);
+  font-size: 0.81rem;
+  font-weight: 520;
+  letter-spacing: -0.006em;
+}
+
+.dock-ai-input::placeholder {
+  color: var(--label-secondary);
+}
+
+.dock-ai-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 13px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.77rem;
+  font-weight: 640;
+  letter-spacing: -0.008em;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
+  text-shadow: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 160ms var(--ease-spring), filter 160ms ease;
+}
+
+.dock-ai-submit-btn:hover {
+  transform: scale(1.025);
+  filter: brightness(0.95);
+}
+
+.dock-ai-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.dock-ai-chip {
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.73rem;
+  font-weight: 590;
+  letter-spacing: -0.005em;
+  color: var(--label-primary);
+  background: var(--btn-glass-bg);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 0 0.5px var(--btn-glass-border),
-    0 12px 28px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 0 0 0.75px var(--btn-glass-border);
+  text-shadow: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-spring), background 160ms ease;
+}
+
+.dock-ai-chip:hover {
+  background: var(--btn-glass-hover);
+  transform: translateY(-1px);
+}
+
+.dock-ai-divider {
+  width: 1px;
+  height: 26px;
+  background: var(--btn-glass-border);
+  flex-shrink: 0;
+}
+
+.twin-dock-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .twin-dock-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 30px;
   border-radius: 999px;
   border: none;
   cursor: pointer;
-  font-size: 0.77rem;
-  font-weight: 560;
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--label-secondary);
   background: var(--btn-glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
-  transition: all 200ms var(--ease-spring);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 0.75px var(--btn-glass-border);
+  text-shadow: none;
+  transition: all 180ms var(--ease-spring);
   white-space: nowrap;
 }
 
@@ -416,6 +677,105 @@
   background: var(--sys-amber);
 }
 
+/* ==================== FLOATING VOLUMETRIC LIQUID GLASS AI ANSWER LENS ==================== */
+
+.director-ai-popover-mount {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(790px, calc(100vw - 32px));
+  pointer-events: none;
+  z-index: 65;
+}
+
+.director-ai-popover {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  padding: 16px 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  color: var(--label-primary);
+  text-shadow: var(--glass-text-halo);
+  background:
+    radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 16%),
+      var(--slab-glare) 0%,
+      transparent 72%
+    ),
+    var(--slab-sheen),
+    linear-gradient(
+      162deg,
+      var(--popover-glass-top) 0%,
+      var(--popover-glass-bot) 100%
+    );
+  -webkit-backdrop-filter: blur(18px) saturate(175%) contrast(1.06);
+  backdrop-filter: url(#appleLiquidLens) blur(12px) saturate(175%) contrast(1.06);
+  box-shadow: var(--slab-shadow);
+  transform: perspective(1150px)
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  overflow: hidden;
+}
+
+.director-ai-popover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: var(--rim-grad-emerald);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.director-ai-popover::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 1px;
+  height: 34%;
+  border-radius: 999px 999px 50% 50%;
+  background: var(--meniscus-dome);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.director-ai-popover > * {
+  position: relative;
+  z-index: 3;
+}
+
+.director-ai-popover-well {
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: var(--popover-well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+/* Compact hide 3rd & 4th quick chip on <=1580px laptops so the AI prompt trough stays wide & legible */
+@media (max-width: 1580px) and (min-width: 921px) {
+  .dock-ai-quick-chips .dock-ai-chip:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 1220px) and (min-width: 921px) {
+  .dock-ai-quick-chips {
+    display: none;
+  }
+}
+
 /* ==================== EXTRUSION 6-LINE PILLS & AI WAVE CANVAS ==================== */
 
 .ext-line-chip {
@@ -424,10 +784,13 @@
   border: none;
   cursor: pointer;
   font-size: 0.69cqw;
-  font-weight: 590;
+  font-weight: 600;
   background: var(--btn-glass-bg);
-  color: var(--label-secondary);
-  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  color: var(--label-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px var(--btn-glass-border);
+  text-shadow: none;
   transition: all 180ms var(--ease-spring);
 }
 
@@ -462,7 +825,7 @@
 }
 
 /* ============================================================================
-   MOBILE & TABLET PORTRAIT ADAPTATION (<= 920px) — DUAL PALETTE A & B
+   MOBILE & TABLET PORTRAIT ADAPTATION (<= 920px) — VOLUMETRIC LIQUID GLASS A & B
    ============================================================================ */
 
 @media (max-width: 920px) {
@@ -491,7 +854,7 @@
     pointer-events: auto;
     background: var(--bg-graphite);
     box-shadow:
-      0 0 0 0.5px var(--btn-glass-border),
+      0 0 0 0.75px var(--btn-glass-border),
       0 12px 28px rgba(0, 0, 0, 0.16);
   }
 
@@ -526,13 +889,14 @@
     cursor: pointer;
     color: var(--label-primary);
     font-size: 0.68rem;
-    font-weight: 640;
+    font-weight: 650;
     letter-spacing: -0.01em;
     white-space: nowrap;
     background: var(--bar-glass);
-    -webkit-backdrop-filter: blur(14px) saturate(145%);
-    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(165%);
+    backdrop-filter: blur(12px) saturate(165%);
     box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
       0 0 0 0.75px var(--btn-glass-border),
       0 6px 16px rgba(0, 0, 0, 0.22);
     transition: transform 160ms var(--ease-spring), box-shadow 160ms ease;
@@ -622,7 +986,7 @@
     max-width: none !important;
     transform: none !important;
     animation: appleMaterialize 240ms var(--ease-spring) both;
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 13px 15px;
     gap: 9px !important;
   }
@@ -751,35 +1115,110 @@
     min-height: 40px;
   }
 
-  .twin-campus-dock {
+  /* Mobile Sculptural Bottom Director AI + Zone Dock */
+  .director-ai-dock-wrap {
     width: 100%;
-    min-height: 46px;
-    padding: 5px 8px;
-    border-radius: 20px;
+  }
+
+  .director-ai-liquid-dock {
+    width: 100%;
+    min-height: auto;
+    padding: 8px 9px;
+    border-radius: 22px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .dock-mob-top-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+  }
+
+  .dock-ai-badge,
+  .dock-ai-wave-canvas,
+  .dock-ai-divider {
+    display: none;
+  }
+
+  .dock-ai-core {
+    padding-left: 2px;
+  }
+
+  .dock-ai-trough-form {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding: 3px 4px 3px 11px;
+  }
+
+  .dock-ai-input {
+    font-size: 16px !important;
+    min-height: 34px;
+  }
+
+  .dock-ai-submit-btn {
+    padding: 5px 11px;
+    min-height: 32px;
+    font-size: 0.76rem;
+  }
+
+  .dock-mob-scroll-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
 
-  .twin-campus-dock::-webkit-scrollbar {
+  .dock-mob-scroll-row::-webkit-scrollbar {
     display: none;
   }
 
-  .twin-dock-track {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-
-  .twin-dock-hint {
-    display: none;
-  }
-
-  .twin-dock-pill {
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 0.78rem;
+  .dock-ai-quick-chips {
+    display: flex;
+    gap: 5px;
     flex-shrink: 0;
+  }
+
+  .twin-dock-pill,
+  .dock-ai-chip {
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .director-ai-popover-mount {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    width: auto;
+    z-index: 95;
+  }
+
+  .director-ai-popover {
+    transform: none !important;
+    max-height: 62dvh;
+    overflow-y: auto;
+    padding: 14px 15px;
+    border-radius: 22px;
+  }
+}
+
+@media (max-width: 921px) {
+}
+
+@media (min-width: 921px) {
+  .dock-mob-top-row,
+  .dock-mob-scroll-row {
+    display: contents;
   }
 }
 

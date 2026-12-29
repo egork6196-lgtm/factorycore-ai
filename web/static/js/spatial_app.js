@@ -15,18 +15,19 @@ import {
 } from "./data.js";
 import { fmtMoney, fmtInt, esc } from "./format.js";
 import { glyph } from "./icons.js?v=12";
-import { mountAmbientSpatialBackdrop } from "./visuals.js?v=16";
-import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=16";
-import { mountStageFxOverlay } from "./stage_fx.js?v=16";
-import { renderNodePipeline } from "./node_pipeline.js?v=16";
-import { renderNodeCopilot } from "./node_copilot.js?v=16";
+import { mountAmbientSpatialBackdrop } from "./visuals.js?v=17";
+import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=17";
+import { mountStageFxOverlay } from "./stage_fx.js?v=17";
+import { renderNodePipeline } from "./node_pipeline.js?v=17";
+import { renderNodeCopilot } from "./node_copilot.js?v=17";
+import { mountOpticalLiquidGlass } from "./optical_lens.js?v=17";
 import {
   getTheme,
   applyTheme,
   onThemeChange,
   renderThemeSegmentHtml,
   bindThemeSegmentEvents,
-} from "./theme.js?v=16";
+} from "./theme.js?v=17";
 
 const PLATE_BANKS = {
   daylight: {
@@ -710,6 +711,7 @@ document.addEventListener("keydown", (e) => {
 
 async function boot() {
   applyTheme(getTheme(), { persist: false });
+  mountOpticalLiquidGlass();
   mountAmbientSpatialBackdrop(document.getElementById("ambientStageCanvas"));
   await loadAllData();
   renderApp();
