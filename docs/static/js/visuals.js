@@ -1,19 +1,18 @@
-// FactoryCore v4 — Non-Primitive Interactive Data Sculptures & Motion Physics
-// 1. 3D Rolling Drum Odometer
-// 2. Optical Relay Pipeline (Canvas droplets + live packet injection + shockwaves)
-// 3. Fluid Glass Sankey Money River (AI Pinch-Valves + Optical Magnifying Loupe)
-// 4. Spatial Pulse Torus Ring, Radial Speedometer Gauge, Iridescent AI Waveform
+// FactoryCore Spatial AI v5 — Interactive Optical & Fluid Physics Engine
+// 1. mountAmbientSpatialBackdrop: Пассивно-анимированный + реагирующий на мышь графитовый фон с деликатной пром-символикой
+// 2. mountLivingFluidRiver: Поток 1А — свободный чуть хаотичный поток жидкости без труб, подсобирающийся на хрустальных блоках
+// 3. 3D Cylindrical Crystal Drum Odometer, 3D Bifurcated Margin Split, 4 Curved Optical Glass Conduits, Iridescent AI Wave
 
-import { fmtMoney, fmtPct, esc } from "./format.js";
+import { esc } from "./format.js";
 
-/* ==================== 1. 3D TACTILE ROLLING DRUM ODOMETER ==================== */
+/* ==================== 1. 3D CYLINDRICAL CRYSTAL DRUM ODOMETER ==================== */
 
-export function renderOdometerHtml(text, { boxed = false, id = "" } = {}) {
+export function renderOdometerHtml(text, { drum = true, id = "" } = {}) {
   const str = String(text ?? "");
-  const cls = boxed ? "odometer odometer-box" : "odometer";
   const idAttr = id ? ` id="${esc(id)}"` : "";
   const inner = buildOdometerInner(str);
-  return `<span class="${cls}"${idAttr} data-odo-val="${esc(str)}" aria-label="${esc(str)}">${inner}</span>`;
+  const core = `<span class="odometer"${idAttr} data-odo-val="${esc(str)}" aria-label="${esc(str)}">${inner}</span>`;
+  return drum ? `<div class="crystal-drum">${core}</div>` : core;
 }
 
 function buildOdometerInner(str) {
@@ -24,8 +23,10 @@ function buildOdometerInner(str) {
       const d = Number(ch);
       const offsetEm = (-d * 1.06).toFixed(3);
       let spans = "";
-      for (let k = 0; k <= 9; k++) spans += `<span${k === d ? "" : ' aria-hidden="true"'}>${k}</span>`;
-      html += `<span class="odo-digit-col" aria-hidden="true"><span class="odo-ribbon" style="transform:translate3d(0,${offsetEm}em,0)" data-digit="${d}">${spans}</span></span>`;
+      for (let k = 0; k <= 9; k++) {
+        spans += `<span${k === d ? "" : ' aria-hidden="true"'}>${k}</span>`;
+      }
+      html += `<span class="odo-digit-col" aria-hidden="true"><span class="odo-ribbon" style="transform:translate3d(0,${offsetEm}em,0)">${spans}</span></span>`;
     } else {
       const safe = ch === " " || ch === "\u202F" || ch === "\u00A0" ? "&nbsp;" : esc(ch);
       html += `<span class="odo-static" aria-hidden="true">${safe}</span>`;
@@ -36,16 +37,17 @@ function buildOdometerInner(str) {
 
 export function updateOdometer(el, nextText) {
   if (!el) return;
+  const target = el.classList.contains("odometer") ? el : el.querySelector(".odometer");
+  if (!target) return;
   const nextStr = String(nextText ?? "");
-  const prevStr = el.getAttribute("data-odo-val") || "";
+  const prevStr = target.getAttribute("data-odo-val") || "";
   if (nextStr === prevStr) return;
-  el.setAttribute("data-odo-val", nextStr);
-  el.setAttribute("aria-label", nextStr);
+  target.setAttribute("data-odo-val", nextStr);
+  target.setAttribute("aria-label", nextStr);
 
-  // If digit mask structure matches, animate existing ribbons smoothly in place!
   const prevMask = prevStr.replace(/\d/g, "D");
   const nextMask = nextStr.replace(/\d/g, "D");
-  const ribbons = el.querySelectorAll(".odo-ribbon");
+  const ribbons = target.querySelectorAll(".odo-ribbon");
 
   if (prevMask === nextMask && ribbons.length > 0) {
     let rIdx = 0;
@@ -54,18 +56,15 @@ export function updateOdometer(el, nextText) {
       if (ch >= "0" && ch <= "9") {
         const d = Number(ch);
         const rib = ribbons[rIdx++];
-        if (rib) {
-          rib.style.transform = `translate3d(0,${(-d * 1.06).toFixed(3)}em,0)`;
-        }
+        if (rib) rib.style.transform = `translate3d(0,${(-d * 1.06).toFixed(3)}em,0)`;
       }
     }
     return;
   }
 
-  // Structure changed (e.g. 9 -> 10 digits): rebuild at previous/zero & roll on next frame
   const zeroMask = nextStr.replace(/\d/g, "0");
-  el.innerHTML = buildOdometerInner(zeroMask);
-  const freshRibbons = el.querySelectorAll(".odo-ribbon");
+  target.innerHTML = buildOdometerInner(zeroMask);
+  const fresh = target.querySelectorAll(".odo-ribbon");
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       let rIdx = 0;
@@ -73,7 +72,7 @@ export function updateOdometer(el, nextText) {
         const ch = nextStr[i];
         if (ch >= "0" && ch <= "9") {
           const d = Number(ch);
-          const rib = freshRibbons[rIdx++];
+          const rib = fresh[rIdx++];
           if (rib) rib.style.transform = `translate3d(0,${(-d * 1.06).toFixed(3)}em,0)`;
         }
       }
@@ -81,549 +80,728 @@ export function updateOdometer(el, nextText) {
   });
 }
 
-/* ==================== 2. OPTICAL LIQUID RELAY PIPELINE ==================== */
+/* ==================== 2. PASSIVE + MOUSE-REACTIVE GRAPHITE BACKDROP & INDUSTRIAL RELIEFS ==================== */
 
-export function mountOpticalPipeline(canvas, stationEls, { onAmbientPass } = {}) {
-  if (!canvas) return { injectPacket() {}, destroy() {} };
+export function mountAmbientSpatialBackdrop(canvas) {
+  if (!canvas) return () => {};
   const ctx = canvas.getContext("2d");
-  let rafId = 0;
-  let destroyed = false;
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let rafId = 0;
+  let destroyed = false;
 
-  // Ambient continuous autopilot droplets
-  const ambientDroplets = [
-    { t: 0.08, speed: 0.0023, color: "#0a84ff", size: 4.2 },
-    { t: 0.36, speed: 0.0020, color: "#30d158", size: 3.8 },
-    { t: 0.64, speed: 0.0025, color: "#0a84ff", size: 4.0 },
-    { t: 0.87, speed: 0.0021, color: "#30d158", size: 4.4 },
-  ];
+  const pointer = {
+    tx: 0.5,
+    ty: 0.45,
+    x: 0.5,
+    y: 0.45,
+    vx: 0,
+    vy: 0,
+    active: false,
+  };
 
-  // Hero injected packets + magnetic shockwaves
-  const heroPackets = [];
-  const shockwaves = [];
+  const ripples = [];
+  let lastRippleAt = 0;
+
+  // Subtle floating optical caustic motes
+  const motes = Array.from({ length: 28 }, (_, i) => ({
+    x: ((i * 37) % 100) / 100,
+    y: ((i * 61) % 100) / 100,
+    r: 0.9 + (i % 3) * 0.55,
+    vx: (i % 2 === 0 ? 1 : -1) * (0.00008 + (i % 4) * 0.00003),
+    vy: -0.00012 - (i % 5) * 0.00003,
+    hue: i % 3 === 0 ? "251,191,36" : "76,201,240",
+  }));
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(320, rect.width);
-    height = Math.max(140, rect.height);
+    width = Math.max(320, window.innerWidth);
+    height = Math.max(320, window.innerHeight);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function getAnchors() {
-    const cRect = canvas.getBoundingClientRect();
-    if (!stationEls || stationEls.length < 4 || cRect.width < 50) {
-      const y = height * 0.5;
-      return [0.125, 0.375, 0.625, 0.875].map((fx) => ({ x: width * fx, y }));
+  function onPointerMove(e) {
+    const nx = e.clientX / Math.max(1, width);
+    const ny = e.clientY / Math.max(1, height);
+    const dx = nx - pointer.tx;
+    const dy = ny - pointer.ty;
+    pointer.tx = nx;
+    pointer.ty = ny;
+    pointer.active = true;
+
+    const now = performance.now();
+    if (Math.hypot(dx, dy) > 0.032 && now - lastRippleAt > 260 && ripples.length < 5) {
+      lastRippleAt = now;
+      ripples.push({ x: e.clientX, y: e.clientY, r: 18, alpha: 0.14 });
     }
-    return Array.from(stationEls).map((el) => {
-      const r = el.getBoundingClientRect();
-      return {
-        x: r.left - cRect.left + r.width * 0.5,
-        y: r.top - cRect.top + r.height * 0.5,
-      };
-    });
   }
 
-  function pointAlongAnchors(anchors, t) {
-    const clamped = Math.max(0, Math.min(0.9999, t));
-    const segs = anchors.length - 1;
-    const scaled = clamped * segs;
-    const idx = Math.min(segs - 1, Math.floor(scaled));
-    const localT = scaled - idx;
-    const a = anchors[idx];
-    const b = anchors[idx + 1];
-    // Smooth S-curve cubic interpolation between stations
-    const cx1 = a.x + (b.x - a.x) * 0.5;
-    const cy1 = a.y;
-    const cx2 = a.x + (b.x - a.x) * 0.5;
-    const cy2 = b.y;
-    const u = 1 - localT;
-    const x = u * u * u * a.x + 3 * u * u * localT * cx1 + 3 * u * localT * localT * cx2 + localT * localT * localT * b.x;
-    const y = u * u * u * a.y + 3 * u * u * localT * cy1 + 3 * u * localT * localT * cy2 + localT * localT * localT * b.y;
-    return { x, y, segIndex: idx };
+  // Subtle architectural CAD etching: Left = Blown-Film Extruder Tower; Right = Roll Winder & Platform Scale
+  function drawIndustrialReliefs(t, mxPx, myPx) {
+    const pxOffset = (pointer.x - 0.5) * -18;
+    const pyOffset = (pointer.y - 0.5) * -12;
+
+    // 1. Left Margin Relief: Blown-film extrusion line (экструдер рукавной плёнки)
+    const lx = width * 0.065 + pxOffset;
+    const ly = height * 0.54 + pyOffset;
+    const distLeft = Math.hypot(mxPx - lx, myPx - ly);
+    const leftBoost = Math.max(0, 1 - distLeft / 420) * 0.085;
+    const leftAlpha = 0.036 + leftBoost;
+
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.strokeStyle = `rgba(186, 224, 255, ${leftAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.15;
+
+    // Extruder base & hopper
+    ctx.strokeRect(-42, 74, 84, 28);
+    ctx.beginPath();
+    ctx.moveTo(-26, 74);
+    ctx.lineTo(-38, 44);
+    ctx.lineTo(-10, 44);
+    ctx.lineTo(-18, 74);
+    // Extrusion die head
+    ctx.rect(-18, 56, 36, 18);
+    // Rising polymer film bubble (дышащий рукав плёнки)
+    const breathe = Math.sin(t * 1.4) * 2.2;
+    ctx.moveTo(-13, 56);
+    ctx.bezierCurveTo(-18, 22, -32 - breathe, -4, -30 - breathe, -68);
+    ctx.lineTo(-12, -112);
+    ctx.moveTo(13, 56);
+    ctx.bezierCurveTo(18, 22, 32 + breathe, -4, 30 + breathe, -68);
+    ctx.lineTo(12, -112);
+    // Tower frame lines
+    ctx.moveTo(-54, 102);
+    ctx.lineTo(-54, -126);
+    ctx.lineTo(54, -126);
+    ctx.lineTo(54, 102);
+    ctx.stroke();
+
+    // Top nip rollers (медленно вращающиеся валы вытяжки)
+    for (const rx of [-11, 11]) {
+      ctx.beginPath();
+      ctx.arc(rx, -114, 9, 0, Math.PI * 2);
+      const ang = t * (rx < 0 ? 1.1 : -1.1);
+      ctx.moveTo(rx, -114);
+      ctx.lineTo(rx + Math.cos(ang) * 8, -114 + Math.sin(ang) * 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Right Margin Relief: Jumbo Roll Winder + Electronic Platform Scale (намотчик рулона и весы)
+    const rx = width * 0.93 + pxOffset;
+    const ry = height * 0.57 + pyOffset;
+    const distRight = Math.hypot(mxPx - rx, myPx - ry);
+    const rightBoost = Math.max(0, 1 - distRight / 420) * 0.085;
+    const rightAlpha = 0.036 + rightBoost;
+
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.strokeStyle = `rgba(251, 208, 140, ${rightAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.15;
+
+    // Jumbo polymer roll (концентрические витки рулона + шпуля Ø76мм)
+    for (const rad of [46, 33, 18, 9]) {
+      ctx.beginPath();
+      ctx.arc(0, -24, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Rotating core spokes
+    for (let k = 0; k < 3; k++) {
+      const a = t * 0.85 + (k * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 9, -24 + Math.sin(a) * 9);
+      ctx.lineTo(Math.cos(a) * 46, -24 + Math.sin(a) * 46);
+      ctx.stroke();
+    }
+    // Electronic platform scale beneath roll
+    ctx.strokeRect(-56, 38, 112, 12);
+    ctx.beginPath();
+    ctx.moveTo(-42, 50);
+    ctx.lineTo(-42, 62);
+    ctx.moveTo(42, 50);
+    ctx.lineTo(42, 62);
+    ctx.moveTo(-64, 62);
+    ctx.lineTo(64, 62);
+    // Scale terminal stand
+    ctx.moveTo(46, 38);
+    ctx.lineTo(46, -4);
+    ctx.rect(34, -22, 24, 18);
+    ctx.stroke();
+    ctx.restore();
   }
 
-  function pulseStation(idx) {
-    const el = stationEls && stationEls[idx];
-    if (!el) return;
-    el.classList.remove("is-pulsing");
-    void el.offsetWidth;
-    el.classList.add("is-pulsing");
-  }
-
-  function drawFrame() {
+  function frame(now) {
     if (destroyed) return;
+    const t = now * 0.001;
     ctx.clearRect(0, 0, width, height);
-    const anchors = getAnchors();
-    const isDark = document.documentElement.getAttribute("data-theme") === "titanium";
 
-    // 1. Draw refractive glass tube segments connecting stations
-    for (let i = 0; i < anchors.length - 1; i++) {
-      const a = anchors[i];
-      const b = anchors[i + 1];
-      const midX = a.x + (b.x - a.x) * 0.5;
+    // Spring-smooth cursor interpolation
+    pointer.x += (pointer.tx - pointer.x) * 0.065;
+    pointer.y += (pointer.ty - pointer.y) * 0.065;
 
-      // Outer soft glass tube body
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.bezierCurveTo(midX, a.y, midX, b.y, b.x, b.y);
-      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.11)" : "rgba(15,23,42,0.09)";
-      ctx.lineWidth = 12;
-      ctx.lineCap = "round";
-      ctx.stroke();
+    const mxPx = pointer.x * width;
+    const myPx = pointer.y * height;
 
-      // Inner specular glass highlight filament
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y - 2);
-      ctx.bezierCurveTo(midX, a.y - 2, midX, b.y - 2, b.x, b.y - 2);
-      ctx.strokeStyle = isDark ? "rgba(160,210,255,0.26)" : "rgba(255,255,255,0.85)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+    // 1. Passive breathing warm-amber studio light pool (top-left, signature of Concept Г & 1А)
+    const ambX = width * (0.17 + Math.sin(t * 0.31) * 0.045) + (pointer.x - 0.5) * 36;
+    const ambY = height * (0.16 + Math.cos(t * 0.24) * 0.04) + (pointer.y - 0.5) * 26;
+    const gAmber = ctx.createRadialGradient(ambX, ambY, 10, ambX, ambY, Math.max(width, height) * 0.46);
+    gAmber.addColorStop(0, "rgba(251, 168, 56, 0.115)");
+    gAmber.addColorStop(0.45, "rgba(245, 158, 11, 0.035)");
+    gAmber.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = gAmber;
+    ctx.fillRect(0, 0, width, height);
 
-    // 2. Update & draw ambient autopilot droplets
-    for (const d of ambientDroplets) {
-      const prevT = d.t;
-      d.t += d.speed;
-      if (d.t >= 1) {
-        d.t -= 1;
-        if (onAmbientPass) onAmbientPass();
-      }
-      // Subtle station pulse check
-      if (prevT < 0.98 && d.t >= 0.98) pulseStation(3);
+    // 2. Passive breathing cool-sapphire caustic pool (lower-right)
+    const sapX = width * (0.81 + Math.cos(t * 0.27) * 0.05) - (pointer.x - 0.5) * 34;
+    const sapY = height * (0.76 + Math.sin(t * 0.35) * 0.045) - (pointer.y - 0.5) * 24;
+    const gSapphire = ctx.createRadialGradient(sapX, sapY, 10, sapX, sapY, Math.max(width, height) * 0.48);
+    gSapphire.addColorStop(0, "rgba(56, 189, 248, 0.105)");
+    gSapphire.addColorStop(0.5, "rgba(14, 116, 214, 0.035)");
+    gSapphire.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = gSapphire;
+    ctx.fillRect(0, 0, width, height);
 
-      const pt = pointAlongAnchors(anchors, d.t);
-      const grad = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, d.size * 3.4);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.35, d.color);
-      grad.addColorStop(1, "rgba(10,132,255,0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, d.size * 3.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // 3. Mouse-reactive caustic studio spotlight following cursor
+    const gCursor = ctx.createRadialGradient(mxPx, myPx, 4, mxPx, myPx, 360);
+    gCursor.addColorStop(0, "rgba(165, 228, 255, 0.095)");
+    gCursor.addColorStop(0.42, "rgba(251, 191, 36, 0.032)");
+    gCursor.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = gCursor;
+    ctx.fillRect(0, 0, width, height);
 
-    // 3. Update & draw hero injected packets (live user simulation!)
-    for (let i = heroPackets.length - 1; i >= 0; i--) {
-      const p = heroPackets[i];
-      p.t += p.speed;
-      const stopT = p.stopStationIndex / (anchors.length - 1);
+    // 4. Delicate Industrial Silhouettes (Extruder Tower & Roll/Scale) reactive to cursor light
+    drawIndustrialReliefs(t, mxPx, myPx);
 
-      // Trigger station hits along the journey
-      const currentStation = Math.round(p.t * (anchors.length - 1));
-      if (Math.abs(p.t * (anchors.length - 1) - currentStation) < 0.04 && !p.hitSet.has(currentStation)) {
-        p.hitSet.add(currentStation);
-        pulseStation(currentStation);
-        if (p.onStationHit) p.onStationHit(currentStation);
-      }
-
-      if (p.t >= stopT) {
-        const endPt = pointAlongAnchors(anchors, stopT);
-        shockwaves.push({
-          x: endPt.x,
-          y: endPt.y,
-          r: 12,
-          alpha: 0.95,
-          color: p.isClean ? "#30d158" : "#ff453a",
-        });
-        pulseStation(p.stopStationIndex);
-        if (p.onComplete) p.onComplete();
-        heroPackets.splice(i, 1);
-        continue;
-      }
-
-      const pt = pointAlongAnchors(anchors, p.t);
-      // Trail
-      for (let tr = 1; tr <= 4; tr++) {
-        const tp = pointAlongAnchors(anchors, Math.max(0, p.t - tr * 0.018));
-        ctx.fillStyle = p.isClean ? `rgba(48,209,88,${0.32 - tr * 0.06})` : `rgba(255,149,10,${0.34 - tr * 0.06})`;
-        ctx.beginPath();
-        ctx.arc(tp.x, tp.y, 7 - tr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Bright core comet
-      const g = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, 20);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.35, p.isClean ? "#30d158" : "#ff9f0a");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 20, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 4. Shockwave rings
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-      const s = shockwaves[i];
-      s.r += 2.2;
-      s.alpha *= 0.92;
-      if (s.alpha < 0.04) {
-        shockwaves.splice(i, 1);
+    // 5. Mouse-triggered soft optical caustic ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 2.4;
+      rp.alpha *= 0.965;
+      if (rp.alpha < 0.006) {
+        ripples.splice(i, 1);
         continue;
       }
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.strokeStyle = s.color;
-      ctx.globalAlpha = s.alpha;
-      ctx.lineWidth = 2.5;
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(186, 230, 253, ${rp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
-      ctx.globalAlpha = 1;
     }
 
-    rafId = requestAnimationFrame(drawFrame);
+    // 6. Floating optical micro-motes
+    for (const m of motes) {
+      m.x = (m.x + m.vx + 1) % 1;
+      m.y = (m.y + m.vy + 1) % 1;
+      const px = m.x * width;
+      const py = m.y * height;
+      const near = Math.max(0, 1 - Math.hypot(px - mxPx, py - myPx) / 280);
+      const alpha = 0.09 + near * 0.24;
+      ctx.fillStyle = `rgba(${m.hue}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, m.r + near * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(frame);
   }
 
   resize();
   window.addEventListener("resize", resize);
-  rafId = requestAnimationFrame(drawFrame);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  rafId = requestAnimationFrame(frame);
+
+  return () => {
+    destroyed = true;
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("pointermove", onPointerMove);
+  };
+}
+
+/* ==================== 3. NODE 1 (ПОТОК 1А): CHAOTIC-TO-GATHERED LIVING FLUID RIVER ==================== */
+
+export function mountLivingFluidRiver(canvas, getAnchorsFn, { onAmbient1C } = {}) {
+  if (!canvas) return { injectPacket() {}, triggerResolveSurge() {}, destroy() {} };
+  const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let rafId = 0;
+  let destroyed = false;
+
+  const cursor = { x: -999, y: -999 };
+
+  // 18 organic open-air fluid ribbons (NO PIPES — chaotic between blocks, tightly gathered inside blocks!)
+  const strands = Array.from({ length: 18 }, (_, i) => ({
+    sourceIdx: i % 3,
+    normOffset: (i / 17) * 2 - 1, // -1 .. +1
+    freq1: 1.5 + (i % 5) * 0.42,
+    freq2: 2.8 + (i % 4) * 0.55,
+    phase: i * 0.73,
+    speed: 1.55 + (i % 6) * 0.18,
+    width: 1.4 + (i % 3) * 0.85,
+    alpha: 0.24 + (i % 4) * 0.08,
+  }));
+
+  // Sparkling liquid splash droplets riding the chaotic regions
+  const droplets = Array.from({ length: 34 }, (_, i) => ({
+    u: (i / 34) % 1,
+    speed: 0.0022 + (i % 5) * 0.00045,
+    strandIdx: i % 18,
+    radialJitter: ((i % 7) - 3) * 7.5,
+    r: 1.3 + (i % 3) * 0.9,
+  }));
+
+  // Droplets trickling down the 3 amber/coral exception wisps
+  const wispDrops = Array.from({ length: 12 }, (_, i) => ({
+    excIdx: i % 3,
+    t: (i * 0.27) % 1,
+    speed: 0.0055 + (i % 3) * 0.0014,
+  }));
+
+  const heroComets = [];
+  const resolveSurges = [];
+  let ambientTick = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(320, window.innerWidth);
+    height = Math.max(320, window.innerHeight);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function onMove(e) {
+    cursor.x = e.clientX;
+    cursor.y = e.clientY;
+  }
+
+  // Smooth Gaussian pinch: returns 0.16 inside crystal info blocks ("подсобраннее"), 1.0 in open chaotic gaps!
+  function spreadFactorAtX(x, blocks) {
+    let spread = 1.0;
+    for (const b of blocks) {
+      const halfW = Math.max(58, b.w * 0.56);
+      const dist = (x - b.cx) / halfW;
+      const gaussian = Math.exp(-dist * dist * 1.65);
+      spread *= 1 - 0.83 * gaussian;
+    }
+    return Math.max(0.14, spread);
+  }
+
+  // Baseline Y spine interpolating from source pill -> Block 1 -> Block 2 -> Block 3 (1C)
+  function spineYAtX(x, sourcePt, blocks) {
+    const [b1, b2, b3] = blocks;
+    if (x <= b1.cx) {
+      const u = Math.max(0, Math.min(1, (x - sourcePt.x) / Math.max(1, b1.cx - sourcePt.x)));
+      const s = u * u * (3 - 2 * u);
+      return sourcePt.y + (b1.cy - sourcePt.y) * s;
+    }
+    if (x <= b2.cx) {
+      const u = (x - b1.cx) / Math.max(1, b2.cx - b1.cx);
+      const s = u * u * (3 - 2 * u);
+      return b1.cy + (b2.cy - b1.cy) * s;
+    }
+    const u = Math.max(0, Math.min(1, (x - b2.cx) / Math.max(1, b3.cx - b2.cx)));
+    const s = u * u * (3 - 2 * u);
+    return b2.cy + (b3.cy - b2.cy) * s;
+  }
+
+  function evalStrandPoint(strand, u, time, layout) {
+    const src = layout.sources[strand.sourceIdx] || layout.sources[0];
+    const b3 = layout.blocks[2];
+    const xStart = src.x;
+    const xEnd = b3.cx - b3.w * 0.16;
+    const x = xStart + (xEnd - xStart) * u;
+
+    const spread = spreadFactorAtX(x, layout.blocks);
+    const baseY = spineYAtX(x, src, layout.blocks);
+
+    // Organic slightly chaotic fluid turbulence in open air, calming smoothly inside blocks
+    const chaosWave =
+      Math.sin(u * Math.PI * strand.freq1 * 2.2 - time * strand.speed + strand.phase) * 24 +
+      Math.cos(u * Math.PI * strand.freq2 * 2.6 - time * (strand.speed * 0.8) - strand.phase) * 14;
+
+    // Laminar tight band offset inside blocks + wider fan in open space
+    const bandOffset = strand.normOffset * (11 + 26 * spread);
+    let y = baseY + bandOffset + chaosWave * spread;
+
+    // Subtle mouse fluid wake in open gaps
+    const dx = x - cursor.x;
+    const dy = y - cursor.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 130 && d > 1) {
+      const push = ((130 - d) / 130) * 18 * spread;
+      y += (dy / d) * push;
+    }
+
+    return { x, y, spread };
+  }
+
+  function drawExceptionWisps(time, layout) {
+    const [b1, b2] = layout.blocks;
+    const excList = layout.exceptions;
+    if (!excList || excList.length === 0) return;
+
+    const origins = [
+      { x: b1.cx + b1.w * 0.16, y: b1.cy + b1.h * 0.34, color: "251, 176, 59" },
+      { x: b1.cx + b1.w * 0.28, y: b1.cy + b1.h * 0.32, color: "251, 146, 60" },
+      { x: b2.cx + b2.w * 0.18, y: b2.cy + b2.h * 0.34, color: "248, 113, 113" },
+    ];
+
+    excList.forEach((target, idx) => {
+      const orig = origins[idx] || origins[0];
+      // Draw 3 intertwined organic liquid filaments peeling down into the gathered exception crystal slab
+      for (let f = -1; f <= 1; f++) {
+        ctx.beginPath();
+        const steps = 22;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const ease = t * t * (3 - 2 * t);
+          // Pinch at origin & at target card entrance, slightly wavy in between!
+          const midSpread = Math.sin(t * Math.PI);
+          const wave = Math.sin(t * 7 - time * 2.3 + f * 1.4 + idx) * 11 * midSpread;
+          const px = orig.x + (target.x - orig.x) * ease + wave + f * 5 * midSpread;
+          const py = orig.y + (target.y - orig.y) * t;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = `rgba(${orig.color}, ${f === 0 ? 0.52 : 0.24})`;
+        ctx.lineWidth = f === 0 ? 2.4 : 1.3;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+    });
+
+    // Trickling amber/coral droplets along wisps
+    for (const wd of wispDrops) {
+      const target = excList[wd.excIdx];
+      if (!target) continue;
+      const orig = origins[wd.excIdx] || origins[0];
+      wd.t = (wd.t + wd.speed) % 1;
+      const t = wd.t;
+      const ease = t * t * (3 - 2 * t);
+      const midSpread = Math.sin(t * Math.PI);
+      const px = orig.x + (target.x - orig.x) * ease + Math.sin(t * 7 - time * 2.3 + wd.excIdx) * 9 * midSpread;
+      const py = orig.y + (target.y - orig.y) * t;
+
+      const g = ctx.createRadialGradient(px, py, 0.5, px, py, 8);
+      g.addColorStop(0, "#fffbeb");
+      g.addColorStop(0.4, `rgba(${orig.color}, 0.85)`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function frame(now) {
+    if (destroyed) return;
+    const time = now * 0.001;
+    ctx.clearRect(0, 0, width, height);
+
+    const layout = getAnchorsFn();
+    if (!layout || layout.blocks.length < 3 || layout.sources.length === 0) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
+    const xLeft = layout.sources[0].x;
+    const xRight = layout.blocks[2].cx;
+
+    // Horizontal sapphire -> cyan -> emerald river gradient (exact Concept 1A palette)
+    const riverGrad = ctx.createLinearGradient(xLeft, 0, xRight, 0);
+    riverGrad.addColorStop(0, "rgba(56, 152, 255, 0.72)");
+    riverGrad.addColorStop(0.42, "rgba(76, 201, 240, 0.78)");
+    riverGrad.addColorStop(0.75, "rgba(45, 212, 191, 0.82)");
+    riverGrad.addColorStop(1, "rgba(52, 211, 153, 0.9)");
+
+    // Soft ambient volumetric glow behind the stream
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // 1. Draw the 18 chaotic-to-gathered fluid ribbons
+    for (let sIdx = 0; sIdx < strands.length; sIdx++) {
+      const st = strands[sIdx];
+      ctx.beginPath();
+      const samples = 44;
+      for (let k = 0; k <= samples; k++) {
+        const u = k / samples;
+        const pt = evalStrandPoint(st, u, time, layout);
+        if (k === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = riverGrad;
+      ctx.globalAlpha = st.alpha;
+      ctx.lineWidth = st.width;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Bright inner specular water filament on every 3rd strand
+      if (sIdx % 3 === 0) {
+        ctx.strokeStyle = "rgba(224, 247, 255, 0.34)";
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+
+    // 2. Sparkling splash droplets in the chaotic open-air zones
+    for (const d of droplets) {
+      d.u += d.speed;
+      if (d.u >= 1) {
+        d.u -= 1;
+        ambientTick++;
+        if (ambientTick % 26 === 0 && onAmbient1C) onAmbient1C();
+      }
+      const st = strands[d.strandIdx];
+      const pt = evalStrandPoint(st, d.u, time, layout);
+      const ySplash = pt.y + d.radialJitter * pt.spread;
+
+      const g = ctx.createRadialGradient(pt.x, ySplash, 0.4, pt.x, ySplash, d.r * 3.8);
+      g.addColorStop(0, "rgba(255,255,255,0.92)");
+      g.addColorStop(0.38, d.u > 0.66 ? "rgba(52,211,153,0.68)" : "rgba(76,201,240,0.68)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pt.x, ySplash, d.r * 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Draw peeling amber/coral exception wisps down to bottom crystal slabs
+    drawExceptionWisps(time, layout);
+
+    // 4. Hero user-injected WhatsApp packets
+    for (let i = heroComets.length - 1; i >= 0; i--) {
+      const c = heroComets[i];
+      c.u += c.speed;
+      if (c.u >= c.stopU) {
+        if (c.onComplete) c.onComplete();
+        heroComets.splice(i, 1);
+        continue;
+      }
+      const pt = evalStrandPoint(strands[8], c.u, time, layout);
+      const col = c.isClean ? "52, 211, 153" : "251, 176, 59";
+      const g = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, 24);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.36, `rgba(${col}, 0.95)`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Resolution surges flying from a resolved Exception Crystal Slab up into Block 3 (1C)!
+    for (let i = resolveSurges.length - 1; i >= 0; i--) {
+      const sg = resolveSurges[i];
+      sg.t += 0.028;
+      if (sg.t >= 1) {
+        if (sg.onDone) sg.onDone();
+        resolveSurges.splice(i, 1);
+        continue;
+      }
+      const target1C = layout.blocks[2];
+      const u = sg.t * sg.t * (3 - 2 * sg.t);
+      const px = sg.fromX + (target1C.cx - sg.fromX) * u;
+      const py = sg.fromY + (target1C.cy - sg.fromY) * u - Math.sin(sg.t * Math.PI) * 44;
+
+      const g = ctx.createRadialGradient(px, py, 1, px, py, 22);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.4, "rgba(52, 211, 153, 0.95)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", onMove, { passive: true });
+  rafId = requestAnimationFrame(frame);
 
   return {
-    injectPacket({ isClean = true, stopStationIndex = 3, onStationHit, onComplete } = {}) {
-      heroPackets.push({
-        t: 0,
-        speed: 0.014,
+    injectPacket({ isClean = true, onComplete } = {}) {
+      heroComets.push({
+        u: 0,
+        speed: 0.015,
+        stopU: isClean ? 0.99 : 0.42,
         isClean,
-        stopStationIndex,
-        hitSet: new Set([0]),
-        onStationHit,
         onComplete,
       });
-      pulseStation(0);
+    },
+    triggerResolveSurge({ fromX, fromY, onDone }) {
+      resolveSurges.push({ fromX, fromY, t: 0, onDone });
     },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
     },
   };
 }
 
-/* ==================== 3. FLUID GLASS SANKEY MONEY RIVER ==================== */
+/* ==================== 4. NODE 2 (Г-PRO 3): 3D BIFURCATED MARGIN SPLIT SVG ==================== */
 
-export function mountFluidSankey(container, { revenueRub, streams, aiClamped = true, onSelectStream } = {}) {
-  // Interactive SVG Volumetric River with glowing AI pinch-valves & cursor magnifying loupe
-  const W = 960;
-  const H = 286;
-
-  // Compute branch thickness visually
-  const items = streams || [];
-  let activeIdx = 0;
-
-  function buildSvg(clamped) {
-    const mainRightThick = clamped ? 88 : 56;
-    const branchOffsets = [
-      { yStart: 108, yValve: 50, yEnd: 26, xValve: 325, labelX: 235, labelY: 28 },
-      { yStart: 126, yValve: 78, yEnd: 66, xValve: 505, labelX: 435, labelY: 54 },
-      { yStart: 162, yValve: 222, yEnd: 248, xValve: 375, labelX: 295, labelY: 264 },
-      { yStart: 176, yValve: 238, yEnd: 262, xValve: 575, labelX: 505, labelY: 274 },
-    ];
-
-    let branchesSvg = "";
-    let valvesSvg = "";
-
-    items.slice(0, 4).forEach((st, idx) => {
-      const pos = branchOffsets[idx];
-      const preW = Math.max(12, Math.min(24, st.lossMln * 1.05));
-      const postW = clamped ? Math.max(3.5, preW * (1 - st.captureRate)) : preW;
-      const savedW = clamped ? Math.max(5, preW - postW) : 0;
-      const color = idx % 2 === 0 ? "#ff453a" : "#ff9f0a";
-
-      // Branch from trunk (x=140) to AI Valve (x=pos.xValve)
-      branchesSvg += `
-        <path class="sankey-branch" data-stream-idx="${idx}"
-          d="M 140 ${pos.yStart} C ${140 + (pos.xValve - 140) * 0.55} ${pos.yStart}, ${pos.xValve - 70} ${pos.yValve}, ${pos.xValve} ${pos.yValve}"
-          fill="none" stroke="url(#gradLeak${idx})" stroke-width="${preW.toFixed(1)}" stroke-linecap="round" opacity="0.76" />
-      `;
-
-      // Residual leak after valve
-      branchesSvg += `
-        <path class="sankey-branch" data-stream-idx="${idx}"
-          d="M ${pos.xValve} ${pos.yValve} C ${pos.xValve + 65} ${pos.yValve}, ${pos.xValve + 110} ${pos.yEnd}, ${pos.xValve + 165} ${pos.yEnd}"
-          fill="none" stroke="${color}" stroke-width="${postW.toFixed(1)}" stroke-linecap="round" opacity="${clamped ? "0.24" : "0.78"}" />
-      `;
-
-      // Saved margin green return stream curving back into Clean Profit River when AI Valve is ON!
-      if (clamped) {
-        branchesSvg += `
-          <path class="sankey-return" data-stream-idx="${idx}"
-            d="M ${pos.xValve} ${pos.yValve} C ${pos.xValve + 85} ${pos.yValve}, ${pos.xValve + 135} 143, 778 143"
-            fill="none" stroke="url(#gradSaved)" stroke-width="${savedW.toFixed(1)}" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.78" />
-        `;
-      }
-
-      // Sculptural Glass AI Pinch-Valve Widget
-      valvesSvg += `
-        <g class="sankey-valve-node" data-stream-idx="${idx}" style="cursor:pointer">
-          <circle cx="${pos.xValve}" cy="${pos.yValve}" r="16" fill="${clamped ? "rgba(23,156,73,0.22)" : "rgba(255,69,58,0.22)"}"
-            stroke="${clamped ? "#30d158" : color}" stroke-width="2" />
-          <circle cx="${pos.xValve}" cy="${pos.yValve}" r="6" fill="${clamped ? "#30d158" : color}" />
-          <rect x="${pos.labelX - 8}" y="${pos.labelY - 15}" rx="10" ry="10" width="${Math.max(122, st.shortTitle.length * 7.6 + 20)}" height="22"
-            fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.32)" stroke-width="0.8" />
-          <text x="${pos.labelX + 2}" y="${pos.labelY}" font-size="11.5" font-weight="600" fill="currentColor">${esc(st.shortTitle)}</text>
-        </g>
-      `;
-    });
-
-    return `
-      <svg class="sankey-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="gradMainRiver" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.42" />
-            <stop offset="48%" stop-color="#38bdf8" stop-opacity="0.52" />
-            <stop offset="100%" stop-color="#30d158" stop-opacity="0.72" />
-          </linearGradient>
-          <linearGradient id="gradSaved" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
-            <stop offset="100%" stop-color="#30d158" stop-opacity="0.88" />
-          </linearGradient>
-          <linearGradient id="gradLeak0" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="#ff453a" stop-opacity="0.85" />
-          </linearGradient>
-          <linearGradient id="gradLeak1" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="#ff9f0a" stop-opacity="0.85" />
-          </linearGradient>
-          <linearGradient id="gradLeak2" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="#ff453a" stop-opacity="0.85" />
-          </linearGradient>
-          <linearGradient id="gradLeak3" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="#ff9f0a" stop-opacity="0.85" />
-          </linearGradient>
-        </defs>
-
-        <!-- Left Intake Gate Bar -->
-        <rect x="122" y="92" width="7" height="102" rx="3.5" fill="#0a84ff" opacity="0.75" />
-        <text x="14" y="138" font-size="19" font-weight="650" fill="currentColor">${esc(fmtMoney(revenueRub))}</text>
-        <text x="14" y="157" font-size="11.5" opacity="0.65" fill="currentColor">Годовой поток</text>
-
-        <!-- Main Translucent Glass River -->
-        <path d="M 132 143 C 330 143, 540 143, 782 143"
-          fill="none" stroke="url(#gradMainRiver)" stroke-width="${mainRightThick}" stroke-linecap="butt" />
-        <!-- Specular Top Edge along Main River -->
-        <path d="M 132 ${143 - mainRightThick * 0.46} C 330 ${143 - mainRightThick * 0.46}, 540 ${143 - mainRightThick * 0.46}, 782 ${143 - mainRightThick * 0.46}"
-          fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.8" />
-
-        ${branchesSvg}
-        ${valvesSvg}
-
-        <!-- Right Protected Profit Gate -->
-        <rect x="784" y="${143 - mainRightThick * 0.5}" width="8" height="${mainRightThick}" rx="4" fill="#30d158" />
-        <text x="802" y="138" font-size="14.5" font-weight="650" fill="currentColor">${clamped ? "Чистый поток" : "Поток с утечкой"}</text>
-        <text x="802" y="157" font-size="11.5" fill="${clamped ? "#30d158" : "#ff453a"}" font-weight="600">${clamped ? "ИИ-защита активна" : "Клапаны открыты"}</text>
-      </svg>
-      <div class="sankey-lens-ring" id="sankeyLensRing" style="left:64%;top:50%"></div>
-      <div class="glass-card glass-refractive sankey-loupe" id="sankeyLoupe" style="left:66%;top:52%">
-        <div class="t-micro" id="loupeEyebrow">Наведите линзу на поток или клапан</div>
-        <div class="t-title-md" style="margin:3px 0 6px" id="loupeTitle">—</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          ${renderOdometerHtml("+0 ₽", { boxed: true, id: "loupeOdo" })}
-          <span class="exc-pill tone-ok" id="loupeBadge">ИИ клапан</span>
-        </div>
-      </div>
-    `;
-  }
-
-  let currentClamped = aiClamped;
-  container.innerHTML = buildSvg(currentClamped);
-
-  function setLoupeStream(idx, clientX, clientY) {
-    const st = items[idx] || items[0];
-    if (!st) return;
-    activeIdx = idx;
-    const loupe = container.querySelector("#sankeyLoupe");
-    const ring = container.querySelector("#sankeyLensRing");
-    const titleEl = container.querySelector("#loupeTitle");
-    const eyeEl = container.querySelector("#loupeEyebrow");
-    const badgeEl = container.querySelector("#loupeBadge");
-    const odoEl = container.querySelector("#loupeOdo");
-
-    if (titleEl) titleEl.textContent = st.shortTitle;
-    if (eyeEl) {
-      eyeEl.textContent = currentClamped
-        ? `Утечка ${fmtMoney(st.lossRub)} → пережата ИИ`
-        : `Без ИИ утекает в год`;
-    }
-    if (odoEl) {
-      updateOdometer(odoEl, currentClamped ? `+${fmtMoney(st.savedRub)}` : `−${fmtMoney(st.lossRub)}`);
-    }
-    if (badgeEl) {
-      badgeEl.className = `exc-pill ${currentClamped ? "tone-ok" : "tone-critical"}`;
-      badgeEl.textContent = currentClamped ? `Спасено ${Math.round(st.captureRate * 100)}%` : "Клапан открыт";
-    }
-
-    if (clientX !== undefined && clientY !== undefined) {
-      const rect = container.getBoundingClientRect();
-      const xPct = Math.max(18, Math.min(82, ((clientX - rect.left) / Math.max(rect.width, 1)) * 100));
-      const yPct = Math.max(26, Math.min(84, ((clientY - rect.top) / Math.max(rect.height, 1)) * 100));
-      if (ring) {
-        ring.style.left = `${xPct}%`;
-        ring.style.top = `${yPct}%`;
-      }
-      if (loupe) {
-        loupe.style.left = `${xPct}%`;
-        loupe.style.top = `${Math.max(30, yPct - 4)}%`;
-      }
-    }
-    if (onSelectStream) onSelectStream(st, idx);
-  }
-
-  function wireEvents() {
-    container.querySelectorAll("[data-stream-idx]").forEach((el) => {
-      el.addEventListener("pointerenter", (e) => {
-        setLoupeStream(Number(el.getAttribute("data-stream-idx")), e.clientX, e.clientY);
-      });
-      el.addEventListener("click", (e) => {
-        setLoupeStream(Number(el.getAttribute("data-stream-idx")), e.clientX, e.clientY);
-      });
-    });
-    container.addEventListener("pointermove", (e) => {
-      const target = e.target.closest("[data-stream-idx]");
-      const idx = target ? Number(target.getAttribute("data-stream-idx")) : activeIdx;
-      setLoupeStream(idx, e.clientX, e.clientY);
-    });
-    setLoupeStream(activeIdx);
-  }
-
-  wireEvents();
-
-  return {
-    setClamped(nextClamped) {
-      currentClamped = Boolean(nextClamped);
-      container.innerHTML = buildSvg(currentClamped);
-      wireEvents();
-    },
-  };
-}
-
-/* ==================== 4. PULSE TORUS RING & RADIAL SPEEDOMETER ==================== */
-
-export function renderPulseLensHtml({ eyebrow, heroValue, subValue, badgeText, odoId = "heroPulseOdo" }) {
+export function renderMarginSplitSvg({ topLabel = "Маржа 21,4%", bottomLabel = "Демпинг −11,8 млн ₽" } = {}) {
   return `
-    <div class="pulse-orb-stage">
-      <div class="pulse-lens-torus glass-refractive">
-        <svg class="pulse-torus-svg" viewBox="0 0 320 320">
-          <defs>
-            <linearGradient id="torusEmerald" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#30d158" />
-              <stop offset="100%" stop-color="#0a84ff" />
-            </linearGradient>
-            <linearGradient id="torusAmber" x1="1" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ff9f0a" />
-              <stop offset="100%" stop-color="#ff453a" />
-            </linearGradient>
-          </defs>
-          <circle cx="160" cy="160" r="144" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="10" />
-          <circle cx="160" cy="160" r="144" fill="none" stroke="url(#torusEmerald)" stroke-width="6.5"
-            stroke-linecap="round" stroke-dasharray="540 910" stroke-dashoffset="40" opacity="0.92" />
-          <circle cx="160" cy="160" r="131" fill="none" stroke="url(#torusAmber)" stroke-width="4"
-            stroke-linecap="round" stroke-dasharray="210 830" stroke-dashoffset="-310" opacity="0.82" />
-        </svg>
-        <div class="t-micro" style="margin-bottom:6px">${esc(eyebrow)}</div>
-        <div class="t-hero-num">${renderOdometerHtml(heroValue, { id: odoId })}</div>
-        <div class="t-caption" style="margin-top:8px">${esc(subValue)}</div>
-        ${badgeText ? `<div class="live-pulse-badge" style="margin-top:10px;font-size:0.72rem;padding:4px 10px"><span class="pulse-dot"></span>${esc(badgeText)}</div>` : ""}
-      </div>
-    </div>
-  `;
-}
+    <svg viewBox="0 0 250 112" width="100%" height="108" style="overflow:visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="splitCyan" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="#34d399" stop-opacity="0.9" />
+        </linearGradient>
+        <linearGradient id="splitAmber" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+          <stop offset="52%" stop-color="#fb923c" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.92" />
+        </linearGradient>
+      </defs>
 
-export function renderRadialGaugeSvg({ valuePct, normPct = 3.4, maxPct = 14 }) {
-  const clamped = Math.max(0, Math.min(maxPct, valuePct));
-  const startAngle = -210;
-  const sweep = 240;
-  const valAngle = startAngle + (clamped / maxPct) * sweep;
-  const normAngle = startAngle + (normPct / maxPct) * sweep;
+      <!-- Upper clean margin glass branch -->
+      <path d="M 10 47 H 76 C 108 47, 118 20, 156 20 H 166"
+            fill="none" stroke="url(#splitCyan)" stroke-width="17" stroke-linecap="round" />
+      <path d="M 12 42 H 76 C 108 42, 118 15, 156 15 H 164"
+            fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="2" stroke-linecap="round" />
 
-  const polar = (cx, cy, r, deg) => {
-    const rad = (deg * Math.PI) / 180;
-    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-  };
+      <!-- Lower pinched dumping amber branch (with visible AI constriction pinch!) -->
+      <path d="M 74 53 C 96 53, 108 75, 124 81"
+            fill="none" stroke="url(#splitAmber)" stroke-width="9" stroke-linecap="round" />
+      <path d="M 124 81 C 138 86, 148 88, 165 88"
+            fill="none" stroke="url(#splitAmber)" stroke-width="14" stroke-linecap="round" />
+      <!-- AI pinch ring -->
+      <ellipse cx="123" cy="80" rx="4.5" ry="7.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" />
 
-  const arcPath = (r, a0, a1) => {
-    const p0 = polar(46, 48, r, a0);
-    const p1 = polar(46, 48, r, a1);
-    const large = a1 - a0 > 180 ? 1 : 0;
-    return `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-  };
-
-  const needleTip = polar(46, 48, 28, valAngle);
-  const normPt = polar(46, 48, 36, normAngle);
-  const isAlert = valuePct > normPct * 1.35;
-
-  return `
-    <svg width="92" height="84" viewBox="0 0 92 84" style="flex-shrink:0">
-      <path d="${arcPath(36, startAngle, startAngle + sweep)}" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="7" stroke-linecap="round" />
-      <path d="${arcPath(36, startAngle, valAngle)}" fill="none" stroke="${isAlert ? "#ff453a" : "#30d158"}" stroke-width="7" stroke-linecap="round" />
-      <circle cx="${normPt.x.toFixed(1)}" cy="${normPt.y.toFixed(1)}" r="3.5" fill="#30d158" />
-      <line x1="46" y1="48" x2="${needleTip.x.toFixed(1)}" y2="${needleTip.y.toFixed(1)}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-      <circle cx="46" cy="48" r="4.5" fill="currentColor" />
-      <text x="46" y="75" text-anchor="middle" font-size="10.5" opacity="0.65" fill="currentColor">норма ${fmtPct(normPct)}</text>
+      <!-- Crisp Apple typography callouts -->
+      <text x="176" y="23" fill="rgba(167,243,208,0.96)" font-size="11.5" font-weight="600">${esc(topLabel)}</text>
+      <text x="176" y="91" fill="rgba(253,230,138,0.95)" font-size="11.2" font-weight="560">${esc(bottomLabel)}</text>
     </svg>
   `;
 }
 
-/* ==================== 5. APPLE INTELLIGENCE WAVEFORM CANVAS ==================== */
+/* ==================== 5. NODE 2 (Г-PRO 3): 4 CURVED 3D OPTICAL GLASS CONDUITS ==================== */
+
+export function renderConduitsManifoldSvg() {
+  // Connects central top optical manifold (x: 41%..59%, y: 2) smoothly to the 4 crystal slab centers (12.5%, 37.5%, 62.5%, 87.5%, y: 76)
+  const paths = [
+    { d: "M 425 0 C 425 38, 125 26, 125 76", core: "#fbbf24" },
+    { d: "M 475 0 C 475 36, 375 30, 375 76", core: "#4cc9f0" },
+    { d: "M 525 0 C 525 36, 625 30, 625 76", core: "#fb923c" },
+    { d: "M 575 0 C 575 38, 875 26, 875 76", core: "#3898ff" },
+  ];
+
+  return `
+    <svg class="conduits-svg" viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Sleek upper crystal collector socket -->
+      <rect x="395" y="-4" width="210" height="10" rx="5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.38)" stroke-width="1" />
+      ${paths
+        .map(
+          (p, idx) => `
+        <!-- Outer thick glass conduit body -->
+        <path d="${p.d}" fill="none" stroke="rgba(210, 232, 255, 0.16)" stroke-width="13" stroke-linecap="round" />
+        <!-- Inner dark refractive channel -->
+        <path d="${p.d}" fill="none" stroke="rgba(10, 15, 24, 0.55)" stroke-width="7" stroke-linecap="round" />
+        <!-- Specular glass rim highlight -->
+        <path d="${p.d}" fill="none" stroke="rgba(255, 255, 255, 0.52)" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Animated glowing optical energy pulse inside glass tube -->
+        <path d="${p.d}" class="conduit-pulse-dash" style="animation-delay:${(-idx * 0.75).toFixed(2)}s"
+              fill="none" stroke="${p.core}" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
+        <!-- Socket flange on top of each crystal block -->
+        <ellipse cx="${125 + idx * 250}" cy="75" rx="14" ry="4.5" fill="rgba(186,230,253,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1.1" />
+      `
+        )
+        .join("")}
+    </svg>
+  `;
+}
+
+/* ==================== 6. IRIDESCENT APPLE INTELLIGENCE WAVEFORM (SOLO AI BRIDGE) ==================== */
 
 export function mountAiWaveform(canvas) {
   if (!canvas) return { excite() {}, destroy() {} };
   const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
   let rafId = 0;
   let destroyed = false;
-  let phase = 0;
-  let energy = 0.35;
+  let energy = 1.0;
 
-  const waves = [
-    { color: "rgba(10, 132, 255, 0.85)", freq: 0.11, speed: 0.065, amp: 1.0 },
-    { color: "rgba(191, 90, 242, 0.75)", freq: 0.15, speed: -0.05, amp: 0.78 },
-    { color: "rgba(48, 209, 88, 0.75)", freq: 0.09, speed: 0.045, amp: 0.65 },
+  const ribbons = [
+    { color: "rgba(76, 201, 240, 0.78)", freq: 2.1, speed: 1.9, amp: 0.34, phase: 0 },
+    { color: "rgba(168, 85, 247, 0.68)", freq: 2.7, speed: -1.5, amp: 0.28, phase: 1.3 },
+    { color: "rgba(251, 176, 59, 0.72)", freq: 1.7, speed: 1.3, amp: 0.26, phase: 2.5 },
+    { color: "rgba(52, 211, 153, 0.62)", freq: 3.2, speed: 2.2, amp: 0.2, phase: 3.9 },
   ];
 
-  function draw() {
-    if (destroyed) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = 56;
-    const h = 32;
-    if (canvas.width !== w * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    ctx.clearRect(0, 0, w, h);
-    phase += 1;
-    energy += (0.35 - energy) * 0.045;
-
-    for (const wv of waves) {
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 2) {
-        const env = Math.sin((x / w) * Math.PI); // Smooth tapered ends
-        const y = h * 0.5 + Math.sin(x * wv.freq + phase * wv.speed) * (h * 0.38 * wv.amp * energy * env);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = wv.color;
-      ctx.lineWidth = 2;
-      ctx.lineCap = "round";
-      ctx.stroke();
-    }
-    rafId = requestAnimationFrame(draw);
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(260, r.width);
+    height = Math.max(54, r.height);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  rafId = requestAnimationFrame(draw);
+  function frame(now) {
+    if (destroyed) return;
+    const t = now * 0.001;
+    energy += (1.0 - energy) * 0.04;
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const midY = height * 0.5;
+
+    for (const rb of ribbons) {
+      ctx.beginPath();
+      const steps = 72;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = u * width;
+        const bell = Math.sin(u * Math.PI);
+        const y =
+          midY +
+          Math.sin(u * Math.PI * rb.freq * 2 + t * rb.speed + rb.phase) *
+            (height * rb.amp * bell * bell * energy);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = rb.color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  rafId = requestAnimationFrame(frame);
+
   return {
     excite() {
-      energy = 1.15;
+      energy = 1.95;
     },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
     },
   };
 }

@@ -1,6 +1,6 @@
-// FactoryCore v4 — УЗЕЛ 1: Живой Оптический ИИ-Конвейер (Администратор ↔ Бухгалтер → 1С)
-// Никаких CRM-таблиц и списков: 89% потока пролетает автоматически по оптической трубе,
-// а на передний стеклянный слой Z+1 выталкиваются только перехваченные ИИ исключения на 1 клик.
+// FactoryCore Spatial AI v5 — УЗЕЛ 1: Живой органический поток (Поток 1А)
+// Свободные чуть хаотичные струи жидкости без труб, которые подсобираются строго на 3 толстых 3D-хрустальных блоках
+// («1. ИИ-Разбор Админа» -> «2. Сверка Бухгалтера» -> «Чистая выгрузка в 1С»), а сбои стекают вниз в 3 хрустальных блока решений.
 
 import {
   getData,
@@ -10,49 +10,50 @@ import {
   addCreatedOrder,
   isPaymentConfirmed,
   confirmPayment,
-  confirmPaymentsBulk,
 } from "./data.js";
 import {
   fmtMoney,
   fmtInt,
-  fmtPct,
   fmtWeight,
-  humanSku,
   esc,
 } from "./format.js";
+import { glyph } from "./icons.js?v=9";
 import {
   renderOdometerHtml,
   updateOdometer,
-  mountOpticalPipeline,
-} from "./visuals.js?v=6";
+  mountLivingFluidRiver,
+} from "./visuals.js?v=9";
 
 export function renderNodePipeline(container, ctx) {
-  const { session, showToast } = ctx;
+  const { session, showToast, openForensicModal } = ctx;
   const store = getData();
   const today = store.today;
   const entities = store.entities;
+  const acc = store.overview.full_v2.accounting;
 
-  // Focus mode defaults to logged-in role ('admin' or 'accountant'), switchable in 1 tap to see full chain!
-  const currentRoleId = session.id || session.roleId;
-  let activeFocus = currentRoleId === "accountant" ? "accountant" : "admin";
-  let autoCount = 41 + (store.createdOrders ? store.createdOrders.length : 0);
-  let savedTodayRub = 284500;
-  let resolvedLocalIds = new Set();
-  let customInjectedExceptions = [];
-  let pipelineCtrl = null;
+  const roleId = session.id || session.roleId || "admin";
+  // "all" shows the signature 3 cross-pipeline intercepts from Flow 1A; clicking Block 1 or Block 2 focuses that role
+  let filterStage = "all";
+  let showInjector = false;
+  let autoOrdersCount = 41 + (store.createdOrders ? store.createdOrders.length : 0);
+  // Base annual + live today intercepted savings shown on the 3D crystal drum (+6,68 млн ₽ base weight/1C autopilot)
+  let savedRubTotal = acc.weight_underbill_rub || 6680000;
+  const resolvedUids = new Set();
+  const customInjected = [];
+  let riverCtrl = null;
 
   const LIVE_TEST_PRESETS = [
     {
-      label: "Чистая заявка (пролетит сама в 1С)",
+      label: "Чистая заявка → сразу в 1С",
       text: "ООО АгроПак-Урал: стрейч 500мм 23мкм, 150 рулонов (~2400 кг), втулка 76мм, безнал по счёту",
     },
     {
-      label: "Брак ТЗ: втулка 152 мм на стрейч",
+      label: "Брак шпули 152→76 мм",
       text: "ТД УралЛогистик просит стрейч 500мм 23мкм 120 рулонов, но на втулке 152мм срочно на завтра!",
     },
     {
       label: "Размытое «как в прошлый раз»",
-      text: "Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только чуть потолще, налом",
+      text: "Сань, привет! Это МегаПак, повтори как в прошлый раз 80 рулонов термоусадки, только потолще",
     },
     {
       label: "Флексопечать без коронации",
@@ -60,465 +61,501 @@ export function renderNodePipeline(container, ctx) {
     },
   ];
 
-  function buildAdminExceptions() {
-    const dirtyMsgs = (today.intake_today || []).filter(
-      (m) => (m.is_dirty || m.wait_minutes > 45) && !getIntakeAction(m.id) && !resolvedLocalIds.has(`adm-${m.id}`)
-    );
-    const items = [...customInjectedExceptions];
-    for (const m of dirtyMsgs) {
-      if (items.length >= 3) break;
-      items.push({
-        uid: `adm-${m.id}`,
-        msgId: m.id,
-        pillText: m.is_dirty ? "Перехват брака ТЗ" : `Ждёт ответа ${m.wait_minutes} мин`,
-        tone: m.is_dirty ? "critical" : "warning",
-        sender: m.sender_name,
-        channel: m.channel,
-        time: m.time,
-        rawText: m.raw_text,
-        caughtText: m.dirty_reason || "Клиент ожидает подтверждения спецификации и цены по актуальному прайсу гранулы.",
-        replyText:
-          m.suggested_reply ||
-          "Добрый день! Уточните, пожалуйста, точную толщину (мкм) и подтвердите стандартную втулку Ø 76 мм для запуска в цех.",
-        primaryLabel: m.is_dirty ? "Отправить уточнение →" : "Подтвердить и пустить в 1С",
-        isCleanable: !m.is_dirty,
-      });
-    }
-    return items.slice(0, 3);
+  function fmtMlnDrum(rub) {
+    const mln = rub / 1e6;
+    return `+ ${mln.toFixed(2).replace(".", ",")} млн ₽`;
   }
 
-  function buildAccountantExceptions() {
-    const items = [];
-    // 1. Unmatched 3rd-party / typo bank payments
+  function collectExceptionPool() {
+    const pool = [...customInjected];
+
+    // 1. Spec / Core diameter 152->76mm & dirty intake messages (Admin stage)
+    const dirtyMsgs = (today.intake_today || []).filter(
+      (m) => (m.is_dirty || m.wait_minutes > 45) && !getIntakeAction(m.id) && !resolvedUids.has(`adm-${m.id}`)
+    );
+
+    if (!resolvedUids.has("seed-core-152")) {
+      const m0 = dirtyMsgs[0];
+      pool.push({
+        uid: "seed-core-152",
+        stage: "admin",
+        msgId: m0 ? m0.id : null,
+        glyphName: "rollCore",
+        glyphTone: "amber",
+        title: "Ошибка ТЗ · Втулка 152→76 мм",
+        subtitle: "ООО УралЛогистик · 120 рул. стрейча 500 мм",
+        btnLabel: "Уточнить в WhatsApp",
+        btnClass: "crystal-key-amber",
+        bonusRub: 42000,
+        lensTitle: "Перехват нестандартной шпули (намотчик стрейча)",
+        lensRaw: m0
+          ? m0.raw_text
+          : "ТД УралЛогистик: стрейч 500мм × 23мкм, 120 рулонов на втулке 152мм срочно в ночную смену",
+        lensDiagnosis:
+          "Автомат резки стрейча работает на шпуле Ø 76 мм (152 мм — только джамбо-рулон). Запуск без уточнения дал бы 100% возврат партии.",
+        toastMsg: "Уточнение по шпуле Ø 76 мм отправлено клиенту в WhatsApp",
+      });
+    }
+
+    // 2. Price dumping below granule matrix (Admin / Sales price filter)
+    if (!resolvedUids.has("seed-dumping-12")) {
+      pool.push({
+        uid: "seed-dumping-12",
+        stage: "admin",
+        glyphName: "granuleMargin",
+        glyphTone: "amber",
+        title: "Демпинг −12% к прайсу",
+        subtitle: "Кузнецова И. · −148 тыс. ₽ маржи на партии",
+        btnLabel: "Выровнять прайс",
+        btnClass: "crystal-key-amber",
+        bonusRub: 148000,
+        lensTitle: "Защита маржи первичной гранулы ПВД/ЛПЭНП",
+        lensRaw: "Черновик ЗК-26-04211: цена выставлена по старому майскому прайсу (−12% к текущей котировке гранулы).",
+        lensDiagnosis:
+          "ИИ остановил выгрузку счёта до ухода клиенту: пересчёт по актуальной матрице сохраняет 148 000 ₽ чистой маржи.",
+        toastMsg: "Счёт выровнен по актуальному прайсу гранулы и передан в 1С",
+      });
+    }
+
+    // 3. 3rd-party payment + Scale overweight +195 kg (Accountant stage)
     const unmatchedPays = (today.payments_today || [])
       .concat(entities.payments || [])
-      .filter((p) => p.status === "unmatched" && !isPaymentConfirmed(p.pay_id) && !resolvedLocalIds.has(`pay-${p.pay_id}`));
+      .filter((p) => p.status === "unmatched" && !isPaymentConfirmed(p.pay_id) && !resolvedUids.has(`pay-${p.pay_id}`));
 
-    if (unmatchedPays.length > 0) {
-      const topPay = unmatchedPays[0];
-      const highConfIds = unmatchedPays.filter((p) => (p.confidence_pct || 0) >= 95).map((p) => p.pay_id);
-      items.push({
-        uid: `pay-${topPay.pay_id}`,
-        kind: "payment",
-        payId: topPay.pay_id,
-        highConfIds,
-        pillText: `Уверенность ИИ ${topPay.confidence_pct || 94}%`,
-        tone: (topPay.confidence_pct || 94) >= 90 ? "ok" : "warning",
-        title: `${topPay.payer_name} · +${fmtMoney(topPay.amount_rub)}`,
-        sub: `Сцепка с ${topPay.matched_upd_code || `УПД #${topPay.matched_upd_id}`}`,
-        diffLeft: `Назначение: «${topPay.purpose || topPay.purpose_text || "Оплата за плёнку по договору"}»`,
-        diffRight: `ИИ-сверка: ${topPay.match_reason_ru || "Совпали связанный плательщик (3-е лицо) и сумма счёта"}`,
-        primaryLabel: "Сцепить с УПД в 1 клик",
-        bulkLabel: highConfIds.length > 1 ? `Сцепить все ≥95% (${fmtInt(highConfIds.length)})` : "",
+    const topPay = unmatchedPays[0];
+    if (!resolvedUids.has("seed-bank-scale")) {
+      pool.push({
+        uid: "seed-bank-scale",
+        stage: "accountant",
+        payId: topPay ? topPay.pay_id : null,
+        glyphName: "platformScale",
+        glyphTone: "emerald",
+        title: `Платёж 3-го лица · +${topPay ? fmtMoney(topPay.amount_rub) : "503 720 ₽"}`,
+        subtitle: `Сцепка с ${topPay ? topPay.matched_upd_code || "УПД-03498" : "УПД-03498"} · Весы +195 кг`,
+        btnLabel: "Провести в 1С",
+        btnClass: "crystal-key-emerald",
+        bonusRub: 41200,
+        lensTitle: "Трёхсторонняя сверка: Банк ↔ УПД (НДС 22%) ↔ Тензовесы",
+        lensRaw: topPay
+          ? `${topPay.payer_name}: «${topPay.purpose || topPay.purpose_text || "Оплата за полимерную плёнку"}»`
+          : "Оплата от связанного ИП за ООО СибСнаб + фактический вес рулонов на весах +195 кг к черновику.",
+        lensDiagnosis:
+          "ИИ сцепил платёж 3-го лица (точность 96%), проверил ставку НДС 22% (425-ФЗ) и доначислил +195 кг по тензовесам цеха.",
+        toastMsg: "Платёж 3-го лица и весовой УПД проведены в 1С без ручной сверки",
       });
     }
 
-    // 2. Scale weight gap intercept
+    // Additional live dirty messages from today.json as replacements once top 3 are resolved
+    for (const m of dirtyMsgs.slice(1)) {
+      pool.push({
+        uid: `adm-${m.id}`,
+        stage: "admin",
+        msgId: m.id,
+        glyphName: "rollCore",
+        glyphTone: m.is_dirty ? "coral" : "amber",
+        title: `${m.sender_name}`,
+        subtitle: m.dirty_reason || `Ожидает расчёта ${m.wait_minutes} мин · ${m.channel}`,
+        btnLabel: m.is_dirty ? "Уточнить в WhatsApp" : "Пустить в 1С",
+        btnClass: m.is_dirty ? "crystal-key-amber" : "crystal-key-emerald",
+        bonusRub: 26500,
+        lensTitle: `Входящий запрос · ${m.channel} (${m.time})`,
+        lensRaw: m.raw_text,
+        lensDiagnosis: m.dirty_reason || "ИИ распознал реквизиты и подготовил расчёт партии по прайсу.",
+        toastMsg: `Заявка «${m.sender_name}» обработана ИИ`,
+      });
+    }
+
+    // Additional scale weight underbilled UPDs from entities.json
     const weightUpds = (entities.upds || []).filter(
-      (u) => u.unbilled_rub > 0 && !resolvedLocalIds.has(`w-${u.upd_id}`)
+      (u) => u.unbilled_rub > 0 && !resolvedUids.has(`w-${u.upd_id}`)
     );
-    if (weightUpds.length > 0) {
-      const u = weightUpds[0];
-      items.push({
+    for (const u of weightUpds.slice(0, 3)) {
+      pool.push({
         uid: `w-${u.upd_id}`,
-        kind: "weight",
-        updCode: u.upd_code,
-        unbilledRub: u.unbilled_rub,
-        pillText: "Перехват перевеса весов",
-        tone: "critical",
-        title: `${u.client_name} · ${u.upd_code}`,
-        sub: `Весы цеха: ${fmtWeight(u.actual_weighed_kg)} vs черновик ${fmtWeight(u.invoiced_kg)}`,
-        diffLeft: `Без ИИ ушло бы бесплатно: +${fmtWeight(u.actual_weighed_kg - u.invoiced_kg)} полимера`,
-        diffRight: `ИИ выровнял УПД по фактическим весам: сохранено +${fmtMoney(u.unbilled_rub)}`,
-        primaryLabel: "Выпустить точный УПД",
+        stage: "accountant",
+        glyphName: "platformScale",
+        glyphTone: "coral",
+        title: `Перевес весов · +${fmtWeight(u.actual_weighed_kg - u.invoiced_kg)}`,
+        subtitle: `${u.client_name} · ${u.upd_code} (+${fmtMoney(u.unbilled_rub)})`,
+        btnLabel: "Доначислить УПД",
+        btnClass: "crystal-key-emerald",
+        bonusRub: u.unbilled_rub,
+        lensTitle: `Расхождение тензовесов и черновика ${u.upd_code}`,
+        lensRaw: `Факт на платформенных весах: ${fmtWeight(u.actual_weighed_kg)} · В черновике счёта: ${fmtWeight(u.invoiced_kg)}.`,
+        lensDiagnosis: `ИИ заблокировал отгрузку бесплатного перевеса полимера на сумму +${fmtMoney(u.unbilled_rub)} (НДС 22%).`,
+        toastMsg: `${u.upd_code} выровнен по фактическим весам (+${fmtMoney(u.unbilled_rub)})`,
       });
     }
 
-    // 3. VAT 20% -> 22% (425-FZ) / EAEU 0% guard
-    const vatUpds = (entities.upds || []).filter(
-      (u) => (u.vat_issue || (u.expected_vat_rate !== undefined && u.vat_rate !== u.expected_vat_rate)) && !resolvedLocalIds.has(`vat-${u.upd_id}`)
-    );
-    if (vatUpds.length > 0) {
-      const v = vatUpds[0];
-      items.push({
-        uid: `vat-${v.upd_id}`,
-        kind: "vat",
-        updCode: v.upd_code,
-        pillText: "Автокоррекция НДС 22%",
-        tone: "warning",
-        title: `${v.client_name} · ${v.upd_code}`,
-        sub: `Канал: ${v.doc_channel || "ЭДО Диадок"}`,
-        diffLeft: `В старой карточке стояла ставка ${Math.round((v.vat_rate || 0.2) * 100)}% (риск отказа в вычете и заморозки оплаты на 23 дня)`,
-        diffRight: `ИИ подставил законную ставку ${Math.round((v.expected_vat_rate || 0.22) * 100)}% до отправки клиенту`,
-        primaryLabel: "Подтвердить ставку 22% и выгрузить",
-      });
-    }
-
-    return items.slice(0, 3);
+    const filtered =
+      filterStage === "all" ? pool : pool.filter((item) => item.stage === filterStage);
+    return filtered.slice(0, 3);
   }
 
-  function renderDeckHtml() {
-    if (activeFocus === "admin") {
-      const list = buildAdminExceptions();
-      if (list.length === 0) {
-        return `
-          <div class="glass-card exception-capsule materialize" style="grid-column:1 / -1;text-align:center;padding:30px">
-            <div class="t-title-md">Все спорные заявки разобраны</div>
-            <div class="t-caption" style="margin-top:6px">Оптический автопилот проводит входящий поток напрямую к Бухгалтеру и в 1С без очередей. Вбросьте новую заявку выше, чтобы проверить перехват!</div>
-          </div>`;
-      }
-      return list
-        .map(
-          (item, i) => `
-          <article class="glass-card glass-refractive exception-capsule materialize delay-${i + 1}" data-capsule-uid="${esc(item.uid)}">
-            <div style="display:flex;flex-direction:column;gap:11px">
-              <div class="exc-top">
-                <span class="exc-pill tone-${item.tone}">${esc(item.pillText)}</span>
-                <span class="t-micro">${esc(item.channel)} · ${esc(item.time)}</span>
-              </div>
-              <div class="t-title-md">${esc(item.sender)}</div>
-              <div class="xray-diff">
-                <div style="color:var(--ink-2)">«${esc(item.rawText)}»</div>
-                <div style="color:var(--sys-${item.tone === "critical" ? "red" : "amber"});font-weight:580">
-                  Рентген ИИ: ${esc(item.caughtText)}
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="glass-btn glass-btn-primary" style="flex:1" data-resolve-adm="${esc(item.uid)}">
-                ${esc(item.primaryLabel)}
-              </button>
-            </div>
-          </article>`
-        )
-        .join("");
+  function renderExceptionsHtml() {
+    const cards = collectExceptionPool();
+    if (cards.length === 0) {
+      return `
+        <div class="crystal-slab exception-crystal-slab materialize" style="grid-column:1 / -1;align-items:center;text-align:center;justify-content:center">
+          <div class="t-headline">Все перехваченные отклонения закрыты</div>
+          <div class="t-caption">Живой поток уходит напрямую в 1С без участия человека. Откройте тест WhatsApp внизу, чтобы вбросить новую заявку.</div>
+        </div>
+      `;
     }
 
-    // Accountant exceptions deck
-    const accList = buildAccountantExceptions();
-    if (accList.length === 0) {
-      return `
-        <div class="glass-card exception-capsule materialize" style="grid-column:1 / -1;text-align:center;padding:30px">
-          <div class="t-title-md">Банк, весы и НДС 22% полностью сведены</div>
-          <div class="t-caption" style="margin-top:6px">Ни одного зависшего платежа или расхождения с весами цеха — выгрузка в 1С идёт автоматически.</div>
-        </div>`;
-    }
-    return accList
+    return cards
       .map(
-        (item, i) => `
-        <article class="glass-card glass-refractive exception-capsule materialize delay-${i + 1}" data-capsule-uid="${esc(item.uid)}">
-          <div style="display:flex;flex-direction:column;gap:11px">
-            <div class="exc-top">
-              <span class="exc-pill tone-${item.tone}">${esc(item.pillText)}</span>
-              <span class="t-micro">${esc(item.sub)}</span>
+        (c) => `
+        <article class="crystal-slab exception-crystal-slab materialize" data-exc-slab="${esc(c.uid)}">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="slab-head">
+              <div class="slab-title-wrap">
+                <span class="glyph-chip tone-${esc(c.glyphTone)}">${glyph(c.glyphName)}</span>
+                <h3 class="t-headline">${esc(c.title)}</h3>
+              </div>
+              <button class="preset-chip" data-open-lens="${esc(c.uid)}" title="Посмотреть исходник и рентген ИИ">Рентген ›</button>
             </div>
-            <div class="t-title-md">${esc(item.title)}</div>
-            <div class="xray-diff">
-              <div style="color:var(--ink-2)">${esc(item.diffLeft)}</div>
-              <div style="color:var(--sys-green);font-weight:580">${esc(item.diffRight)}</div>
-            </div>
+            <p class="t-subhead" style="padding-left:36px">${esc(c.subtitle)}</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="glass-btn glass-btn-emerald" style="flex:1" data-resolve-acc="${esc(item.uid)}" data-kind="${esc(item.kind)}" data-pay-id="${item.payId || ""}" data-bonus="${item.unbilledRub || 18500}">
-              ${esc(item.primaryLabel)}
-            </button>
-            ${
-              item.bulkLabel
-                ? `<button class="glass-btn" data-bulk-pays="${esc(item.highConfIds.join(","))}">${esc(item.bulkLabel)}</button>`
-                : ""
-            }
-          </div>
-        </article>`
+
+          <button class="glass-btn crystal-key ${esc(c.btnClass)}" data-resolve-exc="${esc(c.uid)}">
+            ${esc(c.btnLabel)}
+          </button>
+        </article>
+      `
       )
       .join("");
   }
 
   container.innerHTML = `
-    <section class="glass-window workspace-window materialize">
-      <div class="window-header">
-        <div>
-          <div class="node-tag tag-flow">Узел 1 · Бестабличный ИИ-Конвейер операционки</div>
-          <h1 class="t-title-xl" style="margin-top:6px">Автопилот «Клиент → Админ → Бухгалтер → 1С»</h1>
+    <canvas id="livingRiverCanvas" class="living-river-canvas" aria-hidden="true"></canvas>
+
+    <div class="flow1a-stage crystal-tabletop">
+      <!-- UPPER LIVING FLUID RIVER & 3 GATHERED 3D WET-CRYSTAL BLOCKS -->
+      <div class="flow1a-river-zone" id="riverZone">
+        <!-- 3 Floating Source Pills (Left) -->
+        <div class="flow1a-sources">
+          <div class="source-crystal-pill" data-river-source="0">
+            <span>WhatsApp</span>
+            <span class="t-caption tabular">24 заявки</span>
+          </div>
+          <div class="source-crystal-pill" data-river-source="1">
+            <span>Почта и ЭДО</span>
+            <span class="t-caption tabular">15 писем</span>
+          </div>
+          <div class="source-crystal-pill" data-river-source="2">
+            <span>Банк</span>
+            <span class="t-caption tabular" style="color:var(--sys-cyan)">+7,11 млн ₽</span>
+          </div>
         </div>
 
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <div style="text-align:right">
-            <div class="t-micro">Проведено без людей сегодня</div>
-            <div class="t-title-md" style="margin-top:2px">
-              ${renderOdometerHtml(`${autoCount} заявок`, { boxed: true, id: "pipeAutoOdo" })}
-            </div>
+        <!-- Gathered Crystal Info Block 1: Admin AI -->
+        <div class="crystal-slab flow-checkpoint-slab ${roleId === "admin" ? "is-active-focus" : ""}" data-river-block="0" id="chkAdmin">
+          <div class="slab-head">
+            <span class="checkpoint-step-num">1.</span>
+            <span class="glyph-chip tone-cyan" title="Контроль шпули, ширины рулона и прайса гранулы">${glyph("rollCore")}</span>
           </div>
-          <div style="text-align:right">
-            <div class="t-micro">Перехвачено потерь за смену</div>
-            <div class="t-title-md" style="margin-top:2px;color:var(--sys-green)">
-              ${renderOdometerHtml(`+${fmtMoney(savedTodayRub)}`, { boxed: true, id: "pipeSavedOdo" })}
-            </div>
+          <div>
+            <h2 class="t-title-md">ИИ-Разбор Админа</h2>
+            <p class="t-caption" style="margin-top:5px">89% авто · 0,4 сек · ИНН, ТЗ и Прайс</p>
           </div>
+        </div>
+
+        <!-- Floating Mid-Stream Order Tags positioned dynamically in the open gap between Block 1 and Block 2 -->
+        <div class="midstream-tag" id="midTagTop">МегаПак · 4,8 т</div>
+        <div class="midstream-tag" id="midTagBot" style="animation-delay:-2.1s">СибСнаб · 1,24 млн ₽</div>
+
+        <!-- Gathered Crystal Info Block 2: Accountant AI -->
+        <div class="crystal-slab flow-checkpoint-slab ${roleId === "accountant" ? "is-active-focus" : ""}" data-river-block="1" id="chkAcc">
+          <div class="slab-head">
+            <span class="checkpoint-step-num">2.</span>
+            <span class="glyph-chip tone-emerald" title="Сверка банка, НДС 22% и тензовесов цеха">${glyph("bankVat")}</span>
+          </div>
+          <div>
+            <h2 class="t-title-md">Сверка Бухгалтера</h2>
+            <p class="t-caption" style="margin-top:5px">НДС 22% · Сцепка Банка и Весов 99%</p>
+          </div>
+        </div>
+
+        <!-- Gathered Crystal Info Block 3: Clean 1C Output + 3D Cylindrical Drum Odometer -->
+        <div class="crystal-slab flow-checkpoint-slab" data-river-block="2" id="chk1C" style="align-items:center;text-align:center">
+          <div class="slab-title-wrap">
+            <span class="glyph-chip tone-emerald">${glyph("erpSync")}</span>
+            <span class="t-subhead" style="color:var(--label-primary);font-weight:560">
+              Чистая выгрузка в 1С · <span id="flowAutoCount" class="tabular">${fmtInt(autoOrdersCount)}</span> заказ
+            </span>
+          </div>
+
+          <div class="t-hero-num" id="flowDrumWrap">
+            ${renderOdometerHtml(fmtMlnDrum(savedRubTotal), { drum: true, id: "flowSavedOdo" })}
+          </div>
+
+          <div class="t-micro">спасено за год · без ручного ввода</div>
         </div>
       </div>
 
-      <!-- Interactive 4-Station Optical Glass Relay Tube -->
-      <div class="pipeline-stage">
-        <div class="pipeline-canvas-wrap">
-          <canvas class="pipeline-canvas" id="opticalPipeCanvas"></canvas>
-          <div class="pipeline-nodes-row">
-            <div class="glass-card pipe-station ${activeFocus === "admin" ? "is-focused" : ""}" data-station="0">
-              <div class="station-ring ring-blue">1</div>
-              <div class="t-body" style="font-weight:620">WhatsApp и Почта</div>
-              <div class="t-micro">Голос · текст · реквизиты</div>
-            </div>
-
-            <div class="glass-card pipe-station ${activeFocus === "admin" ? "is-focused" : ""}" data-station="1">
-              <div class="station-ring ring-blue">89%</div>
-              <div class="t-body" style="font-weight:620">ИИ-Разбор Админа</div>
-              <div class="t-micro">ИНН · втулка · прайс гранулы</div>
-            </div>
-
-            <div class="glass-card pipe-station ${activeFocus === "accountant" ? "is-focused" : ""}" data-station="2">
-              <div class="station-ring ring-emerald">22%</div>
-              <div class="t-body" style="font-weight:620">Сверка Бухгалтера</div>
-              <div class="t-micro">Оплата · НДС · 3-и лица · весы</div>
-            </div>
-
-            <div class="glass-card pipe-station" data-station="3">
-              <div class="station-ring ring-emerald">1С</div>
-              <div class="t-body" style="font-weight:620">Готово в 1С и Цех</div>
-              <div class="t-micro">0,4 сек · без ручного ввода</div>
-            </div>
+      <!-- OPTIONAL LIVE WHATSAPP INJECTOR DRAWER -->
+      <div id="injectorMount" style="display:none">
+        <div class="injector-drawer materialize">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input
+              type="text"
+              id="liveInjectInput"
+              class="glass-input"
+              style="flex:1;min-width:260px"
+              value="${esc(LIVE_TEST_PRESETS[0].text)}"
+              placeholder="Вставьте сообщение клиента из WhatsApp — поток проверит шпулю, толщину и прайс..."
+            />
+            <button class="glass-btn glass-btn-primary" id="btnRunInject">Пустить в поток →</button>
           </div>
-        </div>
-
-        <!-- Live Message Injector -->
-        <div class="injector-bar">
-          <input
-            type="text"
-            id="liveInjectInput"
-            class="glass-input"
-            style="flex:1;min-width:250px"
-            placeholder="Вставьте любое сырое сообщение клиента из WhatsApp — посмотрите, как ИИ проведёт его по трубе..."
-            value="${esc(LIVE_TEST_PRESETS[0].text)}"
-          />
-          <button class="glass-btn glass-btn-primary" id="btnLaunchPacket">Запустить в конвейер</button>
-          <div class="injector-presets" style="width:100%;padding-top:4px">
-            <span class="t-micro" style="margin-right:4px">Быстрый тест потока:</span>
+          <div class="preset-row">
+            <span class="t-micro">Быстрые сценарии цеха:</span>
             ${LIVE_TEST_PRESETS.map(
-              (p, idx) => `<button class="preset-chip" data-preset-idx="${idx}">${esc(p.label)}</button>`
+              (p, idx) => `<button class="preset-chip" data-inject-preset="${idx}">${esc(p.label)}</button>`
             ).join("")}
           </div>
         </div>
       </div>
 
-      <!-- Z+1 Foreground Intercepted Exceptions Header + Focus Switch -->
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div>
-          <div class="t-title-md">Передний слой внимания — только то, что ИИ остановил для человека</div>
-          <div class="t-caption">Весь стандартный поток уже прошёл мимо вас напрямую в учётную систему</div>
-        </div>
-        <div class="glass-seg" id="pipeFocusSeg">
-          <button class="glass-seg-btn ${activeFocus === "admin" ? "is-active" : ""}" data-focus="admin">
-            Перехваты Админа (ТЗ и цена)
-          </button>
-          <button class="glass-seg-btn ${activeFocus === "accountant" ? "is-active" : ""}" data-focus="accountant">
-            Перехваты Бухгалтера (Банк, НДС, Весы)
-          </button>
-        </div>
+      <!-- BOTTOM ROW: 3 NEAT GATHERED 3D WET-CRYSTAL EXCEPTION SLABS -->
+      <div class="flow1a-exceptions-grid" id="flowExceptionsGrid">
+        ${renderExceptionsHtml()}
       </div>
 
-      <!-- Z+1 Floating Glass Capsules -->
-      <div class="exceptions-deck" id="exceptionsDeck">${renderDeckHtml()}</div>
-    </section>
+      <!-- CLEAN BOTTOM CONTROL DOCK (ЧЁТКО ВНИЗУ) -->
+      <footer class="ai-bottom-dock">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="t-micro">Фокус перехватов:</span>
+          <button class="preset-chip" data-stage-filter="all" style="background:rgba(255,255,255,0.16);color:#fff">Весь поток</button>
+          <button class="preset-chip" data-stage-filter="admin">1. Узел Админа</button>
+          <button class="preset-chip" data-stage-filter="accountant">2. Узел Бухгалтера</button>
+        </div>
+
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+          <button class="glass-btn" id="btnToggleInjector">
+            ⚡ Вбросить заявку из WhatsApp
+          </button>
+        </div>
+      </footer>
+    </div>
   `;
 
-  const canvas = container.querySelector("#opticalPipeCanvas");
-  const stationEls = container.querySelectorAll(".pipe-station");
-  pipelineCtrl = mountOpticalPipeline(canvas, stationEls);
+  const riverCanvas = container.querySelector("#livingRiverCanvas");
+  const excGrid = container.querySelector("#flowExceptionsGrid");
+  const drumWrap = container.querySelector("#flowDrumWrap");
+  const autoCountEl = container.querySelector("#flowAutoCount");
+  const chk1CEl = container.querySelector("#chk1C");
 
-  function refreshDeck() {
-    const deck = container.querySelector("#exceptionsDeck");
-    if (deck) deck.innerHTML = renderDeckHtml();
-    wireDeckButtons();
-    container.querySelectorAll("#pipeFocusSeg .glass-seg-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-focus") === activeFocus);
-    });
-    stationEls.forEach((st, idx) => {
-      const focused = (activeFocus === "admin" && (idx === 0 || idx === 1)) || (activeFocus === "accountant" && idx === 2);
-      st.classList.toggle("is-focused", focused);
-    });
-  }
+  const midTagTop = container.querySelector("#midTagTop");
+  const midTagBot = container.querySelector("#midTagBot");
+  const riverZoneEl = container.querySelector("#riverZone");
 
-  function bumpCounters(deltaAuto, deltaRub) {
-    autoCount += deltaAuto;
-    savedTodayRub += deltaRub;
-    updateOdometer(container.querySelector("#pipeAutoOdo"), `${autoCount} заявок`);
-    updateOdometer(container.querySelector("#pipeSavedOdo"), `+${fmtMoney(savedTodayRub)}`);
-  }
+  function measureAnchors() {
+    const srcEls = container.querySelectorAll("[data-river-source]");
+    const blkEls = container.querySelectorAll("[data-river-block]");
+    const excEls = container.querySelectorAll("[data-exc-slab]");
 
-  function wireDeckButtons() {
-    container.querySelectorAll("[data-resolve-adm]").forEach((btn) => {
-      btn.onclick = () => {
-        const uid = btn.getAttribute("data-resolve-adm");
-        const card = container.querySelector(`[data-capsule-uid="${uid}"]`);
-        if (card) card.classList.add("is-flying-out");
-
-        pipelineCtrl.injectPacket({
-          isClean: true,
-          stopStationIndex: 3,
-          onComplete: () => bumpCounters(1, 24000),
-        });
-
-        setTimeout(() => {
-          resolvedLocalIds.add(uid);
-          customInjectedExceptions = customInjectedExceptions.filter((x) => x.uid !== uid);
-          refreshDeck();
-          showToast("Уточнение отправлено клиенту — заявка передана Бухгалтеру", {
-            onUndo: () => {
-              resolvedLocalIds.delete(uid);
-              bumpCounters(-1, -24000);
-              refreshDeck();
-            },
-          });
-        }, 260);
-      };
+    const sources = Array.from(srcEls).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.right - 4, y: r.top + r.height * 0.5 };
     });
 
-    container.querySelectorAll("[data-resolve-acc]").forEach((btn) => {
-      btn.onclick = () => {
-        const uid = btn.getAttribute("data-resolve-acc");
-        const payId = Number(btn.getAttribute("data-pay-id") || 0);
-        const bonus = Number(btn.getAttribute("data-bonus") || 18500);
-        const card = container.querySelector(`[data-capsule-uid="${uid}"]`);
-        if (card) card.classList.add("is-flying-out");
-        if (payId) confirmPayment(payId);
+    const blkRects = Array.from(blkEls).map((el) => el.getBoundingClientRect());
+    const blocks = blkRects.map((r) => ({
+      cx: r.left + r.width * 0.5,
+      cy: r.top + r.height * 0.5,
+      w: r.width,
+      h: r.height,
+    }));
 
-        pipelineCtrl.injectPacket({
-          isClean: true,
-          stopStationIndex: 3,
-          onComplete: () => bumpCounters(1, bonus),
-        });
-
-        setTimeout(() => {
-          resolvedLocalIds.add(uid);
-          refreshDeck();
-          showToast("Сверка подтверждена — чистый документ выгружен в 1С", {
-            onUndo: () => {
-              resolvedLocalIds.delete(uid);
-              bumpCounters(-1, -bonus);
-              refreshDeck();
-            },
-          });
-        }, 260);
-      };
-    });
-
-    container.querySelectorAll("[data-bulk-pays]").forEach((btn) => {
-      btn.onclick = () => {
-        const ids = btn
-          .getAttribute("data-bulk-pays")
-          .split(",")
-          .map(Number)
-          .filter(Boolean);
-        confirmPaymentsBulk(ids);
-        pipelineCtrl.injectPacket({
-          isClean: true,
-          stopStationIndex: 3,
-          onComplete: () => bumpCounters(ids.length, 62000),
-        });
-        refreshDeck();
-        showToast(`Автоматом сцеплено и выгружено в 1С: ${fmtInt(ids.length)} платежей`);
-      };
-    });
-  }
-
-  // Station click switches focus smoothly
-  stationEls.forEach((st) => {
-    st.onclick = () => {
-      const idx = Number(st.getAttribute("data-station"));
-      activeFocus = idx === 2 ? "accountant" : "admin";
-      refreshDeck();
-    };
-  });
-
-  container.querySelectorAll("#pipeFocusSeg .glass-seg-btn").forEach((btn) => {
-    btn.onclick = () => {
-      activeFocus = btn.getAttribute("data-focus");
-      refreshDeck();
-    };
-  });
-
-  // Preset chips & Live Packet Launch!
-  const inputEl = container.querySelector("#liveInjectInput");
-  async function launchLiveMessage(rawText) {
-    const txt = String(rawText || "").trim();
-    if (!txt) return;
-    const parsed = await parseIntake(txt);
-    const isClean = parsed.status === "READY_FOR_1C";
-
-    if (isClean) {
-      pipelineCtrl.injectPacket({
-        isClean: true,
-        stopStationIndex: 3,
-        onComplete: () => {
-          addCreatedOrder({
-            client_name: parsed.client ? parsed.client.name : "Клиент из WhatsApp",
-            client_id: parsed.client ? parsed.client.client_id : 1,
-            sku_code: parsed.detected_sku || "STR-500-23",
-            sku_name: parsed.sku_name || humanSku(parsed.detected_sku || "STR-500-23"),
-            width_mm: parsed.extracted.width_mm || 500,
-            micron: parsed.extracted.micron || 23,
-            core_mm: parsed.extracted.core_mm || 76,
-            qty_kg: parsed.extracted.qty_kg || 2400,
-            amount_rub: parsed.extracted.est_amount_no_vat_rub || 412800,
-            raw_text: txt,
-          });
-          bumpCounters(1, 14500);
-          showToast(
-            `Чистая заявка (${parsed.client ? parsed.client.name : "Клиент"} · ${humanSku(parsed.detected_sku)}) за 0,4 сек прошла Админа и Бухгалтера → создана в 1С!`
-          );
-        },
-      });
-    } else {
-      activeFocus = "admin";
-      pipelineCtrl.injectPacket({
-        isClean: false,
-        stopStationIndex: 1,
-        onComplete: () => {
-          const reason = [...(parsed.blockers || []), ...(parsed.warnings || [])].join(" · ");
-          customInjectedExceptions.unshift({
-            uid: `custom-${Date.now()}`,
-            pillText: "Живой перехват ИИ",
-            tone: parsed.blockers && parsed.blockers.length ? "critical" : "warning",
-            sender: parsed.client ? parsed.client.name : "Входящий WhatsApp",
-            channel: "WhatsApp Live",
-            time: "только что",
-            rawText: txt,
-            caughtText: reason || "Обнаружено отклонение параметров от технологической матрицы цеха",
-            primaryLabel: "Отправить авто-уточнение клиенту →",
-          });
-          refreshDeck();
-          showToast("ИИ остановил бракованную заявку на узле разбора ТЗ и вывел на передний слой!");
-        },
-      });
+    // Keep mid-stream tags centered cleanly above/below the open gap between Block 1 and Block 2 (zero overlap!)
+    if (blkRects.length >= 2 && riverZoneEl && midTagTop && midTagBot) {
+      const zr = riverZoneEl.getBoundingClientRect();
+      const gapCenterX = (blkRects[0].right + blkRects[1].left) * 0.5 - zr.left;
+      const topY = blkRects[0].top - zr.top - 36;
+      const botY = blkRects[0].bottom - zr.top + 14;
+      midTagTop.style.left = `${(gapCenterX - midTagTop.offsetWidth * 0.5).toFixed(0)}px`;
+      midTagTop.style.top = `${topY.toFixed(0)}px`;
+      midTagBot.style.left = `${(gapCenterX - midTagBot.offsetWidth * 0.5).toFixed(0)}px`;
+      midTagBot.style.top = `${botY.toFixed(0)}px`;
     }
+
+    const exceptions = Array.from(excEls).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width * 0.5, y: r.top + 4 };
+    });
+
+    return { sources, blocks, exceptions };
   }
 
-  container.querySelector("#btnLaunchPacket").onclick = () => launchLiveMessage(inputEl.value);
-  inputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") launchLiveMessage(inputEl.value);
+  riverCtrl = mountLivingFluidRiver(riverCanvas, measureAnchors, {
+    onAmbient1C() {
+      chk1CEl.classList.remove("is-pulsing");
+      void chk1CEl.offsetWidth;
+      chk1CEl.classList.add("is-pulsing");
+    },
   });
 
-  container.querySelectorAll("[data-preset-idx]").forEach((chip) => {
+  function bindExceptionEvents() {
+    const currentCards = collectExceptionPool();
+
+    excGrid.querySelectorAll("[data-open-lens]").forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const uid = btn.getAttribute("data-open-lens");
+        const item = currentCards.find((x) => x.uid === uid);
+        if (item && openForensicModal) {
+          openForensicModal({
+            pill: item.title,
+            title: item.lensTitle,
+            raw: item.lensRaw,
+            diagnosis: item.lensDiagnosis,
+          });
+        }
+      };
+    });
+
+    excGrid.querySelectorAll("[data-resolve-exc]").forEach((btn) => {
+      btn.onclick = () => {
+        const uid = btn.getAttribute("data-resolve-exc");
+        const item = currentCards.find((x) => x.uid === uid);
+        if (!item) return;
+
+        const slabEl = excGrid.querySelector(`[data-exc-slab="${CSS.escape(uid)}"]`);
+        const r = slabEl ? slabEl.getBoundingClientRect() : btn.getBoundingClientRect();
+
+        if (item.msgId) setIntakeAction(item.msgId, "resolved");
+        if (item.payId) confirmPayment(item.payId);
+        resolvedUids.add(uid);
+
+        if (slabEl) slabEl.classList.add("is-flying-out");
+
+        riverCtrl.triggerResolveSurge({
+          fromX: r.left + r.width * 0.5,
+          fromY: r.top + 16,
+          onDone() {
+            autoOrdersCount += 1;
+            savedRubTotal += item.bonusRub || 35000;
+            if (autoCountEl) autoCountEl.textContent = fmtInt(autoOrdersCount);
+            updateOdometer(drumWrap, fmtMlnDrum(savedRubTotal));
+            chk1CEl.classList.remove("is-pulsing");
+            void chk1CEl.offsetWidth;
+            chk1CEl.classList.add("is-pulsing");
+          },
+        });
+
+        showToast(item.toastMsg, {
+          onUndo() {
+            resolvedUids.delete(uid);
+            autoOrdersCount = Math.max(41, autoOrdersCount - 1);
+            savedRubTotal = Math.max(6680000, savedRubTotal - (item.bonusRub || 35000));
+            if (autoCountEl) autoCountEl.textContent = fmtInt(autoOrdersCount);
+            updateOdometer(drumWrap, fmtMlnDrum(savedRubTotal));
+            excGrid.innerHTML = renderExceptionsHtml();
+            bindExceptionEvents();
+          },
+        });
+
+        setTimeout(() => {
+          excGrid.innerHTML = renderExceptionsHtml();
+          bindExceptionEvents();
+        }, 250);
+      };
+    });
+  }
+
+  function applyFilter(nextStage) {
+    filterStage = nextStage;
+    container.querySelectorAll("[data-stage-filter]").forEach((b) => {
+      const active = b.getAttribute("data-stage-filter") === filterStage;
+      b.style.background = active ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.07)";
+      b.style.color = active ? "#ffffff" : "var(--label-secondary)";
+    });
+    container.querySelector("#chkAdmin").classList.toggle("is-active-focus", filterStage === "admin");
+    container.querySelector("#chkAcc").classList.toggle("is-active-focus", filterStage === "accountant");
+    excGrid.innerHTML = renderExceptionsHtml();
+    bindExceptionEvents();
+  }
+
+  container.querySelectorAll("[data-stage-filter]").forEach((b) => {
+    b.onclick = () => applyFilter(b.getAttribute("data-stage-filter"));
+  });
+
+  container.querySelector("#chkAdmin").onclick = () =>
+    applyFilter(filterStage === "admin" ? "all" : "admin");
+  container.querySelector("#chkAcc").onclick = () =>
+    applyFilter(filterStage === "accountant" ? "all" : "accountant");
+
+  // Collapsible WhatsApp Live Injector
+  const injectorMount = container.querySelector("#injectorMount");
+  const injectInput = container.querySelector("#liveInjectInput");
+
+  container.querySelector("#btnToggleInjector").onclick = () => {
+    showInjector = !showInjector;
+    injectorMount.style.display = showInjector ? "block" : "none";
+    if (showInjector && injectInput) injectInput.focus();
+  };
+
+  container.querySelectorAll("[data-inject-preset]").forEach((chip) => {
     chip.onclick = () => {
-      const preset = LIVE_TEST_PRESETS[Number(chip.getAttribute("data-preset-idx"))];
-      if (preset) {
-        inputEl.value = preset.text;
-        launchLiveMessage(preset.text);
-      }
+      const idx = Number(chip.getAttribute("data-inject-preset")) || 0;
+      injectInput.value = LIVE_TEST_PRESETS[idx].text;
     };
   });
 
-  wireDeckButtons();
+  container.querySelector("#btnRunInject").onclick = async () => {
+    const raw = (injectInput.value || "").trim();
+    if (!raw) return;
+    const parsed = await parseIntake(raw);
+    const hasWarnings = (parsed.warnings && parsed.warnings.length > 0) || !parsed.can_auto_submit;
+
+    riverCtrl.injectPacket({
+      isClean: !hasWarnings,
+      onComplete() {
+        if (!hasWarnings) {
+          addCreatedOrder({
+            client_name: parsed.client_name || "Клиент из WhatsApp",
+            amount_rub: parsed.estimated_total_rub || 310000,
+          });
+          autoOrdersCount += 1;
+          savedRubTotal += 25000;
+          autoCountEl.textContent = fmtInt(autoOrdersCount);
+          updateOdometer(drumWrap, fmtMlnDrum(savedRubTotal));
+          chk1CEl.classList.remove("is-pulsing");
+          void chk1CEl.offsetWidth;
+          chk1CEl.classList.add("is-pulsing");
+          showToast(`Заявка «${parsed.client_name || "Клиент"}» прошла поток в 1С за 0,4 сек!`);
+        } else {
+          const warnText =
+            (parsed.warnings && parsed.warnings[0]) ||
+            "Неполная спецификация рулона или нестандартная шпуля — остановлено фильтром Админа";
+          customInjected.unshift({
+            uid: `custom-${Date.now()}`,
+            stage: "admin",
+            glyphName: "rollCore",
+            glyphTone: "coral",
+            title: `Перехват ТЗ · ${parsed.client_name || "Новый запрос"}`,
+            subtitle: warnText,
+            btnLabel: "Уточнить в WhatsApp",
+            btnClass: "crystal-key-amber",
+            bonusRub: 32000,
+            lensTitle: "Живой разбор вашей заявки ИИ-фильтром",
+            lensRaw: raw,
+            lensDiagnosis: warnText,
+            toastMsg: "Уточнение отправлено клиенту — брак не допущен в цех",
+          });
+          filterStage = "all";
+          excGrid.innerHTML = renderExceptionsHtml();
+          bindExceptionEvents();
+          showToast("ИИ перехватил ошибку в заявке и отвёл её в нижний хрустальный блок");
+        }
+      },
+    });
+  };
+
+  bindExceptionEvents();
 
   return () => {
-    if (pipelineCtrl) pipelineCtrl.destroy();
+    if (riverCtrl) riverCtrl.destroy();
   };
 }

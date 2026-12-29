@@ -1,8 +1,8 @@
-// FactoryCore v4 — Spatial Anti-CRM Root Controller
-// Строго 2 узла в зависимости от роли регистрации:
-// - Админ / Бухгалтер -> Узел 1: Живой Оптический ИИ-Конвейер (node_pipeline.js)
-// - Гендиректор / РОП / Главбух / Начпроизводства / Начсклада -> Узел 2: ИИ-Ассистент руководителя (node_copilot.js)
-// Мгновенное переключение световой среды: Spatial Daylight <-> Space Black Titanium
+// FactoryCore Spatial AI v5 — Root Spatial Controller
+// Строго 2 узла в зависимости от роли логина:
+// - Узел 1 (Администратор / Бухгалтер): Поток 1А — живой чуть хаотичный поток жидкости, собирающийся на 3 хрустальных блоках
+// - Узел 2 (Гендиректор / РОП / Главбух / Начпроизводства / Начсклада): Концепт Г-Pro 3 + чистый экран ИИ-Ассистента
+// Оба узла работают поверх пассивно-анимированного + реагирующего на мышь тёмно-графитового фона с деликатной пром-символикой.
 
 import {
   loadAllData,
@@ -13,87 +13,100 @@ import {
   sendTgDigest,
 } from "./data.js";
 import { fmtMoney, fmtInt, esc } from "./format.js";
-import { renderNodePipeline } from "./node_pipeline.js?v=6";
-import { renderNodeCopilot } from "./node_copilot.js?v=6";
+import { glyph } from "./icons.js?v=10";
+import { mountAmbientSpatialBackdrop } from "./visuals.js?v=10";
+import { renderNodePipeline } from "./node_pipeline.js?v=10";
+import { renderNodeCopilot } from "./node_copilot.js?v=10";
 
 const SPATIAL_ROLES = [
-  // УЗЕЛ 1: ИИ-Конвейер заявок и оплат
   {
     id: "admin",
     node: "pipeline",
     title: "Администратор приёма заявок",
+    shortTitle: "Админ",
     person: "Соколова Е.",
     firstMiddle: "Елена",
     initials: "ЕС",
-    hint: "WhatsApp / Почта → ИИ-проверка ТЗ и прайса → Бухгалтер",
+    glyph: "rollCore",
+    hint: "WhatsApp / Почта → ИИ-фильтр ТЗ, шпули и прайса → Бухгалтер",
   },
   {
     id: "accountant",
     node: "pipeline",
     title: "Бухгалтер первички и банка",
+    shortTitle: "Бухгалтер",
     person: "Белова О.",
     firstMiddle: "Ольга",
     initials: "ОБ",
-    hint: "Автосцепка выписок 3-х лиц · НДС 22% · Сверка весов → 1С",
+    glyph: "bankVat",
+    hint: "Автосцепка 3-х лиц · НДС 22% (425-ФЗ) · Тензовесы → 1С",
   },
-  // УЗЕЛ 2: Персональный ИИ-Ассистент руководителя
   {
     id: "director",
     node: "copilot",
     title: "Генеральный директор",
+    shortTitle: "Гендиректор",
     person: "Ершов А. П.",
     firstMiddle: "Андрей Павлович",
     initials: "АЕ",
-    hint: "Линза пульса прибыли · Река денег с клапанами ИИ · Решения",
+    glyph: "granuleMargin",
+    hint: "Маржа и демпинг · Стакан банка · Весы и Стоп-лист · Радар цеха",
   },
   {
     id: "sales",
     node: "copilot",
     title: "Руководитель отдела продаж",
+    shortTitle: "РОП",
     person: "Морозова А.",
     firstMiddle: "Анна",
     initials: "АМ",
-    hint: "Защита маржи от демпинга · Горящие чаты · Склейка дублей",
+    glyph: "granuleMargin",
+    hint: "Защита прайса гранулы · Горящие чаты >45 мин · Дубли ИНН",
   },
   {
     id: "chief_accountant",
     node: "copilot",
     title: "Главный бухгалтер",
+    shortTitle: "Главбух",
     person: "Орлова Т.",
     firstMiddle: "Татьяна",
     initials: "ТО",
-    hint: "Возврат НДС по УКД · Контроль 22% (425-ФЗ) · Весовой баланс",
+    glyph: "bankVat",
+    hint: "Вычеты НДС по УКД · Контроль 22% · Весовой баланс УПД",
   },
   {
     id: "production",
     node: "copilot",
     title: "Начальник производства",
+    shortTitle: "Нач. цеха",
     person: "Алексеев С.",
     firstMiddle: "Сергей",
     initials: "СА",
-    hint: "Брак Бригады 3 (10,3%) · Ночной энергобаланс кВт·ч · 6 линий",
+    glyph: "extruder",
+    hint: "6 линий экструзии · Брак Бригады 3 (10,3%) · Ночной кВт·ч/кг",
   },
   {
     id: "warehouse",
     node: "copilot",
     title: "Начальник склада",
+    shortTitle: "Нач. склада",
     person: "Фролов Д.",
     firstMiddle: "Дмитрий",
     initials: "ДФ",
-    hint: "Перехват ручного веса · Шлюз QR-маркировки · Влажность тары",
+    glyph: "qrRoll",
+    hint: "Блокировка ручного веса · Шлюз QR-рулонов · Влажность шпуль",
   },
 ];
 
-const LS_V4_SESSION = "fc_spatial_session_v4";
-const LS_V4_THEME = "fc_spatial_theme_v4";
+const LS_V5_SESSION = "fc_spatial_session_v4";
 
 let activeCleanup = null;
-let currentTheme = localStorage.getItem(LS_V4_THEME) || "daylight";
 let currentSession = readSession();
+let copilotScreenMode = "blocks";
 
 function readSession() {
   try {
-    const raw = localStorage.getItem(LS_V4_SESSION);
+    const raw = localStorage.getItem(LS_V5_SESSION);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return SPATIAL_ROLES.find((r) => r.id === parsed.roleId) || null;
@@ -105,8 +118,9 @@ function readSession() {
 function saveSession(roleId) {
   const role = SPATIAL_ROLES.find((r) => r.id === roleId) || SPATIAL_ROLES[2];
   currentSession = role;
+  copilotScreenMode = "blocks";
   try {
-    localStorage.setItem(LS_V4_SESSION, JSON.stringify({ roleId: role.id }));
+    localStorage.setItem(LS_V5_SESSION, JSON.stringify({ roleId: role.id }));
   } catch (_) {}
   return role;
 }
@@ -114,43 +128,38 @@ function saveSession(roleId) {
 function logoutSession() {
   currentSession = null;
   try {
-    localStorage.removeItem(LS_V4_SESSION);
+    localStorage.removeItem(LS_V5_SESSION);
   } catch (_) {}
 }
 
-function applyTheme(theme) {
-  currentTheme = theme === "titanium" ? "titanium" : "daylight";
-  document.documentElement.setAttribute("data-theme", currentTheme);
-  try {
-    localStorage.setItem(LS_V4_THEME, currentTheme);
-  } catch (_) {}
-}
-
-/* ==================== CURSOR SPECULAR SPOTLIGHT PHYSICS ==================== */
-document.addEventListener("pointermove", (e) => {
-  const card = e.target.closest(".glass-card, .glass-pill-dock");
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(0)}px`);
-  card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(0)}px`);
-});
+/* ==================== CURSOR SPECULAR CATCHLIGHT ON EVERY 3D CRYSTAL SLAB ==================== */
+document.addEventListener(
+  "pointermove",
+  (e) => {
+    const slab = e.target.closest(".crystal-slab");
+    if (!slab) return;
+    const r = slab.getBoundingClientRect();
+    slab.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(0)}px`);
+    slab.style.setProperty("--my", `${(e.clientY - r.top).toFixed(0)}px`);
+  },
+  { passive: true }
+);
 
 /* ==================== FLOATING GLASS TOAST WITH 5s UNDO ==================== */
 function showToast(message, { onUndo } = {}) {
   const stack = document.getElementById("toastStack");
   if (!stack) return;
   const el = document.createElement("div");
-  el.className = "glass-pill-dock glass-toast materialize";
+  el.className = "glass-toast materialize";
   el.innerHTML = `
     <span>${esc(message)}</span>
-    ${onUndo ? `<button class="glass-btn glass-btn-primary" style="padding:4px 11px;font-size:0.76rem">Отменить</button>` : ""}
+    ${onUndo ? `<button class="glass-btn glass-btn-primary" style="padding:4px 11px;min-height:26px;font-size:0.75rem">Отменить</button>` : ""}
   `;
   stack.appendChild(el);
 
   let undone = false;
   if (onUndo) {
-    const btn = el.querySelector("button");
-    btn.onclick = () => {
+    el.querySelector("button").onclick = () => {
       if (undone) return;
       undone = true;
       onUndo();
@@ -160,9 +169,40 @@ function showToast(message, { onUndo } = {}) {
   setTimeout(() => {
     if (el.parentNode) {
       el.classList.add("is-flying-out");
-      setTimeout(() => el.remove(), 290);
+      setTimeout(() => el.remove(), 260);
     }
   }, 5000);
+}
+
+/* ==================== OPTICAL FORENSIC / X-RAY LENS MODAL ==================== */
+function openForensicModal({ pill, title, raw, diagnosis }) {
+  const mount = document.getElementById("modalMount");
+  mount.innerHTML = `
+    <div class="modal-backdrop" id="modalBg">
+      <div class="modal-lens materialize" role="dialog">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div>
+            <span class="exc-pill tone-warning">${esc(pill)}</span>
+            <h2 class="t-title-md" style="margin-top:8px">${esc(title)}</h2>
+          </div>
+          <button class="glass-btn" id="btnCloseModal">Закрыть</button>
+        </div>
+        <div class="ai-metric-pill">
+          <div class="t-micro">Исходные данные (1С / WhatsApp / Весы)</div>
+          <div class="t-body" style="margin-top:4px;color:var(--label-secondary)">${esc(raw)}</div>
+        </div>
+        <div class="ai-metric-pill" style="border-left:2px solid var(--sys-cyan)">
+          <div class="t-micro">Заключение ИИ-ядра</div>
+          <div class="t-body" style="margin-top:4px">${esc(diagnosis)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  const close = () => (mount.innerHTML = "");
+  mount.querySelector("#btnCloseModal").onclick = close;
+  mount.querySelector("#modalBg").onclick = (e) => {
+    if (e.target.id === "modalBg") close();
+  };
 }
 
 /* ==================== OPTICAL ⌘K INSTANT LOOKUP LENS ==================== */
@@ -174,12 +214,9 @@ const EN_TO_RU_MAP = {
 
 function normalizeQuery(q) {
   const raw = String(q || "").toLowerCase().trim();
-  const swapped = raw
-    .split("")
-    .map((c) => EN_TO_RU_MAP[c] || c)
-    .join("");
+  const swapped = raw.split("").map((c) => EN_TO_RU_MAP[c] || c).join("");
   const clean = (s) => s.replace(/ё/g, "е").replace(/[«»"'\-\s]+/g, "");
-  return { raw, cleanRaw: clean(raw), cleanSwap: clean(swapped) };
+  return { cleanRaw: clean(raw), cleanSwap: clean(swapped) };
 }
 
 function openSearchLens() {
@@ -190,14 +227,14 @@ function openSearchLens() {
 
   mount.innerHTML = `
     <div class="modal-backdrop" id="modalBg">
-      <div class="glass-window modal-lens materialize" role="dialog" aria-label="Быстрый оптический поиск">
+      <div class="modal-lens materialize" role="dialog" aria-label="Быстрый поиск">
         <div style="display:flex;align-items:center;gap:10px">
           <input
             type="text"
             id="lensSearchInput"
             class="glass-input"
-            style="flex:1;font-size:1rem;padding:12px 16px"
-            placeholder="Мгновенно пробить клиента, ИНН или сумму (понимает раскладку cb,cyf, → СибСнаб)..."
+            style="flex:1;padding:11px 16px"
+            placeholder="Пробить клиента, ИНН или сумму платежа (понимает раскладку cb,cyf, → СибСнаб)..."
           />
           <button class="glass-btn" id="btnCloseModal">Закрыть</button>
         </div>
@@ -236,14 +273,12 @@ function openSearchLens() {
         (c) => `
         <div class="search-hit-item">
           <div>
-            <div style="font-weight:620">${esc(c.name)}</div>
-            <div class="t-micro">ИНН ${esc(c.inn || "—")} · ${esc(c.segment)} · Оборот ${fmtMoney(c.annual_revenue_rub || 0)}</div>
+            <div style="font-weight:600">${esc(c.name)}</div>
+            <div class="t-micro">ИНН ${esc(c.inn || "—")} · Оборот ${fmtMoney(c.annual_revenue_rub || 0)}</div>
           </div>
-          <div style="text-align:right">
-            <span class="exc-pill ${c.overdue_rub > 0 ? "tone-critical" : "tone-ok"}">
-              ${c.overdue_rub > 0 ? `Просрочка ${fmtMoney(c.overdue_rub)}` : "Без просрочки"}
-            </span>
-          </div>
+          <span class="exc-pill ${c.overdue_rub > 0 ? "tone-critical" : "tone-ok"}">
+            ${c.overdue_rub > 0 ? `Долг ${fmtMoney(c.overdue_rub)}` : "В лимите"}
+          </span>
         </div>`
       )
       .join("");
@@ -253,10 +288,10 @@ function openSearchLens() {
         (p) => `
         <div class="search-hit-item">
           <div>
-            <div style="font-weight:620">Платёж +${fmtMoney(p.amount_rub)} · ${esc(p.payer_name)}</div>
+            <div style="font-weight:600">Платёж +${fmtMoney(p.amount_rub)} · ${esc(p.payer_name)}</div>
             <div class="t-micro">${esc(p.matched_upd_code || "Автосверка")} · ${esc(p.match_reason_ru || "Банк сегодня")}</div>
           </div>
-          <span class="exc-pill tone-ok">Найдено по сумме</span>
+          <span class="exc-pill tone-ok">Банк</span>
         </div>`
       )
       .join("");
@@ -277,45 +312,6 @@ function openSearchLens() {
   };
 }
 
-/* ==================== CONTEXT INSPECTION LENS FOR DECISION ==================== */
-function openEntityLens(decision) {
-  const mount = document.getElementById("modalMount");
-  const d = decision.details || {};
-  mount.innerHTML = `
-    <div class="modal-backdrop" id="modalBg">
-      <div class="glass-window modal-lens materialize" role="dialog">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
-          <div>
-            <span class="exc-pill tone-critical">${esc(decision.title)}</span>
-            <h2 class="t-title-xl" style="margin-top:8px">${esc(decision.client_name || decision.entity_name)}</h2>
-          </div>
-          <button class="glass-btn" id="btnCloseModal">Закрыть</button>
-        </div>
-        <div class="t-body" style="color:var(--ink-2)">${esc(d.explanation || decision.reason_short)}</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-          <div class="glass-card" style="padding:14px">
-            <div class="t-micro">Текущий долг</div>
-            <div class="t-title-md" style="margin-top:4px">${fmtMoney(d.client_debt_rub || decision.amount_rub)}</div>
-          </div>
-          <div class="glass-card" style="padding:14px">
-            <div class="t-micro">Просрочено</div>
-            <div class="t-title-md" style="margin-top:4px;color:var(--sys-red)">${fmtMoney(d.client_overdue_rub || 0)} (${fmtInt(d.overdue_days || 0)} дн.)</div>
-          </div>
-          <div class="glass-card" style="padding:14px">
-            <div class="t-micro">Кредитный лимит</div>
-            <div class="t-title-md" style="margin-top:4px">${fmtMoney(d.credit_limit_rub || 0)}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  const close = () => (mount.innerHTML = "");
-  mount.querySelector("#btnCloseModal").onclick = close;
-  mount.querySelector("#modalBg").onclick = (e) => {
-    if (e.target.id === "modalBg") close();
-  };
-}
-
 /* ==================== LIVE TELEGRAM BRIDGE MODAL ==================== */
 function openTelegramModal() {
   const mount = document.getElementById("modalMount");
@@ -329,33 +325,36 @@ function openTelegramModal() {
 
   mount.innerHTML = `
     <div class="modal-backdrop" id="modalBg">
-      <div class="glass-window modal-lens materialize" role="dialog">
+      <div class="modal-lens materialize" role="dialog">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <div>
-            <div class="node-tag tag-ai">Связка с телефоном руководителя</div>
-            <h2 class="t-title-xl" style="margin-top:6px">Telegram-мост ИИ-Ассистента</h2>
+          <div class="slab-title-wrap">
+            <span class="glyph-chip tone-cyan">${glyph("telegram")}</span>
+            <div>
+              <div class="t-micro">Прямая связка с телефоном руководителя</div>
+              <h2 class="t-title-md">Telegram-мост ИИ-Ассистента</h2>
+            </div>
           </div>
           <button class="glass-btn" id="btnCloseModal">Закрыть</button>
         </div>
 
-        <div class="xray-diff" style="padding:14px 16px">
-          <div class="t-micro">Живой предпросмотр утренней пуш-сводки (${esc(currentSession ? currentSession.title : "Директор")})</div>
-          <div class="t-body" style="margin-top:4px;white-space:pre-line">ООО «УралПолимерПак» · ИИ-Автопилот
-• Поступило сегодня: ${fmtMoney(p.cash_rub)} (${fmtInt(p.cash_count)} плат.)
-• Конвейер заявок: 89% проведено без людей (0,4 сек)
+        <div class="ai-metric-pill">
+          <div class="t-micro">Предпросмотр сводки (${esc(currentSession ? currentSession.title : "Гендиректор")})</div>
+          <div class="t-body" style="margin-top:6px;white-space:pre-line;color:var(--label-secondary)">ООО «УралПолимерПак» · ИИ-Автопилот
+• Касса сегодня: +${fmtMoney(p.cash_rub)} (${fmtInt(p.cash_count)} плат.)
+• Поток заявок в 1С: 89% без людей (0,4 сек)
 • Защищённый резерв прибыли: +${fmtMoney(store.overview.roi.scenarios.realistic.annual_run_rate_rub)} / год</div>
         </div>
 
         <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
-          <input type="password" id="tgTokenIn" class="glass-input" placeholder="Токен от @BotFather (123456:AAF...)" value="${esc(cfg.bot_token || "")}" />
+          <input type="password" id="tgTokenIn" class="glass-input" placeholder="Токен @BotFather (123456:AAF...)" value="${esc(cfg.bot_token || "")}" />
           <input type="text" id="tgChatIn" class="glass-input" placeholder="Ваш Chat ID" value="${esc(cfg.chat_id || "")}" />
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="t-caption" id="tgModalStatus">Подключите токен, чтобы прислать реальное сообщение себе в Telegram</span>
+          <span class="t-caption" id="tgModalStatus">Подключите токен для отправки реального пуша в Telegram</span>
           <div style="display:flex;gap:8px">
             <button class="glass-btn" id="btnSaveTgCfg">Сохранить</button>
-            <button class="glass-btn glass-btn-primary" id="btnPushTgNow">Отправить в Telegram →</button>
+            <button class="glass-btn glass-btn-primary" id="btnPushTgNow">Отправить сейчас →</button>
           </div>
         </div>
       </div>
@@ -368,7 +367,7 @@ function openTelegramModal() {
       bot_token: mount.querySelector("#tgTokenIn").value,
       chat_id: mount.querySelector("#tgChatIn").value,
     });
-    statusEl.textContent = "Настройки Telegram сохранены!";
+    statusEl.textContent = "Настройки Telegram сохранены";
     showToast("Telegram-мост сохранён");
   };
 
@@ -389,56 +388,55 @@ function openTelegramModal() {
   };
 }
 
-/* ==================== RENDER SPATIAL LOGIN PORTAL ==================== */
-function renderPortal(appEl, { openSankeyPitch = false } = {}) {
+/* ==================== RENDER SPATIAL LOGIN PORTAL (STRICT 2-NODE SPLIT) ==================== */
+function renderPortal(appEl) {
   const flowRoles = SPATIAL_ROLES.filter((r) => r.node === "pipeline");
   const aiRoles = SPATIAL_ROLES.filter((r) => r.node === "copilot");
 
   appEl.innerHTML = `
-    <div class="portal-wrap">
-      <section class="glass-window portal-window materialize">
+    <div class="portal-wrap crystal-tabletop">
+      <section class="crystal-slab portal-window materialize">
         <div class="portal-head">
           <div style="display:flex;align-items:center;gap:14px">
-            <div class="brand-orb" style="width:42px;height:42px"></div>
+            <div class="brand-orb" style="width:38px;height:38px"></div>
             <div>
-              <div class="t-micro">Анти-CRM автопилот поверх 1С · ООО «УралПолимерПак»</div>
-              <h1 class="t-title-xl">Вход в пространственную систему FactoryCore AI</h1>
+              <div class="t-micro">ИИ-автопилот поверх 1С, банка и весов · ООО «УралПолимерПак»</div>
+              <h1 class="t-title-xl" style="margin-top:2px">FactoryCore Spatial AI</h1>
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:8px">
-            <button class="glass-btn" id="btnPortalTheme">
-              ${currentTheme === "daylight" ? "Тёмный титан" : "Дневной свет"}
-            </button>
-            <button class="glass-btn glass-btn-emerald" id="btnPortalPitch">
-              Река денег · +39,5 млн ₽
-            </button>
-          </div>
+          <button class="glass-btn crystal-key-sapphire" id="btnQuickSoloAi" style="padding:8px 16px">
+            ${glyph("aiSpark")}
+            <span>Чистый экран ИИ-Ассистента · +39,55 млн ₽</span>
+          </button>
         </div>
 
         <div class="portal-nodes-grid">
           <!-- NODE 1 -->
-          <div class="glass-card portal-node-box">
-            <span class="node-tag tag-flow">Узел 1 · Автоматизация операционки</span>
-            <div>
-              <div class="t-title-md">Живой ИИ-Конвейер заявок и оплат</div>
-              <div class="t-caption" style="margin-top:4px">
-                ИИ сам принимает заявки из чатов, сверяет ТЗ, прайс, НДС 22% и банк — людям всплывают только перехваченные ошибки.
+          <div class="portal-node-box">
+            <div class="slab-title-wrap">
+              <span class="glyph-chip tone-cyan">${glyph("rollCore")}</span>
+              <div>
+                <div class="t-micro">Узел 1 · Операционный поток без таблиц</div>
+                <h2 class="t-headline">Автопилот «Клиент → Админ → Бухгалтер → 1С»</h2>
               </div>
             </div>
+            <p class="t-caption">
+              Живой поток сам разбирает заявки из чатов, шпулю, прайс гранулы, НДС 22% и выписки банка — человеку выплывают только перехваченные сбои.
+            </p>
             <div class="role-launch-list">
               ${flowRoles
                 .map(
                   (r) => `
                 <button class="role-launch-btn" data-enter-role="${esc(r.id)}">
-                  <div style="display:flex;align-items:center;gap:12px">
-                    <div class="role-avatar-chip">${esc(r.initials)}</div>
+                  <div style="display:flex;align-items:center;gap:11px">
+                    <div class="role-avatar-chip">${glyph(r.glyph)}</div>
                     <div>
-                      <div style="font-weight:620;font-size:0.92rem">${esc(r.title)} · ${esc(r.person)}</div>
+                      <div class="t-body" style="font-weight:580">${esc(r.title)} · ${esc(r.person)}</div>
                       <div class="t-micro">${esc(r.hint)}</div>
                     </div>
                   </div>
-                  <span style="font-size:1.1rem;opacity:0.6">→</span>
+                  <span style="opacity:0.65">→</span>
                 </button>`
                 )
                 .join("")}
@@ -446,27 +444,30 @@ function renderPortal(appEl, { openSankeyPitch = false } = {}) {
           </div>
 
           <!-- NODE 2 -->
-          <div class="glass-card portal-node-box">
-            <span class="node-tag tag-ai">Узел 2 · ИИ-помощник руководства</span>
-            <div>
-              <div class="t-title-md">Пространственный ИИ-Ассистент по должности</div>
-              <div class="t-caption" style="margin-top:4px">
-                Никаких таблиц и 3000 разделов: интерактивные приборы цифр вашего отдела, живой диалог с базой завода и пуши в Telegram.
+          <div class="portal-node-box">
+            <div class="slab-title-wrap">
+              <span class="glyph-chip tone-amber">${glyph("extruder")}</span>
+              <div>
+                <div class="t-micro">Узел 2 · Персональный пульт и ИИ по должности</div>
+                <h2 class="t-headline">ИИ-Ассистент руководителя</h2>
               </div>
             </div>
+            <p class="t-caption">
+              Объёмные хрустальные приборы ключевых узлов вашего отдела, прямой диалог с базой из 342 761 записей и мгновенная отправка в Telegram.
+            </p>
             <div class="role-launch-list">
               ${aiRoles
                 .map(
                   (r) => `
                 <button class="role-launch-btn" data-enter-role="${esc(r.id)}">
-                  <div style="display:flex;align-items:center;gap:12px">
-                    <div class="role-avatar-chip">${esc(r.initials)}</div>
+                  <div style="display:flex;align-items:center;gap:11px">
+                    <div class="role-avatar-chip">${glyph(r.glyph)}</div>
                     <div>
-                      <div style="font-weight:620;font-size:0.92rem">${esc(r.title)} · ${esc(r.person)}</div>
+                      <div class="t-body" style="font-weight:580">${esc(r.title)} · ${esc(r.person)}</div>
                       <div class="t-micro">${esc(r.hint)}</div>
                     </div>
                   </div>
-                  <span style="font-size:1.1rem;opacity:0.6">→</span>
+                  <span style="opacity:0.65">→</span>
                 </button>`
                 )
                 .join("")}
@@ -475,10 +476,10 @@ function renderPortal(appEl, { openSankeyPitch = false } = {}) {
         </div>
 
         <form class="portal-quick-auth" id="portalQuickForm">
-          <div class="t-caption">Корпоративный вход по почте (в демо любой логин открывает купол Гендиректора):</div>
+          <span class="t-caption">Вход по корпоративной учётной записи (определяет узел автоматически):</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input type="email" class="glass-input" placeholder="a.ershov@uralpolimerpak.ru" value="a.ershov@uralpolimerpak.ru" />
-            <input type="password" class="glass-input" placeholder="Пароль" value="••••••••" style="width:130px" />
+            <input type="email" class="glass-input" value="a.ershov@uralpolimerpak.ru" aria-label="Корпоративная почта" />
+            <input type="password" class="glass-input" value="••••••••" style="width:120px" aria-label="Пароль" />
             <button type="submit" class="glass-btn glass-btn-primary">Войти</button>
           </div>
         </form>
@@ -486,14 +487,10 @@ function renderPortal(appEl, { openSankeyPitch = false } = {}) {
     </div>
   `;
 
-  appEl.querySelector("#btnPortalTheme").onclick = () => {
-    applyTheme(currentTheme === "daylight" ? "titanium" : "daylight");
-    renderApp();
-  };
-
-  appEl.querySelector("#btnPortalPitch").onclick = () => {
+  appEl.querySelector("#btnQuickSoloAi").onclick = () => {
     saveSession("director");
-    renderApp({ initialViewMode: "sankey" });
+    copilotScreenMode = "ai_solo";
+    renderApp({ initialViewMode: "ai_solo" });
   };
 
   appEl.querySelectorAll("[data-enter-role]").forEach((btn) => {
@@ -510,7 +507,7 @@ function renderPortal(appEl, { openSankeyPitch = false } = {}) {
   };
 }
 
-/* ==================== RENDER ACTIVE SPATIAL NODE (1 OR 2) ==================== */
+/* ==================== RENDER ACTIVE SPATIAL WORKSPACE (NODE 1 OR NODE 2) ==================== */
 function renderApp(extraOpts = {}) {
   if (activeCleanup) {
     activeCleanup();
@@ -524,58 +521,75 @@ function renderApp(extraOpts = {}) {
   }
 
   const isPipeline = currentSession.node === "pipeline";
+  if (extraOpts.initialViewMode) {
+    copilotScreenMode = extraOpts.initialViewMode;
+  }
 
   appEl.innerHTML = `
-    <!-- Floating visionOS Top Ornament Capsule (Zero Sidebar!) -->
-    <header class="glass-pill-dock top-ornament materialize">
+    <!-- DOCKED TOP OPTICAL HEADER (ЧЁТКО ВВЕРХУ) -->
+    <header class="top-chrome-bar materialize">
       <div class="brand-cluster">
         <div class="brand-orb"></div>
-        <div>
-          <div class="brand-title">УралПолимерПак · Spatial AI</div>
-        </div>
+        <div class="brand-title">УралПолимерПак · Spatial AI</div>
         <span class="live-pulse-badge">
           <span class="pulse-dot"></span>
-          ${isPipeline ? "Узел 1 · Автопилот 89%" : "Узел 2 · ИИ-Ассистент"}
+          ${isPipeline ? "Узел 1 · Живой поток 1С" : `Узел 2 · ${esc(currentSession.title)}`}
         </span>
       </div>
 
       <div class="ornament-actions">
-        <select id="liveRoleSelect" class="role-select-pill" aria-label="Сменить роль">
-          <optgroup label="Узел 1 — Автопилот заявок и оплат">
+        <div class="role-menu-wrap" id="roleMenuWrap">
+          <button class="glass-btn" id="btnRoleDropdown" aria-haspopup="listbox" aria-expanded="false">
+            <span>${esc(currentSession.shortTitle)} · ${esc(currentSession.person)}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="role-popover-menu materialize" id="rolePopoverMenu" style="display:none" role="listbox">
+            <div class="role-popover-group">Узел 1 — Живой поток Админ + Бухгалтер</div>
             ${SPATIAL_ROLES.filter((r) => r.node === "pipeline")
               .map(
-                (r) =>
-                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title.split(" ")[0])} · ${esc(r.person)}</option>`
+                (r) => `
+              <button class="role-popover-item ${r.id === currentSession.id ? "is-current" : ""}" data-pick-role="${esc(r.id)}">
+                <span>${esc(r.shortTitle)} · ${esc(r.person)}</span>
+                ${r.id === currentSession.id ? "<span>✓</span>" : ""}
+              </button>`
               )
               .join("")}
-          </optgroup>
-          <optgroup label="Узел 2 — ИИ-Ассистент руководителя">
+            <div class="role-popover-group" style="margin-top:4px">Узел 2 — ИИ-Ассистент руководителя</div>
             ${SPATIAL_ROLES.filter((r) => r.node === "copilot")
               .map(
-                (r) =>
-                  `<option value="${esc(r.id)}" ${r.id === currentSession.id ? "selected" : ""}>${esc(r.title)} · ${esc(r.person)}</option>`
+                (r) => `
+              <button class="role-popover-item ${r.id === currentSession.id ? "is-current" : ""}" data-pick-role="${esc(r.id)}">
+                <span>${esc(r.title)} · ${esc(r.person)}</span>
+                ${r.id === currentSession.id ? "<span>✓</span>" : ""}
+              </button>`
               )
               .join("")}
-          </optgroup>
-        </select>
+          </div>
+        </div>
 
-        <button class="glass-btn" id="btnOpenSearch" title="Мгновенно пробить клиента, ИНН или платёж (Ctrl+K)">
-          ⌘K Поиск
+        ${
+          !isPipeline
+            ? `<button class="glass-btn" id="btnHeaderAiToggle" title="Переключить между 4 блоками пульта и чистым экраном ИИ-Ассистента">
+                ${glyph("aiSpark")}
+                <span id="headerAiToggleLabel">${copilotScreenMode === "ai_solo" ? "4 блока" : "ИИ-Экран"}</span>
+              </button>`
+            : ""
+        }
+
+        <button class="glass-btn" id="btnOpenSearch" title="Мгновенный поиск по базе (Ctrl+K)">
+          ⌘K
         </button>
 
-        <button class="glass-btn" id="btnOpenTg">
-          Telegram
+        <button class="glass-btn" id="btnOpenTg" title="Отправить сводку в Telegram">
+          ${glyph("telegram")}
+          <span>Telegram</span>
         </button>
 
-        <button class="glass-btn" id="btnSwitchTheme" title="Переключить световую среду Liquid Glass">
-          ${currentTheme === "daylight" ? "Титан" : "Свет"}
-        </button>
-
-        <button class="glass-btn" id="btnResetDemo" title="Сбросить демо-состояние">
+        <button class="glass-btn" id="btnResetDemo" title="Сбросить демо-день">
           Сброс
         </button>
 
-        <button class="glass-btn" id="btnLogout" title="Вернуться на экран выбора узла">
+        <button class="glass-btn" id="btnLogout" title="Сменить узел входа">
           Выйти
         </button>
       </div>
@@ -584,20 +598,40 @@ function renderApp(extraOpts = {}) {
     <main id="nodeWorkspaceMount" class="spatial-workspace"></main>
   `;
 
-  appEl.querySelector("#liveRoleSelect").onchange = (e) => {
-    saveSession(e.target.value);
-    renderApp();
+  const btnRoleDrop = appEl.querySelector("#btnRoleDropdown");
+  const rolePop = appEl.querySelector("#rolePopoverMenu");
+  btnRoleDrop.onclick = (e) => {
+    e.stopPropagation();
+    const open = rolePop.style.display !== "none";
+    rolePop.style.display = open ? "none" : "flex";
+    btnRoleDrop.setAttribute("aria-expanded", String(!open));
   };
+  rolePop.querySelectorAll("[data-pick-role]").forEach((item) => {
+    item.onclick = () => {
+      saveSession(item.getAttribute("data-pick-role"));
+      renderApp();
+    };
+  });
+  const closeRoleMenu = (e) => {
+    if (rolePop && !e.target.closest("#roleMenuWrap")) {
+      rolePop.style.display = "none";
+    }
+  };
+  document.addEventListener("click", closeRoleMenu);
+
+  const btnHeaderAi = appEl.querySelector("#btnHeaderAiToggle");
+  if (btnHeaderAi) {
+    btnHeaderAi.onclick = () => {
+      copilotScreenMode = copilotScreenMode === "ai_solo" ? "blocks" : "ai_solo";
+      renderApp({ initialViewMode: copilotScreenMode });
+    };
+  }
 
   appEl.querySelector("#btnOpenSearch").onclick = openSearchLens;
   appEl.querySelector("#btnOpenTg").onclick = openTelegramModal;
-  appEl.querySelector("#btnSwitchTheme").onclick = () => {
-    applyTheme(currentTheme === "daylight" ? "titanium" : "daylight");
-    renderApp();
-  };
   appEl.querySelector("#btnResetDemo").onclick = () => {
     resetDemoDay();
-    showToast("Демо-состояние потока и решений сброшено");
+    showToast("Демо-день и перехваты сброшены");
     renderApp();
   };
   appEl.querySelector("#btnLogout").onclick = () => {
@@ -610,16 +644,26 @@ function renderApp(extraOpts = {}) {
     session: currentSession,
     showToast,
     openTelegramModal,
-    openEntityLens,
-    initialViewMode: extraOpts.initialViewMode,
+    openForensicModal,
+    initialViewMode: copilotScreenMode,
+    onScreenModeChange(nextMode) {
+      copilotScreenMode = nextMode;
+      const lbl = appEl.querySelector("#headerAiToggleLabel");
+      if (lbl) lbl.textContent = nextMode === "ai_solo" ? "4 блока" : "ИИ-Экран";
+    },
   };
 
-  activeCleanup = isPipeline
+  const innerCleanup = isPipeline
     ? renderNodePipeline(mountEl, ctx)
     : renderNodeCopilot(mountEl, ctx);
+
+  activeCleanup = () => {
+    document.removeEventListener("click", closeRoleMenu);
+    if (innerCleanup) innerCleanup();
+  };
 }
 
-/* ==================== GLOBAL KEYBOARD SHORTCUTS (⌘K / Esc) ==================== */
+/* ==================== GLOBAL KEYBOARD SHORTCUTS ==================== */
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -632,12 +676,12 @@ document.addEventListener("keydown", (e) => {
 
 /* ==================== BOOTSTRAP ==================== */
 async function boot() {
-  applyTheme(currentTheme);
+  mountAmbientSpatialBackdrop(document.getElementById("ambientStageCanvas"));
   const appEl = document.getElementById("app");
   appEl.innerHTML = `
     <div class="portal-wrap">
-      <div class="glass-pill-dock" style="padding:14px 24px;font-weight:560">
-        Запуск оптического ядра FactoryCore Spatial AI...
+      <div class="top-chrome-bar" style="padding:13px 24px">
+        Загрузка оптического ядра FactoryCore Spatial AI...
       </div>
     </div>
   `;
