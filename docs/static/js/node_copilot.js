@@ -300,10 +300,17 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
     const q = (qText || "").trim();
     if (!q) return;
     const res = await askQuestion(q);
+    let headline = cleanMarkdownText(res.headline || "Точный ответ по проверенной базе завода");
+    let answer = cleanMarkdownText(res.answer_markdown || res.answer || res.summary || "");
+    if (!answer && res.intent === "client_debt" && res.metrics) {
+      const m = res.metrics;
+      headline = `${m.client_name} · ИНН ${m.client_inn || "—"}`;
+      answer = `Общая задолженность: ${fmtMoney(m.debt_rub)} · Просрочено: ${fmtMoney(m.overdue_rub)} (${fmtInt(m.max_overdue_days)} дн.) · Неоплаченных УПД: ${fmtInt(m.unpaid_upds_cnt)} шт. · Лимит: ${fmtMoney(m.credit_limit_rub)}`;
+    }
     lastAiExchange = {
       question: q,
-      headline: cleanMarkdownText(res.headline || "Точный ответ по проверенной базе завода"),
-      answer: cleanMarkdownText(res.answer_markdown || res.answer || res.summary || ""),
+      headline,
+      answer,
     };
     screenMode = "ai_solo";
     if (onScreenModeChange) onScreenModeChange(screenMode);

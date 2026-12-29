@@ -37,31 +37,35 @@ TEMPLATE_PATH = BASE_DIR / "profiles" / "template_custom_plant.json"
 
 def _copy_web_static() -> None:
     """Рекурсивно копирует web/static/ в docs/ (и зеркалирует ассеты в docs/static/)."""
-    # 1. index.html -> docs/index.html (inject static mode meta so local static HTTP servers skip /api/* probes)
-    index_src = WEB_STATIC_DIR / "index.html"
-    if index_src.exists():
-        html = index_src.read_text(encoding="utf-8")
-        if 'name="fc-mode"' not in html and "name='fc-mode'" not in html:
-            meta_tag = '  <meta name="fc-mode" content="static" />\n'
-            html, n_sub = re.subn(
-                r"(<head\b[^>]*>\r?\n?)",
-                lambda m: m.group(1) + meta_tag,
-                html,
-                count=1,
-                flags=re.IGNORECASE,
-            )
-            if n_sub == 0 and "</head>" in html:
-                html = html.replace("</head>", f"{meta_tag}</head>", 1)
-        (DOCS_DIR / "index.html").write_text(html, encoding="utf-8")
+    # 1. HTML entrypoints (index.html, twin.html) -> docs/*.html with static mode meta
+    for html_name in ("index.html", "twin.html"):
+        html_src = WEB_STATIC_DIR / html_name
+        if html_src.exists():
+            html = html_src.read_text(encoding="utf-8")
+            if 'name="fc-mode"' not in html and "name='fc-mode'" not in html:
+                meta_tag = '  <meta name="fc-mode" content="static" />\n'
+                html, n_sub = re.subn(
+                    r"(<head\b[^>]*>\r?\n?)",
+                    lambda m: m.group(1) + meta_tag,
+                    html,
+                    count=1,
+                    flags=re.IGNORECASE,
+                )
+                if n_sub == 0 and "</head>" in html:
+                    html = html.replace("</head>", f"{meta_tag}</head>", 1)
+            (DOCS_DIR / html_name).write_text(html, encoding="utf-8")
+            (DOCS_DIR / "static" / html_name).write_text(html, encoding="utf-8")
 
-    # 2. Recursively copy subdirectories (css/, js/, js/components/, js/screens/, etc.) into docs/ AND docs/static/
+    # 2. Recursively copy subdirectories (css/, js/, assets/, etc.) into docs/ (and lightweight code into docs/static/)
     for item in WEB_STATIC_DIR.iterdir():
-        if item.name == "index.html":
+        if item.name in ("index.html", "twin.html"):
             continue
         if item.is_dir():
             shutil.copytree(item, DOCS_DIR / item.name, dirs_exist_ok=True)
-            shutil.copytree(item, DOCS_DIR / "static" / item.name, dirs_exist_ok=True)
+            if item.name != "assets":
+                shutil.copytree(item, DOCS_DIR / "static" / item.name, dirs_exist_ok=True)
         elif item.is_file():
+            shutil.copy2(item, DOCS_DIR / item.name)
             shutil.copy2(item, DOCS_DIR / "static" / item.name)
 
 

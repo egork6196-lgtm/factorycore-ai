@@ -402,6 +402,9 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
       </span>
     </div>
     <div class="ornament-actions">
+      <a class="glass-btn" href="./twin.html" style="text-decoration:none;border-color:rgba(92,225,255,0.38)">
+        <span>Концепт 2: 3D-Завод ↗</span>
+      </a>
       <button class="glass-btn glass-btn-primary" id="btnPortalSoloAi">
         ${glyph("aiSpark")}
         <span>Чистый экран ИИ · +39,55 млн ₽</span>
@@ -538,6 +541,9 @@ function renderApp(extraOpts = {}) {
     </div>
 
     <div class="ornament-actions">
+      <a class="glass-btn" href="./twin.html" style="text-decoration:none;border-color:rgba(92,225,255,0.38)">
+        <span>Концепт 2: 3D-Завод ↗</span>
+      </a>
       <div class="role-menu-wrap" id="roleMenuWrap">
         <button class="glass-btn" id="btnRoleDropdown" aria-haspopup="listbox" aria-expanded="false">
           <span>${esc(currentSession.shortTitle)} · ${esc(currentSession.person)}</span>

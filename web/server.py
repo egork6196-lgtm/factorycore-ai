@@ -90,8 +90,15 @@ class TelegramDigestReq(BaseModel):
 
 
 @app.get("/")
+@app.get("/index.html")
 async def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/twin")
+@app.get("/twin.html")
+async def twin_page():
+    return FileResponse(STATIC_DIR / "twin.html")
 
 
 @app.get("/api/overview")
