@@ -16,10 +16,10 @@ import {
 import { fmtMoney, fmtInt, esc } from "./format.js";
 import { glyph } from "./icons.js?v=12";
 import { mountAmbientSpatialBackdrop } from "./visuals.js?v=12";
-import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=12";
+import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=14";
 import { mountStageFxOverlay } from "./stage_fx.js?v=12";
-import { renderNodePipeline } from "./node_pipeline.js?v=12";
-import { renderNodeCopilot } from "./node_copilot.js?v=12";
+import { renderNodePipeline } from "./node_pipeline.js?v=15";
+import { renderNodeCopilot } from "./node_copilot.js?v=15";
 
 const PLATE_URLS = {
   portal: "./assets/plate_portal.jpg?v=12",
@@ -316,7 +316,7 @@ function openTelegramModal() {
 • Защищённый резерв прибыли: +${fmtMoney(store.overview.roi.scenarios.realistic.annual_run_rate_rub)} / год</div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+        <div class="tg-input-grid">
           <input type="password" id="tgTokenIn" class="glass-input" placeholder="Токен @BotFather (123456:AAF...)" value="${esc(cfg.bot_token || "")}" />
           <input type="text" id="tgChatIn" class="glass-input" placeholder="Ваш Chat ID" value="${esc(cfg.chat_id || "")}" />
         </div>
@@ -369,8 +369,10 @@ function ensureShellMounted() {
 
     <main class="rt-stage-slot">
       <div id="rtStageFrame" class="rt-stage-frame">
-        <canvas id="rtWebglCanvas" class="rt-webgl-canvas"></canvas>
-        <canvas id="rtFxCanvas" class="rt-fx-canvas" aria-hidden="true"></canvas>
+        <div id="rtVisualViewport" class="rt-visual-viewport">
+          <canvas id="rtWebglCanvas" class="rt-webgl-canvas"></canvas>
+          <canvas id="rtFxCanvas" class="rt-fx-canvas" aria-hidden="true"></canvas>
+        </div>
         <div id="rtDomLayer" class="rt-dom-layer"></div>
       </div>
     </main>
@@ -380,6 +382,18 @@ function ensureShellMounted() {
 
   webglStage = mountRaytracedWebGLStage(appEl.querySelector("#rtWebglCanvas"), PLATE_URLS);
   stageFx = mountStageFxOverlay(appEl.querySelector("#rtFxCanvas"));
+
+  const updateMobSlabSpecular = (e) => {
+    document.querySelectorAll(".c1-mob-slab").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        el.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+        el.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+      }
+    });
+  };
+  window.addEventListener("pointermove", updateMobSlabSpecular, { passive: true });
+  window.addEventListener("pointerdown", updateMobSlabSpecular, { passive: true });
 }
 
 /* ==================== 2-NODE LOGIN PORTAL ON RAY-TRACED 3D CRYSTAL PLATE ==================== */
@@ -414,7 +428,7 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
 
   domLayer.innerHTML = `
     <!-- LEFT RAY-TRACED 3D CRYSTAL SLAB: NODE 1 -->
-    <div class="rt-pin materialize" style="left:12.6%;top:25.4%;width:31.4%;height:37.4%;display:flex;flex-direction:column;justify-content:space-between">
+    <div class="rt-pin c1-mob-slab materialize" style="left:12.6%;top:25.4%;width:31.4%;height:37.4%;display:flex;flex-direction:column;justify-content:space-between">
       <div>
         <div class="cqw-micro" style="color:var(--sys-cyan)">Узел 1 · Автоматизация операционки</div>
         <div class="cqw-title" style="margin-top:0.25cqw">Живой Поток «Клиент → Админ → Бухгалтер → 1С»</div>
@@ -443,7 +457,7 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
     </div>
 
     <!-- RIGHT RAY-TRACED 3D CRYSTAL SLAB: NODE 2 -->
-    <div class="rt-pin materialize" style="left:56.0%;top:25.4%;width:31.4%;height:37.4%;display:flex;flex-direction:column;justify-content:space-between">
+    <div class="rt-pin c1-mob-slab tone-amber materialize" style="left:56.0%;top:25.4%;width:31.4%;height:37.4%;display:flex;flex-direction:column;justify-content:space-between">
       <div>
         <div class="cqw-micro" style="color:var(--sys-amber)">Узел 2 · Персональный пульт по должности</div>
         <div class="cqw-title" style="margin-top:0.25cqw">ИИ-Ассистент руководителя</div>
@@ -471,7 +485,7 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
     </div>
 
     <!-- BOTTOM RAY-TRACED 3D CRYSTAL AUTH BAR (x: 30.8%..69.2%, y: 78.6%..86.0%) -->
-    <form id="portalAuthForm" class="rt-pin rt-trough-form" style="left:31.0%;top:78.8%;width:38.0%;height:7.0%">
+    <form id="portalAuthForm" class="rt-pin rt-trough-form c1-mob-slab c1-mob-trough" style="left:31.0%;top:78.8%;width:38.0%;height:7.0%">
       <input
         type="email"
         class="rt-trough-input"
@@ -513,6 +527,10 @@ function renderApp(extraOpts = {}) {
   }
 
   ensureShellMounted();
+  if (window.innerWidth <= 920) {
+    const slot = document.querySelector(".rt-stage-slot");
+    if (slot) slot.scrollTop = 0;
+  }
 
   const topSlot = document.getElementById("topChromeSlot");
   const stageFrameEl = document.getElementById("rtStageFrame");
@@ -585,7 +603,7 @@ function renderApp(extraOpts = {}) {
       <button class="glass-btn" id="btnOpenSearch" title="Мгновенный поиск (Ctrl+K)">⌘K</button>
       <button class="glass-btn" id="btnOpenTg">
         ${glyph("telegram")}
-        <span>Telegram</span>
+        <span class="hide-xs-label">Telegram</span>
       </button>
       <button class="glass-btn" id="btnResetDemo">Сброс</button>
       <button class="glass-btn" id="btnLogout">Выйти</button>

@@ -5,6 +5,26 @@
    - AR optical tethers, standing sloshing liquid beaker, rolling 3D crystal drums, iridescent AI lens
    ============================================================================ */
 
+/* Desktop 16:9 visual viewport wrapper (transparent pass-through on > 920px, framed 16:9 card on mobile) */
+.twin-visual-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.twin-mobile-pins {
+  display: none;
+}
+
+.twin-dock-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 /* Seamless 16:9 flight video layer directly above WebGL2 canvas and below Liquid Glass DOM */
 .twin-flight-video {
   position: absolute;
@@ -515,4 +535,349 @@
   width: 100%;
   height: 3.4cqw;
   display: block;
+}
+
+/* ============================================================================
+   MOBILE & TABLET PORTRAIT ADAPTATION (<= 920px) — iOS 26 VOLUMETRIC WET LIQUID GLASS
+   - Preserves 100% of desktop (> 920px) untouched
+   - Splits 16:9 live 3D WebGL2 + 4K FPV Flight Viewport from scrollable Wet Liquid Glass Card Stack
+   ============================================================================ */
+
+@media (max-width: 920px) {
+  #twinStageFrame {
+    width: 100% !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .twin-visual-viewport {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    flex-shrink: 0;
+    pointer-events: auto;
+    background: #0b1018;
+    box-shadow:
+      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.45),
+      0 0 0 0.5px rgba(255, 255, 255, 0.16),
+      0 14px 32px rgba(0, 0, 0, 0.62);
+  }
+
+  .twin-ar-svg {
+    display: none;
+  }
+
+  .twin-mobile-pins {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .twin-mobile-pins.is-flying {
+    opacity: 0;
+  }
+
+  .mob-pin-btn {
+    pointer-events: auto;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px 3px 4px;
+    min-height: 26px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    color: #f8fafc;
+    font-size: 0.68rem;
+    font-weight: 640;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    background: linear-gradient(155deg, rgba(28, 44, 68, 0.72) 0%, rgba(10, 16, 28, 0.82) 100%);
+    -webkit-backdrop-filter: blur(12px) saturate(190%);
+    backdrop-filter: blur(12px) saturate(190%);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
+      0 0 0 1px rgba(92, 225, 255, 0.42),
+      0 6px 16px rgba(0, 0, 0, 0.65);
+    transition: transform 160ms var(--ease-spring), box-shadow 160ms ease;
+  }
+
+  .mob-pin-btn:active {
+    transform: translate(-50%, -50%) scale(0.93);
+  }
+
+  .mob-pin-btn.is-compact {
+    padding: 3px;
+    min-height: 24px;
+  }
+
+  .mob-pin-btn.is-selected {
+    background: linear-gradient(155deg, rgba(56, 189, 248, 0.78) 0%, rgba(37, 99, 235, 0.82) 100%);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+      0 0 0 1.5px rgba(255, 255, 255, 0.8),
+      0 0 16px rgba(92, 225, 255, 0.65);
+  }
+
+  .mob-pin-btn.is-alert {
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 251, 235, 0.85),
+      0 0 0 1px rgba(251, 191, 36, 0.78),
+      0 6px 16px rgba(0, 0, 0, 0.68),
+      0 0 14px rgba(251, 191, 36, 0.35);
+  }
+
+  .mob-pin-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background: rgba(92, 225, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .mob-pin-btn.is-alert .mob-pin-num {
+    background: rgba(251, 191, 36, 0.42);
+    color: #fef3c7;
+  }
+
+  .mob-ar-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #5ce1ff;
+    box-shadow: 0 0 0 4px rgba(92, 225, 255, 0.26), 0 0 12px #5ce1ff;
+  }
+
+  .mob-ar-dot.is-emerald {
+    background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.26), 0 0 12px #4ade80;
+  }
+
+  .mob-ar-dot.is-amber {
+    background: #fcd34d;
+    box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.28), 0 0 12px #fcd34d;
+  }
+
+  /* Scrollable Volumetric Wet Liquid Glass Card Stack below the 16:9 3D Viewport */
+  #twinDomLayer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #twinDomLayer .wet-slab,
+  #twinDomLayer .twin-beacon {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    transform: none !important;
+    animation: appleMaterialize 240ms var(--ease-spring) both;
+    border-radius: 20px;
+    padding: 13px 15px;
+    gap: 9px !important;
+  }
+
+  #twinDomLayer .twin-beacon {
+    display: flex;
+    flex-direction: column;
+    gap: 5px !important;
+  }
+
+  #twinDomLayer .twin-beacon:hover {
+    transform: none !important;
+  }
+
+  #twinDomLayer .twin-beacon:active {
+    transform: scale(0.985) !important;
+  }
+
+  /* Optical iOS Typography & Tactile Sizing Overrides (eliminates microscopic cqw on 360-390px screens!) */
+  #twinDomLayer .cqw-hero {
+    font-size: 1.38rem !important;
+  }
+
+  #twinDomLayer .cqw-title {
+    font-size: 1.04rem !important;
+    line-height: 1.22;
+  }
+
+  #twinDomLayer .cqw-headline {
+    font-size: 0.91rem !important;
+    line-height: 1.26;
+  }
+
+  #twinDomLayer .cqw-sub {
+    font-size: 0.83rem !important;
+    line-height: 1.34;
+  }
+
+  #twinDomLayer .cqw-micro {
+    font-size: 0.74rem !important;
+    line-height: 1.28;
+  }
+
+  #twinDomLayer [style*="font-size:1.32cqw"],
+  #twinDomLayer [style*="font-size:1.34cqw"],
+  #twinDomLayer [style*="font-size:1.36cqw"],
+  #twinDomLayer [style*="font-size:1.56cqw"] {
+    font-size: 1.32rem !important;
+  }
+
+  .beacon-num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.76rem;
+  }
+
+  .beacon-fly-pill {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .wet-well {
+    border-radius: 14px;
+    padding: 10px 12px !important;
+    gap: 6px !important;
+  }
+
+  .twin-grid-3 {
+    gap: 7px !important;
+    margin-top: 8px !important;
+  }
+
+  .wet-action-btn {
+    min-height: 38px;
+    padding: 7px 14px !important;
+    font-size: 0.82rem !important;
+    gap: 6px;
+  }
+
+  .wet-action-btn.subtle {
+    min-height: 30px;
+    padding: 4px 10px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .ext-line-chip {
+    min-height: 33px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 0.77rem;
+  }
+
+  .wet-cylinder {
+    width: 56px;
+    height: 88px;
+    border-radius: 28px / 10px;
+  }
+
+  .wet-cylinder-liquid {
+    border-radius: 0 0 24px 24px / 0 0 8px 8px;
+  }
+
+  .wet-cylinder-liquid::before {
+    top: -4px;
+    height: 8px;
+  }
+
+  .twin-wave-canvas,
+  .twin-mini-river {
+    height: 46px;
+  }
+
+  .twin-qr-icon-box {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+  }
+
+  #dirAiAnswerBox {
+    max-height: 210px !important;
+  }
+
+  #twinDomLayer input.glass-input {
+    font-size: 16px !important;
+    padding: 8px 13px !important;
+    min-height: 40px;
+  }
+
+  /* Swipeable Single-Row iOS Liquid Glass Bottom Campus Dock */
+  .twin-campus-dock {
+    width: 100%;
+    min-height: 46px;
+    padding: 5px 8px;
+    border-radius: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .twin-campus-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .twin-dock-track {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .twin-dock-hint {
+    display: none;
+  }
+
+  .twin-dock-pill {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .twin-grid-3 .wet-well {
+    padding: 8px 8px !important;
+  }
+  #twinDomLayer .twin-grid-3 .cqw-headline {
+    font-size: 0.81rem !important;
+  }
+  #twinDomLayer .twin-grid-3 .cqw-micro {
+    font-size: 0.68rem !important;
+  }
+  .mob-pin-lbl {
+    font-size: 0.63rem;
+  }
 }

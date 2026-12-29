@@ -35,7 +35,7 @@ import {
   renderOdometerHtml,
   updateOdometer,
 } from "./visuals.js?v=12";
-import { mountTwinStageEngine } from "./twin_webgl.js?v=2";
+import { mountTwinStageEngine } from "./twin_webgl.js?v=4";
 
 const PLATE_URLS = {
   0: "./assets/twin/k0.jpg?v=2",
@@ -296,7 +296,7 @@ function openTelegramModal() {
 • Защищённый резерв прибыли ИИ: +${fmtMoney(scReal.annual_run_rate_rub)} / год</div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+        <div class="tg-input-grid">
           <input type="password" id="tgTokenIn" class="glass-input" placeholder="Токен @BotFather (123456:AAF...)" value="${esc(cfg.bot_token || "")}" />
           <input type="text" id="tgChatIn" class="glass-input" placeholder="Ваш Chat ID" value="${esc(cfg.chat_id || "")}" />
         </div>
@@ -444,9 +444,12 @@ function ensureTwinShell() {
 
     <main class="rt-stage-slot">
       <div id="twinStageFrame" class="rt-stage-frame">
-        <canvas id="twinWebglCanvas" class="rt-webgl-canvas"></canvas>
-        <video id="twinFlightVideo" class="twin-flight-video" muted playsinline preload="auto"></video>
-        <svg id="twinArSvg" class="twin-ar-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="twinVisualViewport" class="twin-visual-viewport">
+          <canvas id="twinWebglCanvas" class="rt-webgl-canvas"></canvas>
+          <video id="twinFlightVideo" class="twin-flight-video" muted playsinline preload="auto"></video>
+          <svg id="twinArSvg" class="twin-ar-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="twinMobilePins" class="twin-mobile-pins"></div>
+        </div>
         <div id="twinDomLayer" class="rt-dom-layer"></div>
       </div>
     </main>
@@ -461,25 +464,50 @@ function ensureTwinShell() {
     videoUrls: VIDEO_URLS,
   });
 
-  // Live 60fps cursor-following specular spotlight across every volumetric Wet Liquid Glass slab & beacon!
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      document.querySelectorAll(".wet-slab, .twin-beacon").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          el.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
-          el.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
-        }
-      });
-    },
-    { passive: true }
+  // Live 60fps cursor & touch-following specular spotlight across every volumetric Wet Liquid Glass slab & beacon!
+  const updateWetSpecular = (e) => {
+    document.querySelectorAll(".wet-slab, .twin-beacon").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        el.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+        el.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+      }
+    });
+  };
+  window.addEventListener("pointermove", updateWetSpecular, { passive: true });
+  window.addEventListener("pointerdown", updateWetSpecular, { passive: true });
+}
+
+function scrollStageTopOnMobile() {
+  if (window.innerWidth <= 920) {
+    const slot = document.querySelector(".rt-stage-slot");
+    if (slot && slot.scrollTop > 6) {
+      slot.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+}
+
+function setMobilePinsHtml(html = "") {
+  const pinsEl = document.getElementById("twinMobilePins");
+  if (pinsEl) pinsEl.innerHTML = html;
+}
+
+function renderMobileAnchorDots(points = []) {
+  setMobilePinsHtml(
+    points
+      .map((p) => {
+        const tone = p.amber ? "is-amber" : p.emerald ? "is-emerald" : "is-cyan";
+        return `<span class="mob-ar-dot ${tone}" style="left:${p.ax}%;top:${p.ay}%"></span>`;
+      })
+      .join("")
   );
 }
 
 async function navigateToZone(targetZone, { clientX, clientY } = {}) {
   const dest = Number(targetZone);
   if (isFlying || dest === activeZone) return;
+
+  scrollStageTopOnMobile();
 
   if (clientX !== undefined && stageEngine) {
     stageEngine.triggerShockwave(clientX, clientY, dest === 3 || dest === 4 ? [1.0, 0.75, 0.25] : [0.36, 0.88, 1.0]);
@@ -492,8 +520,10 @@ async function navigateToZone(targetZone, { clientX, clientY } = {}) {
   }
 
   const domLayer = document.getElementById("twinDomLayer");
+  const pinsLayer = document.getElementById("twinMobilePins");
   const arSvg = document.getElementById("twinArSvg");
   if (domLayer) domLayer.classList.add("is-flying");
+  if (pinsLayer) pinsLayer.classList.add("is-flying");
   if (arSvg) arSvg.innerHTML = "";
 
   // Update dock & top bar immediately to show destination
@@ -506,6 +536,7 @@ async function navigateToZone(targetZone, { clientX, clientY } = {}) {
 
   isFlying = false;
   if (domLayer) domLayer.classList.remove("is-flying");
+  if (pinsLayer) pinsLayer.classList.remove("is-flying");
   renderZoneOverlay();
 }
 
@@ -555,7 +586,7 @@ function renderTopBar() {
       </div>
 
       <button class="glass-btn" id="btnTwinSearch" title="Поиск (Ctrl+K)">⌘K</button>
-      <button class="glass-btn" id="btnTwinTg">${glyph("telegram")}<span>Telegram</span></button>
+      <button class="glass-btn" id="btnTwinTg">${glyph("telegram")}<span class="hide-xs-label">Telegram</span></button>
       <button class="glass-btn" id="btnTwinReset">Сброс</button>
     </div>
   `;
@@ -602,7 +633,7 @@ function renderBottomCampusDock() {
 
   slot.innerHTML = `
     <div class="twin-campus-dock">
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div class="twin-dock-track">
         ${TWIN_ZONES.map(
           (z) => `
           <button
@@ -615,7 +646,7 @@ function renderBottomCampusDock() {
         ).join("")}
       </div>
 
-      <div class="t-micro" style="padding-right:6px;white-space:nowrap;color:var(--label-secondary)">
+      <div class="t-micro twin-dock-hint" style="padding-right:6px;white-space:nowrap;color:var(--label-secondary)">
         ${
           activeZone === 0
             ? "Нажмите на любой корпус завода для бесшовного 3D-влёта через разрез крыши"
@@ -631,6 +662,13 @@ function renderBottomCampusDock() {
       navigateToZone(z, { clientX: ev.clientX, clientY: ev.clientY });
     };
   });
+
+  if (window.innerWidth <= 920) {
+    const curBtn = slot.querySelector(".twin-dock-pill.is-current");
+    if (curBtn) {
+      curBtn.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+  }
 }
 
 /* ==================== AR TETHER SVG HELPER ==================== */
@@ -742,6 +780,34 @@ function renderMasterplanZone(domLayer) {
     }))
   );
 
+  const SHORT_PIN_LABELS = { 1: "Админ", 2: "Бух", 3: "Цех", 4: "Весы", 5: "ИИ" };
+  setMobilePinsHtml(
+    cards
+      .map(
+        (c) => `
+      <button
+        class="mob-pin-btn ${c.alert ? "is-alert" : ""}"
+        style="left:${c.ax}%;top:${c.ay}%"
+        data-mob-fly="${c.zone}"
+        aria-label="${esc(c.title)}"
+      >
+        <span class="mob-pin-num">${c.num}</span>
+        <span class="mob-pin-lbl">${esc(SHORT_PIN_LABELS[c.zone] || c.num)}</span>
+      </button>`
+      )
+      .join("")
+  );
+  const pinsMount = document.getElementById("twinMobilePins");
+  if (pinsMount) {
+    pinsMount.querySelectorAll("[data-mob-fly]").forEach((btn) => {
+      btn.onclick = (ev) =>
+        navigateToZone(Number(btn.getAttribute("data-mob-fly")), {
+          clientX: ev.clientX,
+          clientY: ev.clientY,
+        });
+    });
+  }
+
   domLayer.innerHTML = `
     <!-- TOP-LEFT EXECUTIVE FACTORY PULSE WET-CRYSTAL SLAB -->
     <div class="wet-slab materialize" style="left:2.4%;top:3.4%;width:29.5%">
@@ -750,7 +816,7 @@ function renderMasterplanZone(domLayer) {
         <span class="beacon-fly-pill">5 корпусов онлайн</span>
       </div>
       <div class="cqw-title" style="margin-top:0.25cqw">ООО «УралПолимерПак»</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45cqw;margin-top:0.55cqw">
+      <div class="twin-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45cqw;margin-top:0.55cqw">
         <div class="wet-well">
           <div class="cqw-micro">Выручка без НДС</div>
           <div class="cqw-headline tabular" style="margin-top:0.12cqw">${fmtMln(ov.meta.revenue_no_vat_rub)}</div>
@@ -806,10 +872,12 @@ function renderMasterplanZone(domLayer) {
 /* ==================== ZONE 1: ADMIN INTAKE OFFICE (K1) ==================== */
 
 function renderAdminOfficeZone(domLayer) {
-  drawArTethers([
+  const tethers = [
     { ax: 35.5, ay: 52.0, bx: 24.0, by: 36.0, amber: false },
     { ax: 81.0, ay: 81.0, bx: 78.0, by: 54.0, emerald: true },
-  ]);
+  ];
+  drawArTethers(tethers);
+  renderMobileAnchorDots(tethers);
 
   const ADMIN_EXCEPTIONS = [
     {
@@ -1087,10 +1155,12 @@ function renderAccountingZone(domLayer) {
     .filter((p) => p.status === "unmatched" && !isPaymentConfirmed(p.pay_id))
     .slice(0, 2);
 
-  drawArTethers([
+  const tethers = [
     { ax: 41.0, ay: 30.0, bx: 29.0, by: 34.0, emerald: true },
     { ax: 71.0, ay: 33.5, bx: 73.0, by: 42.0, amber: false },
-  ]);
+  ];
+  drawArTethers(tethers);
+  renderMobileAnchorDots(tethers);
 
   const fillPct = Math.min(92, Math.round(68 + ((accCashRub - 7110000) / 1200000) * 18));
 
@@ -1239,6 +1309,34 @@ function renderExtrusionHallZone(domLayer) {
     },
   ]);
 
+  setMobilePinsHtml(
+    EXTRUSION_LINES.map(
+      (l) => `
+      <button
+        class="mob-pin-btn is-compact ${!l.ok ? "is-alert" : ""} ${l.num === line.num ? "is-selected" : ""}"
+        style="left:${l.anchor.x}%;top:${l.anchor.y}%"
+        data-mob-line="${l.num}"
+        aria-label="${esc(l.name)}"
+      >
+        <span class="mob-pin-num">${l.num}</span>
+      </button>`
+    ).join("")
+  );
+  const pinsMount = document.getElementById("twinMobilePins");
+  if (pinsMount) {
+    pinsMount.querySelectorAll("[data-mob-line]").forEach((b) => {
+      b.onclick = (ev) => {
+        selectedExtLine = Number(b.getAttribute("data-mob-line"));
+        stageEngine.triggerShockwave(
+          ev.clientX,
+          ev.clientY,
+          selectedExtLine === 3 ? [1.0, 0.72, 0.22] : [0.32, 0.9, 0.78]
+        );
+        renderZoneOverlay();
+      };
+    });
+  }
+
   domLayer.innerHTML = `
     <!-- LEFT VOLUMETRIC WET LIQUID GLASS AR DIAGNOSTICS FOR SELECTED EXTRUSION TOWER -->
     <div class="wet-slab ${line.ok ? "tone-emerald" : "tone-amber"} materialize" style="left:2.4%;top:4.8%;width:33.0%;display:flex;flex-direction:column;gap:0.56cqw">
@@ -1265,7 +1363,7 @@ function renderExtrusionHallZone(domLayer) {
         ).join("")}
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.42cqw">
+      <div class="twin-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.42cqw">
         <div class="wet-well">
           <div class="cqw-micro">Брак смены</div>
           <div class="cqw-headline tabular" style="margin-top:0.14cqw;color:${line.ok ? "var(--sys-green)" : "var(--sys-amber)"}">${esc(line.scrap)}</div>
@@ -1369,10 +1467,12 @@ function renderWeighbridgeZone(domLayer) {
   const exe = store.overview.full_v2.executive;
   const prodSum = store.today.production_24h.summary;
 
-  drawArTethers([
+  const tethers = [
     { ax: 28.5, ay: 74.5, bx: 23.0, by: 48.0, amber: !sibBarrierBlocked, emerald: sibBarrierBlocked },
     { ax: 56.8, ay: 42.2, bx: 74.0, by: 38.0, emerald: true },
-  ]);
+  ];
+  drawArTethers(tethers);
+  renderMobileAnchorDots(tethers);
 
   domLayer.innerHTML = `
     <!-- LEFT VOLUMETRIC WET LIQUID GLASS AR CONSOLE: TRUCK WEIGHBRIDGE & DEBTOR BARRIER -->
@@ -1427,7 +1527,7 @@ function renderWeighbridgeZone(domLayer) {
 
       <!-- LIVE QR ROLL PASSPORT (matching Filipp's exact production workflow!) -->
       <div class="wet-well" style="display:flex;align-items:center;gap:0.65cqw">
-        <div style="width:2.5cqw;height:2.5cqw;border-radius:0.5cqw;background:rgba(92,225,255,0.16);display:flex;align-items:center;justify-content:center;color:var(--sys-cyan);flex-shrink:0">
+        <div class="twin-qr-icon-box" style="width:2.5cqw;height:2.5cqw;border-radius:0.5cqw;background:rgba(92,225,255,0.16);display:flex;align-items:center;justify-content:center;color:var(--sys-cyan);flex-shrink:0">
           ${glyph("qrRoll")}
         </div>
         <div style="min-width:0">
@@ -1506,10 +1606,12 @@ function renderDirectorOfficeZone(domLayer) {
   const baseRevMln = ov.meta.revenue_no_vat_rub / 1e6;
   const scaledSaveRub = scReal.annual_run_rate_rub * (roiTurnoverMln / baseRevMln);
 
-  drawArTethers([
+  const tethers = [
     { ax: 47.8, ay: 47.5, bx: 33.5, by: 38.0, amber: false },
     { ax: 60.2, ay: 34.0, bx: 70.0, by: 36.0, emerald: true },
-  ]);
+  ];
+  drawArTethers(tethers);
+  renderMobileAnchorDots(tethers);
 
   const PROMPTS = [
     "Сколько должна «СибСнаб-Урал» и с какого числа?",

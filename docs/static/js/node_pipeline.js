@@ -190,32 +190,36 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
       const item = list[idx];
       if (!item) {
         return `
-          <div class="rt-pin" style="${slot.bodyStyle};display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
-            <div class="cqw-headline" style="color:var(--sys-green)">Узел чист ✓</div>
-            <div class="cqw-micro">Поток идёт в 1С автоматически</div>
+          <div class="c1-mob-wrap c1-mob-slab tone-emerald c1-mob-exc-card">
+            <div class="rt-pin" style="${slot.bodyStyle};display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+              <div class="cqw-headline" style="color:var(--sys-green)">Узел чист ✓</div>
+              <div class="cqw-micro">Поток идёт в 1С автоматически</div>
+            </div>
+            <button class="rt-crystal-btn ${slot.btnTone}" style="${slot.btnStyle};opacity:0.45;cursor:default" disabled>
+              Сведено
+            </button>
           </div>
-          <button class="rt-crystal-btn ${slot.btnTone}" style="${slot.btnStyle};opacity:0.45;cursor:default" disabled>
-            Сведено
-          </button>
         `;
       }
       return `
-        <div class="rt-pin materialize" style="${slot.bodyStyle};display:flex;flex-direction:column;justify-content:space-between">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4cqw">
-            <div style="display:flex;align-items:center;gap:0.42cqw;min-width:0">
-              <span class="rt-glyph" style="color:var(--sys-amber)">${glyph(item.glyphName)}</span>
-              <span class="cqw-headline" style="font-size:0.86cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.title)}</span>
+        <div class="c1-mob-wrap c1-mob-slab tone-amber c1-mob-exc-card">
+          <div class="rt-pin materialize" style="${slot.bodyStyle};display:flex;flex-direction:column;justify-content:space-between">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4cqw">
+              <div style="display:flex;align-items:center;gap:0.42cqw;min-width:0">
+                <span class="rt-glyph" style="color:var(--sys-amber)">${glyph(item.glyphName)}</span>
+                <span class="cqw-headline" style="font-size:0.86cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.title)}</span>
+              </div>
+              <button class="rt-lens-tag" data-open-lens="${esc(item.uid)}">Рентген ›</button>
             </div>
-            <button class="rt-lens-tag" data-open-lens="${esc(item.uid)}">Рентген ›</button>
+            <div class="cqw-sub c1-exc-sub" style="padding-left:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              ${esc(item.subtitle)}
+            </div>
           </div>
-          <div class="cqw-sub" style="padding-left:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-            ${esc(item.subtitle)}
-          </div>
-        </div>
 
-        <button class="rt-crystal-btn ${slot.btnTone}" style="${slot.btnStyle}" data-resolve-exc="${esc(item.uid)}" data-slot-idx="${idx}">
-          ${esc(item.btnLabel)}
-        </button>
+          <button class="rt-crystal-btn ${slot.btnTone}" style="${slot.btnStyle}" data-resolve-exc="${esc(item.uid)}" data-slot-idx="${idx}">
+            ${esc(item.btnLabel)}
+          </button>
+        </div>
       `;
     }).join("");
   }
@@ -223,64 +227,70 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
   function renderStageDom() {
     domLayer.innerHTML = `
       <!-- 3 LEFT RAY-TRACED 3D CRYSTAL SOURCE PILLS -->
-      <div class="rt-pin" style="left:6.3%;top:27.8%;width:10.4%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
-        <span class="cqw-sub" style="color:#fff;font-weight:580">WhatsApp</span>
-        <span class="cqw-micro tabular" style="color:var(--label-secondary)">24 заявки</span>
-      </div>
-      <div class="rt-pin" style="left:5.0%;top:37.8%;width:9.7%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.5cqw">
-        <span class="cqw-sub" style="color:#fff;font-weight:580">Почта и ЭДО</span>
-        <span class="cqw-micro tabular" style="color:var(--label-secondary)">15</span>
-      </div>
-      <div class="rt-pin" style="left:4.6%;top:47.9%;width:9.5%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
-        <span class="cqw-sub" style="color:#fff;font-weight:580">Банк</span>
-        <span class="cqw-micro tabular" style="color:var(--sys-cyan)">+7,11 млн</span>
-      </div>
-
-      <!-- GATHERED 3D CRYSTAL BLOCK 1: ИИ-Разбор Админа -->
-      <div class="rt-pin" id="rtBlkAdmin" style="left:26.5%;top:29.5%;width:9.2%;height:19.0%;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" title="Нажмите для фильтрации перехватов Админа">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span class="cqw-hero">1.</span>
-          <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph("rollCore")}</span>
+      <div class="c1-mob-wrap c1-mob-slab c1-mob-sources">
+        <div class="rt-pin c1-source-pill" style="left:6.3%;top:27.8%;width:10.4%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
+          <span class="cqw-sub" style="color:#fff;font-weight:580">WhatsApp</span>
+          <span class="cqw-micro tabular" style="color:var(--label-secondary)">24 заявки</span>
         </div>
-        <div>
-          <div class="cqw-headline">ИИ-Разбор<br/>Админа</div>
-          <div class="cqw-micro" style="margin-top:0.35cqw;color:var(--label-secondary)">89% авто · 0,4 сек<br/>ИНН, ТЗ и Прайс</div>
+        <div class="rt-pin c1-source-pill" style="left:5.0%;top:37.8%;width:9.7%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.5cqw">
+          <span class="cqw-sub" style="color:#fff;font-weight:580">Почта и ЭДО</span>
+          <span class="cqw-micro tabular" style="color:var(--label-secondary)">15</span>
+        </div>
+        <div class="rt-pin c1-source-pill" style="left:4.6%;top:47.9%;width:9.5%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
+          <span class="cqw-sub" style="color:#fff;font-weight:580">Банк</span>
+          <span class="cqw-micro tabular" style="color:var(--sys-cyan)">+7,11 млн</span>
         </div>
       </div>
 
-      <!-- FLOATING MID-STREAM ORDER CAPSULES -->
-      <div class="rt-pin rt-stream-pill" style="left:42.8%;top:21.6%">МегаПак · 4,8 т</div>
-      <div class="rt-pin rt-stream-pill" style="left:44.0%;top:51.8%;animation-delay:-2.1s">СибСнаб · 1,24 млн ₽</div>
-
-      <!-- GATHERED 3D CRYSTAL BLOCK 2: Сверка Бухгалтера -->
-      <div class="rt-pin" id="rtBlkAcc" style="left:57.7%;top:29.5%;width:9.2%;height:19.0%;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" title="Нажмите для фильтрации перехватов Бухгалтера">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span class="cqw-hero">2.</span>
-          <span class="rt-glyph" style="color:var(--sys-green)">${glyph("bankVat")}</span>
+      <div class="c1-mob-wrap c1-mob-grid2">
+        <!-- GATHERED 3D CRYSTAL BLOCK 1: ИИ-Разбор Админа -->
+        <div class="rt-pin c1-mob-slab" id="rtBlkAdmin" style="left:26.5%;top:29.5%;width:9.2%;height:19.0%;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" title="Нажмите для фильтрации перехватов Админа">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="cqw-hero">1.</span>
+            <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph("rollCore")}</span>
+          </div>
+          <div>
+            <div class="cqw-headline">ИИ-Разбор<br/>Админа</div>
+            <div class="cqw-micro" style="margin-top:0.35cqw;color:var(--label-secondary)">89% авто · 0,4 сек<br/>ИНН, ТЗ и Прайс</div>
+          </div>
         </div>
-        <div>
-          <div class="cqw-headline">Сверка<br/>Бухгалтера</div>
-          <div class="cqw-micro" style="margin-top:0.35cqw;color:var(--label-secondary)">НДС 22% · Банк<br/>и Весы 99%</div>
+
+        <!-- FLOATING MID-STREAM ORDER CAPSULES -->
+        <div class="rt-pin rt-stream-pill c1-hide-mob" style="left:42.8%;top:21.6%">МегаПак · 4,8 т</div>
+        <div class="rt-pin rt-stream-pill c1-hide-mob" style="left:44.0%;top:51.8%;animation-delay:-2.1s">СибСнаб · 1,24 млн ₽</div>
+
+        <!-- GATHERED 3D CRYSTAL BLOCK 2: Сверка Бухгалтера -->
+        <div class="rt-pin c1-mob-slab tone-emerald" id="rtBlkAcc" style="left:57.7%;top:29.5%;width:9.2%;height:19.0%;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer" title="Нажмите для фильтрации перехватов Бухгалтера">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="cqw-hero">2.</span>
+            <span class="rt-glyph" style="color:var(--sys-green)">${glyph("bankVat")}</span>
+          </div>
+          <div>
+            <div class="cqw-headline">Сверка<br/>Бухгалтера</div>
+            <div class="cqw-micro" style="margin-top:0.35cqw;color:var(--label-secondary)">НДС 22% · Банк<br/>и Весы 99%</div>
+          </div>
         </div>
       </div>
 
       <!-- GATHERED 3D CRYSTAL BLOCK 3: Чистая выгрузка в 1С + Rolling Digits inside Ray-Traced 3D Glass Drum -->
-      <div class="rt-pin" style="left:76.2%;top:32.3%;width:18.8%;text-align:center">
-        <span class="cqw-sub" style="color:#fff;font-weight:580">
-          Чистая выгрузка в 1С · <span id="flowAutoCount" class="tabular">${fmtInt(autoOrdersCount)}</span> заказ
-        </span>
-      </div>
+      <div class="c1-mob-wrap c1-mob-slab tone-emerald c1-mob-drum-card">
+        <div class="rt-pin" style="left:76.2%;top:32.3%;width:18.8%;text-align:center">
+          <span class="cqw-sub" style="color:#fff;font-weight:580">
+            Чистая выгрузка в 1С · <span id="flowAutoCount" class="tabular">${fmtInt(autoOrdersCount)}</span> заказ
+          </span>
+        </div>
 
-      <div class="rt-pin rt-drum-slot cqw-hero" id="flowDrumSlot" style="left:77.8%;top:36.8%;width:15.8%;height:7.3%">
-        ${renderOdometerHtml(fmtMlnDrum(savedRubTotal), { drum: false, id: "flowSavedOdo" })}
-      </div>
+        <div class="rt-pin rt-drum-slot cqw-hero" id="flowDrumSlot" style="left:77.8%;top:36.8%;width:15.8%;height:7.3%">
+          ${renderOdometerHtml(fmtMlnDrum(savedRubTotal), { drum: false, id: "flowSavedOdo" })}
+        </div>
 
-      <div class="rt-pin cqw-micro" style="left:76.2%;top:44.7%;width:18.8%;text-align:center;color:var(--label-secondary)">
-        спасено за год · без людей
+        <div class="rt-pin cqw-micro" style="left:76.2%;top:44.7%;width:18.8%;text-align:center;color:var(--label-secondary)">
+          спасено за год · без людей
+        </div>
       </div>
 
       <!-- 3 BOTTOM RAY-TRACED 3D WET-CRYSTAL EXCEPTION SLABS -->
-      <div id="rtExceptionsMount">
+      <div id="rtExceptionsMount" class="c1-mob-exc-mount">
         ${renderExceptionOverlaysHtml()}
       </div>
     `;
@@ -291,17 +301,17 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
   function renderBottomDock() {
     bottomDockSlot.innerHTML = `
       <div id="floatingInjectorMount"></div>
-      <footer class="ai-bottom-dock materialize">
-        <div style="display:flex;align-items:center;gap:7px">
-          <span class="t-micro">Поток перехватов:</span>
+      <footer class="ai-bottom-dock c1-pipe-dock materialize">
+        <div class="c1-pipe-filters" style="display:flex;align-items:center;gap:7px">
+          <span class="t-micro hide-xs-label">Поток перехватов:</span>
           <button class="preset-chip" data-stage-filter="all" style="background:rgba(255,255,255,0.18);color:#fff">Весь поток (3)</button>
           <button class="preset-chip" data-stage-filter="admin">1. Узел Админа</button>
           <button class="preset-chip" data-stage-filter="accountant">2. Узел Бухгалтера</button>
         </div>
 
-        <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <div class="c1-pipe-inject-wrap" style="margin-left:auto;display:flex;align-items:center;gap:8px">
           <button class="glass-btn" id="btnToggleInjector">
-            ⚡ Вбросить сырую заявку из WhatsApp
+            ⚡ Вбросить<span class="hide-xs-label"> сырую</span> заявку<span class="hide-xs-label"> из WhatsApp</span>
           </button>
         </div>
       </footer>

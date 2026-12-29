@@ -320,6 +320,10 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
 
   function render() {
     const m = buildRoleModel(roleId);
+    if (window.innerWidth <= 920) {
+      const slot = document.querySelector(".rt-stage-slot");
+      if (slot) slot.scrollTop = 0;
+    }
 
     if (screenMode === "ai_solo") {
       // DEDICATED SOLO AI SCREEN ("на этом экране кроме неё ничего не должно быть")
@@ -330,7 +334,7 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
 
       domLayer.innerHTML = `
         <!-- Header inside curved 3D wet-crystal slab (shifted down cleanly clear of top curved bevel) -->
-        <div class="rt-pin materialize" style="left:18.2%;top:26.8%;width:63.6%;display:flex;align-items:center;justify-content:space-between;gap:1cqw">
+        <div class="rt-pin c1-mob-slab c1-solo-head materialize" style="left:18.2%;top:26.8%;width:63.6%;display:flex;align-items:center;justify-content:space-between;gap:1cqw">
           <div style="display:flex;align-items:center;gap:0.6cqw">
             <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph("aiSpark")}</span>
             <div>
@@ -339,14 +343,14 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:0.5cqw">
+          <div style="display:flex;align-items:center;gap:0.5cqw;flex-shrink:0">
             <button class="rt-lens-tag" id="btnSoloTg" style="padding:0.32cqw 0.85cqw;font-size:0.74cqw">В Telegram</button>
             <button class="rt-lens-tag" id="btnBackBlocks" style="padding:0.32cqw 0.85cqw;font-size:0.74cqw">← К 4 блокам</button>
           </div>
         </div>
 
         <!-- Centerpiece Answer / Summary Zone below the Iridescent Wave (y: 41.5%..61.5%) -->
-        <div class="rt-pin materialize" style="left:18.0%;top:41.8%;width:64.0%;height:19.5%;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="rt-pin c1-mob-slab c1-solo-body materialize" style="left:18.0%;top:41.8%;width:64.0%;height:19.5%;display:flex;flex-direction:column;justify-content:space-between">
           ${
             lastAiExchange
               ? `
@@ -359,16 +363,16 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
               : `
               <div style="text-align:center;padding-top:0.4cqw">
                 <div class="cqw-title">${esc(m.dockHeadline)}</div>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9cqw;margin-top:0.9cqw">
-                  <div style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                <div class="c1-solo-kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9cqw;margin-top:0.9cqw">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
                     <div class="cqw-micro">Выручка без НДС</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw">${fmtMoney(ov.meta.revenue_no_vat_rub)}</div>
                   </div>
-                  <div style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
                     <div class="cqw-micro">Выявлено потерь ИИ</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw;color:var(--sys-amber)">${fmtMoney(Object.values(ov.detected_losses_v2_rub || {}).reduce((s, v) => s + (Number(v) || 0), 0))}</div>
                   </div>
-                  <div style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
                     <div class="cqw-micro">Возврат прибыли ИИ</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw;color:var(--sys-green)">+${fmtMoney(scReal.annual_run_rate_rub)}</div>
                   </div>
@@ -385,7 +389,7 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
         </div>
 
         <!-- LIVE PROMPT INPUT CENTERED SYMMETRICALLY INSIDE THE RAY-TRACED CARVED 3D CRYSTAL TROUGH -->
-        <form id="soloTroughForm" class="rt-pin rt-trough-form" style="left:29.4%;top:63.3%;width:41.6%;height:6.5%">
+        <form id="soloTroughForm" class="rt-pin rt-trough-form c1-mob-slab c1-mob-trough" style="left:29.4%;top:63.3%;width:41.6%;height:6.5%">
           <input
             type="text"
             id="soloTroughInput"
@@ -418,7 +422,7 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
       };
 
       const inp = domLayer.querySelector("#soloTroughInput");
-      if (inp) inp.focus();
+      if (inp && window.innerWidth > 920) inp.focus();
       return;
     }
 
@@ -429,102 +433,120 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
 
     domLayer.innerHTML = `
       <!-- Subtle Etched Role Telemetry Strip above Top Crystal Collector -->
-      <div class="rt-pin cqw-micro" style="left:26%;top:3.2%;width:48%;text-align:center;color:var(--label-secondary)">
+      <div class="rt-pin cqw-micro c1-mob-summary-strip" style="left:26%;top:3.2%;width:48%;text-align:center;color:var(--label-secondary)">
         ${esc(m.topSummary)}
       </div>
 
-      <!-- ==================== BLOCK 1: Маржа и Демпинг + 3D Crystal Drum ==================== -->
-      <div class="rt-pin" style="left:11.0%;top:55.5%;width:16.8%;display:flex;align-items:center;gap:0.42cqw">
-        <span class="rt-glyph" style="color:var(--sys-green)">${glyph(m.s1.glyph)}</span>
-        <span class="cqw-headline">${esc(m.s1.title)}</span>
-      </div>
-      <div class="rt-pin cqw-micro tabular" style="left:22.1%;top:59.5%;color:var(--sys-green)">${esc(m.s1.topCallout)}</div>
-      <div class="rt-pin cqw-micro tabular" style="left:21.5%;top:68.0%;color:var(--sys-amber)">${esc(m.s1.botCallout)}</div>
+      <div class="c1-mob-wrap c1-mob-grid-gpro">
+        <!-- ==================== BLOCK 1: Маржа и Демпинг + 3D Crystal Drum ==================== -->
+        <div class="c1-mob-wrap c1-mob-slab tone-emerald c1-gpro-card">
+          <div class="rt-pin" style="left:11.0%;top:55.5%;width:16.8%;display:flex;align-items:center;gap:0.42cqw">
+            <span class="rt-glyph" style="color:var(--sys-green)">${glyph(m.s1.glyph)}</span>
+            <span class="cqw-headline">${esc(m.s1.title)}</span>
+          </div>
+          <div class="c1-mob-wrap c1-gpro-callouts">
+            <div class="rt-pin cqw-micro tabular" style="left:22.1%;top:59.5%;color:var(--sys-green)">${esc(m.s1.topCallout)}</div>
+            <div class="rt-pin cqw-micro tabular" style="left:21.5%;top:68.0%;color:var(--sys-amber)">${esc(m.s1.botCallout)}</div>
+          </div>
 
-      <!-- Rolling Odometer directly inside Block 1's Ray-Traced 3D Glass Drum Barrel -->
-      <div class="rt-pin rt-drum-slot cqw-title" style="left:9.3%;top:72.6%;width:16.3%;height:6.9%;font-size:1.34cqw;font-weight:680">
-        ${renderOdometerHtml(m.s1.drum, { drum: false })}
-      </div>
+          <!-- Rolling Odometer directly inside Block 1's Ray-Traced 3D Glass Drum Barrel -->
+          <div class="rt-pin rt-drum-slot cqw-title" style="left:9.3%;top:72.6%;width:16.3%;height:6.9%;font-size:1.34cqw;font-weight:680">
+            ${renderOdometerHtml(m.s1.drum, { drum: false })}
+          </div>
 
-      <!-- Clickable Ray-Traced Clear Crystal Button 1 -->
-      <button class="rt-crystal-btn" id="btnGProSlab1" style="left:12.0%;top:81.6%;width:8.3%;height:4.3%;font-size:0.70cqw">
-        ${esc(resolvedActions.has(m.s1.actId) ? `${m.s1.btn} ✓` : m.s1.btn)}
-      </button>
-
-      <!-- ==================== BLOCK 2: Standing 3D Cyan Liquid Beaker + 3D Crystal Toggle ==================== -->
-      <div class="rt-pin" style="left:35.3%;top:64.3%;width:8.2%;text-align:center;pointer-events:none">
-        <div class="cqw-headline tabular" style="font-size:0.86cqw;color:#fff">${esc(m.s2.beakerMain)}</div>
-        <div class="cqw-micro" style="color:rgba(235,248,255,0.88)">${esc(m.s2.beakerSub)}</div>
-      </div>
-
-      <div class="rt-pin cqw-sub" style="left:29.8%;top:76.6%;width:18.6%;text-align:center;font-size:0.73cqw">
-        ${esc(m.s2.caption)}
-      </div>
-
-      <!-- Clickable Ray-Traced 3D Crystal Toggle Switch -->
-      <button
-        class="rt-switch-hit ${toggleSwitchState ? "is-on" : ""}"
-        id="btnGProSwitch"
-        style="left:36.0%;top:81.8%;width:6.3%;height:4.1%"
-        role="switch"
-        aria-checked="${toggleSwitchState}"
-        title="${esc(m.s2.switchHint)}"
-      >
-        <span class="rt-switch-dot"></span>
-      </button>
-      <div class="rt-pin cqw-micro" style="left:42.8%;top:82.7%;color:${toggleSwitchState ? "var(--sys-green)" : "var(--label-tertiary)"}">
-        ${esc(m.s2.switchHint)}
-      </div>
-
-      <!-- ==================== BLOCK 3: 3D Glowing Crystal Torus Ring + Amber Crystal Button ==================== -->
-      <div class="rt-pin" style="left:52.0%;top:55.5%;width:17.8%;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:0.42cqw">
-          <span class="rt-glyph" style="color:var(--sys-amber)">${glyph(m.s3.glyph)}</span>
-          <span class="cqw-headline">${esc(m.s3.title)}</span>
+          <!-- Clickable Ray-Traced Clear Crystal Button 1 -->
+          <button class="rt-crystal-btn tone-emerald" id="btnGProSlab1" style="left:12.0%;top:81.6%;width:8.3%;height:4.3%;font-size:0.70cqw">
+            ${esc(resolvedActions.has(m.s1.actId) ? `${m.s1.btn} ✓` : m.s1.btn)}
+          </button>
         </div>
-        ${m.rawDecision ? `<button class="rt-lens-tag" id="btnInspectSib">Линза ›</button>` : ""}
+
+        <!-- ==================== BLOCK 2: Standing 3D Cyan Liquid Beaker + 3D Crystal Toggle ==================== -->
+        <div class="c1-mob-wrap c1-mob-slab c1-gpro-card">
+          <div class="c1-mob-only c1-gpro-mob-head">
+            <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph("bankVat")}</span>
+            <span class="cqw-headline">Банк и Автопилот 1С</span>
+          </div>
+          <div class="rt-pin" style="left:35.3%;top:64.3%;width:8.2%;text-align:center;pointer-events:none">
+            <div class="cqw-headline tabular" style="font-size:0.86cqw;color:#fff">${esc(m.s2.beakerMain)}</div>
+            <div class="cqw-micro" style="color:rgba(235,248,255,0.88)">${esc(m.s2.beakerSub)}</div>
+          </div>
+
+          <div class="rt-pin cqw-sub" style="left:29.8%;top:76.6%;width:18.6%;text-align:center;font-size:0.73cqw">
+            ${esc(m.s2.caption)}
+          </div>
+
+          <!-- Clickable Ray-Traced 3D Crystal Toggle Switch -->
+          <div class="c1-mob-wrap c1-gpro-switch-row">
+            <button
+              class="rt-switch-hit ${toggleSwitchState ? "is-on" : ""}"
+              id="btnGProSwitch"
+              style="left:36.0%;top:81.8%;width:6.3%;height:4.1%"
+              role="switch"
+              aria-checked="${toggleSwitchState}"
+              title="${esc(m.s2.switchHint)}"
+            >
+              <span class="rt-switch-dot"></span>
+            </button>
+            <div class="rt-pin cqw-micro" style="left:42.8%;top:82.7%;color:${toggleSwitchState ? "var(--sys-green)" : "var(--label-tertiary)"}">
+              ${esc(m.s2.switchHint)}
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== BLOCK 3: 3D Glowing Crystal Torus Ring + Amber Crystal Button ==================== -->
+        <div class="c1-mob-wrap c1-mob-slab tone-amber c1-gpro-card">
+          <div class="rt-pin" style="left:52.0%;top:55.5%;width:17.8%;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:0.42cqw">
+              <span class="rt-glyph" style="color:var(--sys-amber)">${glyph(m.s3.glyph)}</span>
+              <span class="cqw-headline">${esc(m.s3.title)}</span>
+            </div>
+            ${m.rawDecision ? `<button class="rt-lens-tag" id="btnInspectSib">Линза ›</button>` : ""}
+          </div>
+
+          <!-- Inside the 3D Crystal Torus Ring -->
+          <div class="rt-pin" style="left:55.4%;top:63.8%;width:9.6%;text-align:center;pointer-events:none">
+            <div class="cqw-title tabular" style="font-size:1.12cqw">${esc(m.s3.ringMain)}</div>
+            <div class="cqw-micro" style="color:var(--label-secondary)">${esc(m.s3.ringSub)}</div>
+          </div>
+
+          <div class="rt-pin cqw-sub" style="left:51.6%;top:76.6%;width:18.8%;text-align:center;font-size:0.73cqw">
+            ${esc(m.s3.caption)}
+          </div>
+
+          <!-- Clickable Ray-Traced Glowing Amber Crystal Button 3 -->
+          <button class="rt-crystal-btn tone-amber" id="btnGProSlab3" style="left:56.2%;top:81.6%;width:9.5%;height:4.3%;font-size:0.70cqw">
+            ${esc(m.s3.btn)}
+          </button>
+        </div>
+
+        <!-- ==================== BLOCK 4: 3D Etched Glass Radar + Sapphire Crystal Button ==================== -->
+        <div class="c1-mob-wrap c1-mob-slab c1-gpro-card">
+          <div class="rt-pin" style="left:72.2%;top:55.5%;width:19.0%;display:flex;align-items:center;gap:0.42cqw">
+            <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph(m.s4.glyph)}</span>
+            <span class="cqw-headline">${esc(m.s4.title)}</span>
+          </div>
+
+          <div class="rt-pin cqw-sub" style="left:72.0%;top:76.6%;width:20.2%;text-align:center;font-size:0.73cqw">
+            ${esc(m.s4.caption)}
+          </div>
+
+          <!-- Clickable Ray-Traced Glowing Sapphire Crystal Button 4 -->
+          <button class="rt-crystal-btn tone-sapphire" id="btnGProSlab4" style="left:79.2%;top:81.6%;width:8.9%;height:4.3%;font-size:0.70cqw">
+            ${esc(m.s4.btn)}
+          </button>
+        </div>
       </div>
-
-      <!-- Inside the 3D Crystal Torus Ring -->
-      <div class="rt-pin" style="left:55.4%;top:63.8%;width:9.6%;text-align:center;pointer-events:none">
-        <div class="cqw-title tabular" style="font-size:1.12cqw">${esc(m.s3.ringMain)}</div>
-        <div class="cqw-micro" style="color:var(--label-secondary)">${esc(m.s3.ringSub)}</div>
-      </div>
-
-      <div class="rt-pin cqw-sub" style="left:51.6%;top:76.6%;width:18.8%;text-align:center;font-size:0.73cqw">
-        ${esc(m.s3.caption)}
-      </div>
-
-      <!-- Clickable Ray-Traced Glowing Amber Crystal Button 3 -->
-      <button class="rt-crystal-btn" id="btnGProSlab3" style="left:56.2%;top:81.6%;width:9.5%;height:4.3%;font-size:0.70cqw">
-        ${esc(m.s3.btn)}
-      </button>
-
-      <!-- ==================== BLOCK 4: 3D Etched Glass Radar + Sapphire Crystal Button ==================== -->
-      <div class="rt-pin" style="left:72.2%;top:55.5%;width:19.0%;display:flex;align-items:center;gap:0.42cqw">
-        <span class="rt-glyph" style="color:var(--sys-cyan)">${glyph(m.s4.glyph)}</span>
-        <span class="cqw-headline">${esc(m.s4.title)}</span>
-      </div>
-
-      <div class="rt-pin cqw-sub" style="left:72.0%;top:76.6%;width:20.2%;text-align:center;font-size:0.73cqw">
-        ${esc(m.s4.caption)}
-      </div>
-
-      <!-- Clickable Ray-Traced Glowing Sapphire Crystal Button 4 -->
-      <button class="rt-crystal-btn tone-sapphire" id="btnGProSlab4" style="left:79.2%;top:81.6%;width:8.9%;height:4.3%;font-size:0.70cqw">
-        ${esc(m.s4.btn)}
-      </button>
     `;
 
     // DOCKED BOTTOM AI ASSISTANT BAR (ЧЁТКО ВНИЗУ ЭКРАНА)
     bottomDockSlot.innerHTML = `
-      <footer class="ai-bottom-dock materialize">
+      <footer class="ai-bottom-dock c1-copilot-dock materialize">
         <div class="ai-mini-orb" aria-hidden="true"></div>
-        <div class="t-caption" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:430px;color:var(--label-primary)">
+        <div class="t-caption c1-dock-headline" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:430px;color:var(--label-primary)">
           ${esc(m.dockHeadline)}
         </div>
 
-        <form id="bottomAiForm" style="flex:1;display:flex;align-items:center;gap:8px;min-width:230px">
+        <form id="bottomAiForm" class="c1-bottom-ai-form" style="flex:1;display:flex;align-items:center;gap:8px;min-width:230px">
           <input
             type="text"
             id="bottomAiInput"
@@ -537,7 +559,7 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
 
         <button class="glass-btn" id="btnOpenSoloAi" title="Открыть чистый экран ИИ-Ассистента">
           ${glyph("aiSpark")}
-          <span>Экран ИИ</span>
+          <span class="hide-xs-label">Экран </span><span>ИИ</span>
         </button>
       </footer>
     `;

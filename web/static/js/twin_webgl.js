@@ -259,6 +259,7 @@ export function mountTwinStageEngine({ canvas, videoEl, plateUrls, videoUrls }) 
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onMove, { passive: true });
     rafId = requestAnimationFrame(render);
 
     setZoneImmediate = (zoneInt) => {

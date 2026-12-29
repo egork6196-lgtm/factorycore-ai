@@ -378,6 +378,7 @@ export function mountRaytracedWebGLStage(canvas, plateUrls) {
 
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerdown", onPointerMove, { passive: true });
   rafId = requestAnimationFrame(renderFrame);
 
   return {
@@ -403,6 +404,7 @@ export function mountRaytracedWebGLStage(canvas, plateUrls) {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerMove);
     },
   };
 }
