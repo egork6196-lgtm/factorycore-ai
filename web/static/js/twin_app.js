@@ -28,15 +28,13 @@ import {
   humanBrigade,
   esc,
 } from "./format.js";
-import { glyph } from "./icons.js?v=17";
+import { glyph } from "./icons.js?v=18";
 import {
-  mountAmbientSpatialBackdrop,
   mountAiWaveform,
   renderOdometerHtml,
   updateOdometer,
-} from "./visuals.js?v=17";
-import { mountTwinStageEngine } from "./twin_webgl.js?v=17";
-import { mountOpticalLiquidGlass } from "./optical_lens.js?v=17";
+} from "./visuals.js?v=18";
+import { mountTwinStageEngine, ZONE_ANCHORS } from "./twin_webgl.js?v=18";
 import {
   getTheme,
   applyTheme,
@@ -44,70 +42,70 @@ import {
   isDaylightTheme,
   renderThemeSegmentHtml,
   bindThemeSegmentEvents,
-} from "./theme.js?v=17";
+} from "./theme.js?v=18";
 
 const PLATE_BANKS = {
   daylight: {
-    0: "./assets/twin_daylight/k0.jpg?v=17",
-    1: "./assets/twin_daylight/k1.jpg?v=17",
-    2: "./assets/twin_daylight/k2.jpg?v=17",
-    3: "./assets/twin_daylight/k3.jpg?v=17",
-    4: "./assets/twin_daylight/k4.jpg?v=17",
-    5: "./assets/twin_daylight/k5.jpg?v=17",
+    0: "./assets/twin_daylight/k0.jpg?v=18",
+    1: "./assets/twin_daylight/k1.jpg?v=18",
+    2: "./assets/twin_daylight/k2.jpg?v=18",
+    3: "./assets/twin_daylight/k3.jpg?v=18",
+    4: "./assets/twin_daylight/k4.jpg?v=18",
+    5: "./assets/twin_daylight/k5.jpg?v=18",
   },
   obsidian: {
-    0: "./assets/twin_obsidian/k0.jpg?v=17",
-    1: "./assets/twin_obsidian/k1.jpg?v=17",
-    2: "./assets/twin_obsidian/k2.jpg?v=17",
-    3: "./assets/twin_obsidian/k3.jpg?v=17",
-    4: "./assets/twin_obsidian/k4.jpg?v=17",
-    5: "./assets/twin_obsidian/k5.jpg?v=17",
+    0: "./assets/twin_obsidian/k0.jpg?v=18",
+    1: "./assets/twin_obsidian/k1.jpg?v=18",
+    2: "./assets/twin_obsidian/k2.jpg?v=18",
+    3: "./assets/twin_obsidian/k3.jpg?v=18",
+    4: "./assets/twin_obsidian/k4.jpg?v=18",
+    5: "./assets/twin_obsidian/k5.jpg?v=18",
   },
 };
 
 const FLIGHT_VIDEO_BANKS = {
   daylight: {
-    "0_to_1": "./assets/twin_daylight/fly_0_to_1.mp4?v=17",
-    "0_to_2": "./assets/twin_daylight/fly_0_to_2.mp4?v=17",
-    "0_to_3": "./assets/twin_daylight/fly_0_to_3.mp4?v=17",
-    "0_to_4": "./assets/twin_daylight/fly_0_to_4.mp4?v=17",
-    "0_to_5": "./assets/twin_daylight/fly_0_to_5.mp4?v=17",
-    "1_to_0": "./assets/twin_daylight/fly_1_to_0.mp4?v=17",
-    "2_to_0": "./assets/twin_daylight/fly_2_to_0.mp4?v=17",
-    "3_to_0": "./assets/twin_daylight/fly_3_to_0.mp4?v=17",
-    "4_to_0": "./assets/twin_daylight/fly_4_to_0.mp4?v=17",
-    "5_to_0": "./assets/twin_daylight/fly_5_to_0.mp4?v=17",
+    "0_to_1": "./assets/twin_daylight/fly_0_to_1.mp4?v=18",
+    "0_to_2": "./assets/twin_daylight/fly_0_to_2.mp4?v=18",
+    "0_to_3": "./assets/twin_daylight/fly_0_to_3.mp4?v=18",
+    "0_to_4": "./assets/twin_daylight/fly_0_to_4.mp4?v=18",
+    "0_to_5": "./assets/twin_daylight/fly_0_to_5.mp4?v=18",
+    "1_to_0": "./assets/twin_daylight/fly_1_to_0.mp4?v=18",
+    "2_to_0": "./assets/twin_daylight/fly_2_to_0.mp4?v=18",
+    "3_to_0": "./assets/twin_daylight/fly_3_to_0.mp4?v=18",
+    "4_to_0": "./assets/twin_daylight/fly_4_to_0.mp4?v=18",
+    "5_to_0": "./assets/twin_daylight/fly_5_to_0.mp4?v=18",
   },
   obsidian: {
-    "0_to_1": "./assets/twin_obsidian/fly_0_to_1.mp4?v=17",
-    "0_to_2": "./assets/twin_obsidian/fly_0_to_2.mp4?v=17",
-    "0_to_3": "./assets/twin_obsidian/fly_0_to_3.mp4?v=17",
-    "0_to_4": "./assets/twin_obsidian/fly_0_to_4.mp4?v=17",
-    "0_to_5": "./assets/twin_obsidian/fly_0_to_5.mp4?v=17",
-    "1_to_0": "./assets/twin_obsidian/fly_1_to_0.mp4?v=17",
-    "2_to_0": "./assets/twin_obsidian/fly_2_to_0.mp4?v=17",
-    "3_to_0": "./assets/twin_obsidian/fly_3_to_0.mp4?v=17",
-    "4_to_0": "./assets/twin_obsidian/fly_4_to_0.mp4?v=17",
-    "5_to_0": "./assets/twin_obsidian/fly_5_to_0.mp4?v=17",
+    "0_to_1": "./assets/twin_obsidian/fly_0_to_1.mp4?v=18",
+    "0_to_2": "./assets/twin_obsidian/fly_0_to_2.mp4?v=18",
+    "0_to_3": "./assets/twin_obsidian/fly_0_to_3.mp4?v=18",
+    "0_to_4": "./assets/twin_obsidian/fly_0_to_4.mp4?v=18",
+    "0_to_5": "./assets/twin_obsidian/fly_0_to_5.mp4?v=18",
+    "1_to_0": "./assets/twin_obsidian/fly_1_to_0.mp4?v=18",
+    "2_to_0": "./assets/twin_obsidian/fly_2_to_0.mp4?v=18",
+    "3_to_0": "./assets/twin_obsidian/fly_3_to_0.mp4?v=18",
+    "4_to_0": "./assets/twin_obsidian/fly_4_to_0.mp4?v=18",
+    "5_to_0": "./assets/twin_obsidian/fly_5_to_0.mp4?v=18",
   },
 };
 
 const IDLE_VIDEO_BANKS = {
   daylight: {
-    0: "./assets/twin_daylight/idle_k0.mp4?v=17",
-    1: "./assets/twin_daylight/idle_k1.mp4?v=17",
-    2: "./assets/twin_daylight/idle_k2.mp4?v=17",
-    3: "./assets/twin_daylight/idle_k3.mp4?v=17",
-    4: "./assets/twin_daylight/idle_k4.mp4?v=17",
-    5: "./assets/twin_daylight/idle_k5.mp4?v=17",
+    0: "./assets/twin_daylight/idle_k0.mp4?v=18",
+    1: "./assets/twin_daylight/idle_k1.mp4?v=18",
+    2: "./assets/twin_daylight/idle_k2.mp4?v=18",
+    3: "./assets/twin_daylight/idle_k3.mp4?v=18",
+    4: "./assets/twin_daylight/idle_k4.mp4?v=18",
+    5: "./assets/twin_daylight/idle_k5.mp4?v=18",
   },
   obsidian: {
-    0: "./assets/twin_obsidian/idle_k0.mp4?v=17",
-    1: "./assets/twin_obsidian/idle_k1.mp4?v=17",
-    2: "./assets/twin_obsidian/idle_k2.mp4?v=17",
-    3: "./assets/twin_obsidian/idle_k3.mp4?v=17",
-    4: "./assets/twin_obsidian/idle_k4.mp4?v=17",
-    5: "./assets/twin_obsidian/idle_k5.mp4?v=17",
+    0: "./assets/twin_obsidian/idle_k0.mp4?v=18",
+    1: "./assets/twin_obsidian/idle_k1.mp4?v=18",
+    2: "./assets/twin_obsidian/idle_k2.mp4?v=18",
+    3: "./assets/twin_obsidian/idle_k3.mp4?v=18",
+    4: "./assets/twin_obsidian/idle_k4.mp4?v=18",
+    5: "./assets/twin_obsidian/idle_k5.mp4?v=18",
   },
 };
 
@@ -248,7 +246,9 @@ let roiTurnoverMln = 1757.33;
 const resolvedRoomItems = new Set();
 let lastDirectorAi = null;
 let dockPopoverOpen = false;
-let dockWaveCtrl = null;
+let aiIslandExpanded = false;
+let aimedZone = 3;
+let lastLandingAt = 0;
 
 function fmtMln(rub) {
   return `${(Number(rub || 0) / 1e6).toFixed(2).replace(".", ",")}\u00A0млн\u00A0₽`;
@@ -501,19 +501,20 @@ function ensureTwinShell() {
         <div id="twinVisualViewport" class="twin-visual-viewport">
           <canvas id="twinWebglCanvas" class="rt-webgl-canvas"></canvas>
           <video id="twinIdleVideo" class="twin-offscreen-video" muted loop playsinline webkit-playsinline preload="auto"></video>
-          <video id="twinFlightVideo" class="twin-offscreen-video" muted playsinline webkit-playsinline preload="auto"></video>
+          <video id="twinFlightVideo" class="twin-flight-video" muted playsinline webkit-playsinline preload="auto"></video>
           <svg id="twinArSvg" class="twin-ar-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div id="twinMobilePins" class="twin-mobile-pins"></div>
         </div>
         <div id="twinDomLayer" class="rt-dom-layer"></div>
+        <div id="twinAiIslandLayer" class="ai-island-layer"></div>
       </div>
     </main>
-
-    <footer id="twinDockSlot" style="width:100%;display:flex;justify-content:center"></footer>
   `;
 
+  const stageFrameEl = appEl.querySelector("#twinStageFrame");
   stageEngine = mountTwinStageEngine({
     canvas: appEl.querySelector("#twinWebglCanvas"),
+    domLayerEl: appEl.querySelector("#twinDomLayer"),
     flightVideoEl: appEl.querySelector("#twinFlightVideo"),
     idleVideoEl: appEl.querySelector("#twinIdleVideo"),
     plateBanks: PLATE_BANKS,
@@ -521,6 +522,135 @@ function ensureTwinShell() {
     idleVideoBanks: IDLE_VIDEO_BANKS,
     initialTheme: getTheme(),
   });
+
+  bindSpatialScrollZoom(stageFrameEl);
+  mountAiIslandShell();
+}
+
+function resolveNearestBuildingZone(nx, ny) {
+  let bestZ = 3;
+  let bestDist = Infinity;
+  for (let z = 1; z <= 5; z++) {
+    const a = ZONE_ANCHORS[z];
+    // Slightly larger catchment radius for the central Extrusion Hall (zone 3)
+    const w = z === 3 ? 0.86 : 1.0;
+    const d = Math.hypot((nx - a[0]) * 1.15, ny - a[1]) * w;
+    if (d < bestDist) {
+      bestDist = d;
+      bestZ = z;
+    }
+  }
+  return bestZ;
+}
+
+function updateAimedBeaconHighlight(nextZone) {
+  if (nextZone === aimedZone) return;
+  aimedZone = nextZone;
+  document.querySelectorAll("#twinDomLayer .twin-beacon").forEach((b) => {
+    const bz = Number(b.getAttribute("data-fly-zone"));
+    b.classList.toggle("is-aimed", bz === aimedZone);
+  });
+  if (stageEngine) stageEngine.syncGlassLenses();
+}
+
+function bindSpatialScrollZoom(stageFrameEl) {
+  if (!stageFrameEl) return;
+
+  let wheelInAccum = 0;
+  let wheelOutAccum = 0;
+  let relaxTimer = 0;
+
+  stageFrameEl.addEventListener(
+    "pointermove",
+    (e) => {
+      if (window.innerWidth <= 920 || activeZone !== 0 || isFlying) return;
+      const hitBeacon = e.target.closest("[data-fly-zone]");
+      if (hitBeacon) {
+        updateAimedBeaconHighlight(Number(hitBeacon.getAttribute("data-fly-zone")));
+        return;
+      }
+      const r = stageFrameEl.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) return;
+      const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      updateAimedBeaconHighlight(resolveNearestBuildingZone(nx, ny));
+    },
+    { passive: true }
+  );
+
+  stageFrameEl.addEventListener(
+    "wheel",
+    (e) => {
+      if (window.innerWidth <= 920) return;
+      // Allow normal vertical scroll inside scrollable text answer boxes
+      if (e.target.closest("#dirAiAnswerBox, .director-ai-popover-well, .modal-backdrop")) {
+        return;
+      }
+      if (isFlying || performance.now() - lastLandingAt < 380) {
+        e.preventDefault();
+        return;
+      }
+
+      // 1) Scroll Forward on Masterplan (K0) -> Dive smoothly into aimed building!
+      if (activeZone === 0 && e.deltaY < -1) {
+        e.preventDefault();
+        const hitBeacon = e.target.closest("[data-fly-zone]");
+        let targetZ = aimedZone || 3;
+        if (hitBeacon) {
+          targetZ = Number(hitBeacon.getAttribute("data-fly-zone"));
+        } else {
+          const r = stageFrameEl.getBoundingClientRect();
+          if (r.width > 40) {
+            const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+            const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+            targetZ = resolveNearestBuildingZone(nx, ny);
+          }
+        }
+        updateAimedBeaconHighlight(targetZ);
+
+        wheelOutAccum = 0;
+        wheelInAccum += Math.abs(e.deltaY);
+        const anchor = ZONE_ANCHORS[targetZ] || [0.5, 0.5];
+        if (stageEngine) {
+          stageEngine.nudgeScrollZoom(1.0 + Math.min(0.22, wheelInAccum / 210), anchor);
+        }
+
+        clearTimeout(relaxTimer);
+        if (wheelInAccum >= 34) {
+          wheelInAccum = 0;
+          navigateToZone(targetZ, { clientX: e.clientX, clientY: e.clientY });
+        } else {
+          relaxTimer = setTimeout(() => {
+            wheelInAccum = 0;
+            if (!isFlying && stageEngine) stageEngine.nudgeScrollZoom(1.0, anchor);
+          }, 220);
+        }
+        return;
+      }
+
+      // 2) Scroll Backward inside any Section (K1..K5) -> Fly smoothly out to Masterplan (K0)!
+      if (activeZone !== 0 && e.deltaY > 1) {
+        e.preventDefault();
+        wheelInAccum = 0;
+        wheelOutAccum += Math.abs(e.deltaY);
+        if (stageEngine) {
+          stageEngine.nudgeScrollZoom(1.0 - Math.min(0.09, wheelOutAccum / 360), [0.5, 0.5]);
+        }
+
+        clearTimeout(relaxTimer);
+        if (wheelOutAccum >= 34) {
+          wheelOutAccum = 0;
+          navigateToZone(0, { clientX: e.clientX, clientY: e.clientY });
+        } else {
+          relaxTimer = setTimeout(() => {
+            wheelOutAccum = 0;
+            if (!isFlying && stageEngine) stageEngine.nudgeScrollZoom(1.0, [0.5, 0.5]);
+          }, 220);
+        }
+      }
+    },
+    { passive: false }
+  );
 }
 
 function scrollStageTopOnMobile() {
@@ -566,23 +696,26 @@ async function navigateToZone(targetZone, { clientX, clientY } = {}) {
 
   const domLayer = document.getElementById("twinDomLayer");
   const pinsLayer = document.getElementById("twinMobilePins");
+  const islandLayer = document.getElementById("twinAiIslandLayer");
   const arSvg = document.getElementById("twinArSvg");
   if (domLayer) domLayer.classList.add("is-flying");
   if (pinsLayer) pinsLayer.classList.add("is-flying");
+  if (islandLayer) islandLayer.classList.add("is-flying");
   if (arSvg) arSvg.innerHTML = "";
 
-  // Update dock & top bar immediately to show destination
+  // Collapse AI popover/island cleanly during flight & start 0ms hardware flight immediately!
   dockPopoverOpen = false;
+  setAiIslandExpanded(false);
   activeZone = dest;
   renderTopBar();
-  renderBottomCampusDock();
 
-  await new Promise((r) => setTimeout(r, 150));
   await stageEngine.flyToZone(dest);
 
+  lastLandingAt = performance.now();
   isFlying = false;
   if (domLayer) domLayer.classList.remove("is-flying");
   if (pinsLayer) pinsLayer.classList.remove("is-flying");
+  if (islandLayer) islandLayer.classList.remove("is-flying");
   renderZoneOverlay();
 }
 
@@ -676,15 +809,6 @@ function renderTopBar() {
   };
 }
 
-const DOCK_COMPACT_ZONES = [
-  { id: 0, label: "Генплан" },
-  { id: 1, label: "1·Админ" },
-  { id: 2, label: "2·Бух" },
-  { id: 3, label: "3·Цех", alert: true },
-  { id: 4, label: "4·Весы", alert: true },
-  { id: 5, label: "5·Кабинет" },
-];
-
 const DOCK_AI_CHIPS = [
   { short: "СибСнаб долг", q: "Сколько должна «СибСнаб-Урал» и с какого числа?" },
   { short: "Брак Линии №3", q: "Какая бригада даёт больше всего брака за год?" },
@@ -712,7 +836,6 @@ function inferTargetZoneForQuery(q) {
 async function execGlobalDirectorAiQuery(q, { showPopover = true } = {}) {
   const cleanQ = String(q || "").trim();
   if (!cleanQ) return;
-  if (dockWaveCtrl) dockWaveCtrl.excite();
 
   const res = await askQuestion(cleanQ);
   let headline = cleanAiText(res.headline || "Проверенный SQL-ответ по базе 342 761 запись");
@@ -744,9 +867,16 @@ async function execGlobalDirectorAiQuery(q, { showPopover = true } = {}) {
 
 function renderDirectorAiPopover() {
   const mount = document.getElementById("directorAiPopoverMount");
+  const chipsRow = document.getElementById("aiIslandChipsRow");
   if (!mount) return;
+
+  if (chipsRow) {
+    chipsRow.style.display = aiIslandExpanded && !dockPopoverOpen ? "flex" : "none";
+  }
+
   if (!dockPopoverOpen || !lastDirectorAi) {
     mount.innerHTML = "";
+    if (stageEngine) stageEngine.trackGlassTransition(300);
     return;
   }
 
@@ -757,9 +887,9 @@ function renderDirectorAiPopover() {
     <div class="director-ai-popover materialize" role="region" aria-label="Ответ ИИ-помощника Гендиректора">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:8px">
-          <span class="ai-mini-orb" style="width:18px;height:18px"></span>
+          <span class="ai-mini-orb" style="width:17px;height:17px"></span>
           <span class="t-micro" style="color:var(--sys-green);font-weight:650">
-            ИИ-Помощник Гендиректора · SQL по базе 342 761 запись · 0% галлюцинаций
+            ИИ Гендиректора · SQL по базе 342 761 запись · 0% галлюцинаций
           </span>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
@@ -767,25 +897,25 @@ function renderDirectorAiPopover() {
             ${glyph("telegram")}
             <span>В Telegram</span>
           </button>
-          <button class="glass-btn" id="btnPopCloseAi" style="min-height:26px;padding:3px 10px;font-size:0.73rem">✕ Закрыть</button>
+          <button class="glass-btn" id="btnPopCloseAi" style="min-height:26px;padding:3px 10px;font-size:0.73rem">✕</button>
         </div>
       </div>
 
       <div class="director-ai-popover-well">
         <div class="t-micro">Запрос: «${esc(lastDirectorAi.q)}»</div>
-        <div class="t-title-md" style="margin-top:4px;font-size:1.02rem">${esc(lastDirectorAi.headline)}</div>
-        <div class="t-body" style="margin-top:6px;white-space:pre-line;font-size:0.86rem;font-weight:510">${esc(lastDirectorAi.answer)}</div>
+        <div class="t-title-md" style="margin-top:4px;font-size:1.0rem">${esc(lastDirectorAi.headline)}</div>
+        <div class="t-body" style="margin-top:6px;white-space:pre-line;font-size:0.85rem;font-weight:515">${esc(lastDirectorAi.answer)}</div>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
           ${DOCK_AI_CHIPS.map(
-            (c) => `<button class="dock-ai-chip" data-pop-ai-q="${esc(c.q)}">${esc(c.short)}</button>`
+            (c) => `<button class="ai-island-chip" data-pop-ai-q="${esc(c.q)}">${esc(c.short)}</button>`
           ).join("")}
         </div>
         ${
           showFlyBtn
-            ? `<button class="dock-ai-submit-btn" id="btnPopFlyTarget" data-pop-fly="${jumpZone}">
+            ? `<button class="ai-island-send-btn" id="btnPopFlyTarget" data-pop-fly="${jumpZone}">
                  <span>${esc(lastDirectorAi.jumpLabel || "↘ Влететь в корпус")}</span>
                </button>`
             : ""
@@ -793,6 +923,8 @@ function renderDirectorAiPopover() {
       </div>
     </div>
   `;
+
+  if (stageEngine) stageEngine.trackGlassTransition(360);
 
   mount.querySelector("#btnPopCloseAi").onclick = () => {
     dockPopoverOpen = false;
@@ -816,109 +948,103 @@ function renderDirectorAiPopover() {
   }
 }
 
-function renderBottomCampusDock() {
-  const slot = document.getElementById("twinDockSlot");
-  if (!slot) return;
-
-  if (dockWaveCtrl) {
-    dockWaveCtrl.destroy();
-    dockWaveCtrl = null;
+function setAiIslandExpanded(expanded) {
+  aiIslandExpanded = Boolean(expanded);
+  const cap = document.getElementById("aiIslandCapsule");
+  const chipsRow = document.getElementById("aiIslandChipsRow");
+  const inp = document.getElementById("islandAiInput");
+  if (cap) {
+    cap.classList.toggle("is-expanded", aiIslandExpanded);
   }
+  if (chipsRow) {
+    chipsRow.style.display = aiIslandExpanded && !dockPopoverOpen ? "flex" : "none";
+  }
+  if (stageEngine) {
+    stageEngine.trackGlassTransition(460);
+  }
+  if (aiIslandExpanded && inp) {
+    setTimeout(() => inp.focus(), 70);
+  }
+}
 
-  slot.innerHTML = `
-    <div class="director-ai-dock-wrap">
-      <div id="directorAiPopoverMount" class="director-ai-popover-mount"></div>
+function mountAiIslandShell() {
+  const layer = document.getElementById("twinAiIslandLayer");
+  if (!layer) return;
 
-      <div class="director-ai-liquid-dock">
-        <div class="dock-mob-top-row">
-          <div class="dock-ai-core">
-            <span class="ai-mini-orb"></span>
-            <div class="dock-ai-badge">
-              <span class="dock-ai-badge-title">ИИ Гендиректора</span>
-              <span class="dock-ai-badge-sub">342 761 запись · SQL</span>
-            </div>
-            <canvas id="dockAiWaveCanvas" class="dock-ai-wave-canvas" aria-hidden="true"></canvas>
-          </div>
+  layer.innerHTML = `
+    <div id="directorAiPopoverMount"></div>
 
-          <form id="dockAiForm" class="dock-ai-trough-form">
-            <input
-              id="dockAiInput"
-              type="text"
-              class="dock-ai-input"
-              placeholder="Спросите ИИ-помощника Гендиректора (долг СибСнаб, брак Линии №3, весы, маржа)..."
-              autocomplete="off"
-            />
-            <button type="submit" class="dock-ai-submit-btn">Спросить ИИ →</button>
-          </form>
-        </div>
+    <div id="aiIslandChipsRow" class="ai-island-chips-row" style="display:none">
+      ${DOCK_AI_CHIPS.map(
+        (c) => `<button type="button" class="ai-island-chip" data-island-chip-q="${esc(c.q)}">${esc(c.short)}</button>`
+      ).join("")}
+    </div>
 
-        <div class="dock-mob-scroll-row">
-          <div class="dock-ai-quick-chips">
-            ${DOCK_AI_CHIPS.map(
-              (c) => `<button type="button" class="dock-ai-chip" data-dock-ai-q="${esc(c.q)}">${esc(c.short)}</button>`
-            ).join("")}
-          </div>
-
-          <div class="dock-ai-divider" aria-hidden="true"></div>
-
-          <div class="twin-dock-track">
-            ${DOCK_COMPACT_ZONES.map(
-              (z) => `
-              <button
-                type="button"
-                class="twin-dock-pill ${z.id === activeZone ? "is-current" : ""} ${z.alert ? "has-alert" : ""}"
-                data-dock-zone="${z.id}"
-              >
-                <span class="dock-dot"></span>
-                <span>${esc(z.label)}</span>
-              </button>`
-            ).join("")}
-          </div>
-        </div>
+    <div id="aiIslandCapsule" class="ai-island-capsule" role="button" tabindex="0" aria-label="Спросить ИИ-помощника Гендиректора">
+      <div class="ai-island-collapsed-content">
+        <span class="ai-mini-orb" style="width:18px;height:18px"></span>
+        <span class="ai-island-label">Спросить ИИ</span>
       </div>
+
+      <form id="islandAiForm" class="ai-island-expanded-form">
+        <span class="ai-mini-orb" style="width:19px;height:19px"></span>
+        <input
+          id="islandAiInput"
+          type="text"
+          class="ai-island-input"
+          placeholder="Спросите ИИ Гендиректора по базе 342 761 запись..."
+          autocomplete="off"
+        />
+        <button type="submit" class="ai-island-send-btn">Найти →</button>
+        <button type="button" id="btnCollapseIsland" class="ai-island-close-btn" title="Свернуть">✕</button>
+      </form>
     </div>
   `;
 
-  const waveCv = slot.querySelector("#dockAiWaveCanvas");
-  if (waveCv) {
-    dockWaveCtrl = mountAiWaveform(waveCv);
-  }
+  const cap = layer.querySelector("#aiIslandCapsule");
+  const form = layer.querySelector("#islandAiForm");
+  const inp = layer.querySelector("#islandAiInput");
+  const closeBtn = layer.querySelector("#btnCollapseIsland");
 
-  renderDirectorAiPopover();
+  cap.addEventListener("click", (e) => {
+    if (!aiIslandExpanded) {
+      e.stopPropagation();
+      setAiIslandExpanded(true);
+    }
+  });
 
-  const form = slot.querySelector("#dockAiForm");
-  const input = slot.querySelector("#dockAiInput");
-  form.onsubmit = (ev) => {
-    ev.preventDefault();
-    const val = input.value.trim();
+  cap.addEventListener("keydown", (e) => {
+    if (!aiIslandExpanded && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      setAiIslandExpanded(true);
+    }
+  });
+
+  closeBtn.onclick = (e) => {
+    e.stopPropagation();
+    dockPopoverOpen = false;
+    renderDirectorAiPopover();
+    setAiIslandExpanded(false);
+  };
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const val = inp.value.trim();
     if (!val) {
       execGlobalDirectorAiQuery(DOCK_AI_CHIPS[0].q, { showPopover: activeZone !== 5 });
       return;
     }
     execGlobalDirectorAiQuery(val, { showPopover: activeZone !== 5 });
-    input.value = "";
+    inp.value = "";
   };
 
-  slot.querySelectorAll("[data-dock-ai-q]").forEach((btn) => {
+  layer.querySelectorAll("[data-island-chip-q]").forEach((btn) => {
     btn.onclick = (ev) => {
+      ev.stopPropagation();
       if (stageEngine) stageEngine.triggerShockwave(ev.clientX, ev.clientY, [0.34, 0.88, 0.72]);
-      execGlobalDirectorAiQuery(btn.getAttribute("data-dock-ai-q"), { showPopover: activeZone !== 5 });
+      execGlobalDirectorAiQuery(btn.getAttribute("data-island-chip-q"), { showPopover: activeZone !== 5 });
     };
   });
-
-  slot.querySelectorAll("[data-dock-zone]").forEach((btn) => {
-    btn.onclick = (ev) => {
-      const z = Number(btn.getAttribute("data-dock-zone"));
-      navigateToZone(z, { clientX: ev.clientX, clientY: ev.clientY });
-    };
-  });
-
-  if (window.innerWidth <= 920) {
-    const curBtn = slot.querySelector(".twin-dock-pill.is-current");
-    if (curBtn) {
-      curBtn.scrollIntoView({ block: "nearest", inline: "center" });
-    }
-  }
 }
 
 /* ==================== AR TETHER SVG HELPER ==================== */
@@ -2038,6 +2164,18 @@ function renderZoneOverlay() {
   else if (activeZone === 3) renderExtrusionHallZone(domLayer);
   else if (activeZone === 4) renderWeighbridgeZone(domLayer);
   else if (activeZone === 5) renderDirectorOfficeZone(domLayer);
+
+  if (activeZone === 0) {
+    document.querySelectorAll("#twinDomLayer .twin-beacon").forEach((b) => {
+      const bz = Number(b.getAttribute("data-fly-zone"));
+      b.classList.toggle("is-aimed", bz === aimedZone);
+      b.addEventListener("pointerenter", () => updateAimedBeaconHighlight(bz));
+    });
+  }
+
+  if (stageEngine) {
+    stageEngine.trackGlassTransition(380);
+  }
 }
 
 /* ==================== GLOBAL KEYBOARD SHORTCUTS & BOOT ==================== */
@@ -2046,6 +2184,9 @@ document.addEventListener("click", (e) => {
   const menu = document.getElementById("twinRoleMenu");
   if (menu && !e.target.closest("#twinRoleWrap")) {
     menu.style.display = "none";
+  }
+  if (aiIslandExpanded && !dockPopoverOpen && !e.target.closest("#twinAiIslandLayer")) {
+    setAiIslandExpanded(false);
   }
 });
 
@@ -2060,6 +2201,8 @@ document.addEventListener("keydown", (e) => {
     } else if (dockPopoverOpen) {
       dockPopoverOpen = false;
       renderDirectorAiPopover();
+    } else if (aiIslandExpanded) {
+      setAiIslandExpanded(false);
     } else if (activeZone !== 0 && !isFlying) {
       navigateToZone(0);
     }
@@ -2068,8 +2211,6 @@ document.addEventListener("keydown", (e) => {
 
 async function bootTwin() {
   applyTheme(getTheme(), { persist: false });
-  mountOpticalLiquidGlass();
-  mountAmbientSpatialBackdrop(document.getElementById("ambientStageCanvas"));
   await loadAllData();
   const store = getData();
   accCashRub = (store.today && store.today.periods && store.today.periods.today.cash_rub) || 7110000;
@@ -2077,7 +2218,6 @@ async function bootTwin() {
   ensureTwinShell();
   stageEngine.setZoneInstant(0);
   renderTopBar();
-  renderBottomCampusDock();
   renderZoneOverlay();
 
   onThemeChange((nextTh) => {
