@@ -21,7 +21,7 @@ import {
   esc,
 } from "./format.js";
 import { glyph } from "./icons.js?v=12";
-import { renderOdometerHtml } from "./visuals.js?v=12";
+import { renderOdometerHtml } from "./visuals.js?v=16";
 
 export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
   const {
@@ -364,15 +364,15 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
               <div style="text-align:center;padding-top:0.4cqw">
                 <div class="cqw-title">${esc(m.dockHeadline)}</div>
                 <div class="c1-solo-kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9cqw;margin-top:0.9cqw">
-                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:var(--well-bg);box-shadow:var(--well-shadow)">
                     <div class="cqw-micro">Выручка без НДС</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw">${fmtMoney(ov.meta.revenue_no_vat_rub)}</div>
                   </div>
-                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:var(--well-bg);box-shadow:var(--well-shadow)">
                     <div class="cqw-micro">Выявлено потерь ИИ</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw;color:var(--sys-amber)">${fmtMoney(Object.values(ov.detected_losses_v2_rub || {}).reduce((s, v) => s + (Number(v) || 0), 0))}</div>
                   </div>
-                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:rgba(12,18,28,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)">
+                  <div class="c1-solo-well" style="padding:0.55cqw;border-radius:0.7cqw;background:var(--well-bg);box-shadow:var(--well-shadow)">
                     <div class="cqw-micro">Возврат прибыли ИИ</div>
                     <div class="cqw-headline tabular" style="margin-top:0.18cqw;color:var(--sys-green)">+${fmtMoney(scReal.annual_run_rate_rub)}</div>
                   </div>
@@ -396,7 +396,7 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
             class="rt-trough-input"
             placeholder="Задайте вопрос ИИ по базе завода (выручка, скидки, смены, весы)..."
           />
-          <button type="submit" class="rt-lens-tag" style="padding:0.42cqw 0.95cqw;font-size:0.76cqw;background:rgba(56,152,255,0.35);color:#fff">
+          <button type="submit" class="rt-lens-tag rt-cta-tag" style="padding:0.42cqw 0.95cqw;font-size:0.76cqw">
             Спросить →
           </button>
         </form>
@@ -467,8 +467,8 @@ export function renderNodeCopilot(domLayer, bottomDockSlot, stageFrameEl, ctx) {
             <span class="cqw-headline">Банк и Автопилот 1С</span>
           </div>
           <div class="rt-pin" style="left:35.3%;top:64.3%;width:8.2%;text-align:center;pointer-events:none">
-            <div class="cqw-headline tabular" style="font-size:0.86cqw;color:#fff">${esc(m.s2.beakerMain)}</div>
-            <div class="cqw-micro" style="color:rgba(235,248,255,0.88)">${esc(m.s2.beakerSub)}</div>
+            <div class="cqw-headline tabular" style="font-size:0.86cqw;color:var(--label-primary)">${esc(m.s2.beakerMain)}</div>
+            <div class="cqw-micro" style="color:var(--label-secondary)">${esc(m.s2.beakerSub)}</div>
           </div>
 
           <div class="rt-pin cqw-sub" style="left:29.8%;top:76.6%;width:18.6%;text-align:center;font-size:0.73cqw">

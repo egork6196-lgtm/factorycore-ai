@@ -104,14 +104,13 @@ export function mountAmbientSpatialBackdrop(canvas) {
   const ripples = [];
   let lastRippleAt = 0;
 
-  // Subtle floating optical caustic motes
-  const motes = Array.from({ length: 28 }, (_, i) => ({
+  // Subtle floating achromatic optical dust motes (zero yellow/cyan tint)
+  const motes = Array.from({ length: 24 }, (_, i) => ({
     x: ((i * 37) % 100) / 100,
     y: ((i * 61) % 100) / 100,
-    r: 0.9 + (i % 3) * 0.55,
-    vx: (i % 2 === 0 ? 1 : -1) * (0.00008 + (i % 4) * 0.00003),
-    vy: -0.00012 - (i % 5) * 0.00003,
-    hue: i % 3 === 0 ? "251,191,36" : "76,201,240",
+    r: 0.85 + (i % 3) * 0.45,
+    vx: (i % 2 === 0 ? 1 : -1) * (0.00007 + (i % 4) * 0.000025),
+    vy: -0.0001 - (i % 5) * 0.000025,
   }));
 
   function resize() {
@@ -140,21 +139,22 @@ export function mountAmbientSpatialBackdrop(canvas) {
   }
 
   // Subtle architectural CAD etching: Left = Blown-Film Extruder Tower; Right = Roll Winder & Platform Scale
-  function drawIndustrialReliefs(t, mxPx, myPx) {
+  function drawIndustrialReliefs(t, mxPx, myPx, isDay) {
     const pxOffset = (pointer.x - 0.5) * -18;
     const pyOffset = (pointer.y - 0.5) * -12;
+    const strokeRgb = isDay ? "17, 19, 24" : "244, 245, 248";
 
     // 1. Left Margin Relief: Blown-film extrusion line (экструдер рукавной плёнки)
     const lx = width * 0.065 + pxOffset;
     const ly = height * 0.54 + pyOffset;
     const distLeft = Math.hypot(mxPx - lx, myPx - ly);
-    const leftBoost = Math.max(0, 1 - distLeft / 420) * 0.085;
-    const leftAlpha = 0.036 + leftBoost;
+    const leftBoost = Math.max(0, 1 - distLeft / 420) * (isDay ? 0.065 : 0.075);
+    const leftAlpha = (isDay ? 0.038 : 0.032) + leftBoost;
 
     ctx.save();
     ctx.translate(lx, ly);
-    ctx.strokeStyle = `rgba(186, 224, 255, ${leftAlpha.toFixed(3)})`;
-    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = `rgba(${strokeRgb}, ${leftAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.1;
 
     // Extruder base & hopper
     ctx.strokeRect(-42, 74, 84, 28);
@@ -195,13 +195,13 @@ export function mountAmbientSpatialBackdrop(canvas) {
     const rx = width * 0.93 + pxOffset;
     const ry = height * 0.57 + pyOffset;
     const distRight = Math.hypot(mxPx - rx, myPx - ry);
-    const rightBoost = Math.max(0, 1 - distRight / 420) * 0.085;
-    const rightAlpha = 0.036 + rightBoost;
+    const rightBoost = Math.max(0, 1 - distRight / 420) * (isDay ? 0.065 : 0.075);
+    const rightAlpha = (isDay ? 0.038 : 0.032) + rightBoost;
 
     ctx.save();
     ctx.translate(rx, ry);
-    ctx.strokeStyle = `rgba(251, 208, 140, ${rightAlpha.toFixed(3)})`;
-    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = `rgba(${strokeRgb}, ${rightAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.1;
 
     // Jumbo polymer roll (концентрические витки рулона + шпуля Ø76мм)
     for (const rad of [46, 33, 18, 9]) {
@@ -245,39 +245,43 @@ export function mountAmbientSpatialBackdrop(canvas) {
 
     const mxPx = pointer.x * width;
     const myPx = pointer.y * height;
+    const isDay = document.documentElement.getAttribute("data-theme") === "daylight";
 
-    // 1. Passive breathing warm-amber studio light pool (top-left, signature of Concept Г & 1А)
-    const ambX = width * (0.17 + Math.sin(t * 0.31) * 0.045) + (pointer.x - 0.5) * 36;
-    const ambY = height * (0.16 + Math.cos(t * 0.24) * 0.04) + (pointer.y - 0.5) * 26;
-    const gAmber = ctx.createRadialGradient(ambX, ambY, 10, ambX, ambY, Math.max(width, height) * 0.46);
-    gAmber.addColorStop(0, "rgba(251, 168, 56, 0.115)");
-    gAmber.addColorStop(0.45, "rgba(245, 158, 11, 0.035)");
-    gAmber.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = gAmber;
+    // 1. Pure neutral overhead architectural softbox / daylight skylight pool (ZERO orange, ZERO blue!)
+    const softX = width * (0.5 + Math.sin(t * 0.25) * 0.04) + (pointer.x - 0.5) * 28;
+    const softY = height * (0.12 + Math.cos(t * 0.21) * 0.03) + (pointer.y - 0.5) * 20;
+    const gSoft = ctx.createRadialGradient(softX, softY, 10, softX, softY, Math.max(width, height) * 0.56);
+    if (isDay) {
+      gSoft.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+      gSoft.addColorStop(0.55, "rgba(255, 255, 255, 0.22)");
+      gSoft.addColorStop(1, "rgba(255, 255, 255, 0)");
+    } else {
+      gSoft.addColorStop(0, "rgba(255, 255, 255, 0.042)");
+      gSoft.addColorStop(0.5, "rgba(240, 242, 247, 0.014)");
+      gSoft.addColorStop(1, "rgba(0, 0, 0, 0)");
+    }
+    ctx.fillStyle = gSoft;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Passive breathing cool-sapphire caustic pool (lower-right)
-    const sapX = width * (0.81 + Math.cos(t * 0.27) * 0.05) - (pointer.x - 0.5) * 34;
-    const sapY = height * (0.76 + Math.sin(t * 0.35) * 0.045) - (pointer.y - 0.5) * 24;
-    const gSapphire = ctx.createRadialGradient(sapX, sapY, 10, sapX, sapY, Math.max(width, height) * 0.48);
-    gSapphire.addColorStop(0, "rgba(56, 189, 248, 0.105)");
-    gSapphire.addColorStop(0.5, "rgba(14, 116, 214, 0.035)");
-    gSapphire.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = gSapphire;
-    ctx.fillRect(0, 0, width, height);
-
-    // 3. Mouse-reactive caustic studio spotlight following cursor
-    const gCursor = ctx.createRadialGradient(mxPx, myPx, 4, mxPx, myPx, 360);
-    gCursor.addColorStop(0, "rgba(165, 228, 255, 0.095)");
-    gCursor.addColorStop(0.42, "rgba(251, 191, 36, 0.032)");
-    gCursor.addColorStop(1, "rgba(0, 0, 0, 0)");
+    // 2. Mouse-reactive pure neutral specular studio spotlight
+    const gCursor = ctx.createRadialGradient(mxPx, myPx, 4, mxPx, myPx, 340);
+    if (isDay) {
+      gCursor.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+      gCursor.addColorStop(0.5, "rgba(255, 255, 255, 0.14)");
+      gCursor.addColorStop(1, "rgba(255, 255, 255, 0)");
+    } else {
+      gCursor.addColorStop(0, "rgba(255, 255, 255, 0.048)");
+      gCursor.addColorStop(0.48, "rgba(240, 242, 248, 0.015)");
+      gCursor.addColorStop(1, "rgba(0, 0, 0, 0)");
+    }
     ctx.fillStyle = gCursor;
     ctx.fillRect(0, 0, width, height);
 
-    // 4. Delicate Industrial Silhouettes (Extruder Tower & Roll/Scale) reactive to cursor light
-    drawIndustrialReliefs(t, mxPx, myPx);
+    // 3. Delicate Industrial CAD Silhouettes (Extruder Tower & Roll/Scale)
+    drawIndustrialReliefs(t, mxPx, myPx, isDay);
 
-    // 5. Mouse-triggered soft optical caustic ripples
+    // 4. Mouse-triggered neutral optical ripples
+    const rippleRgb = isDay ? "17, 19, 24" : "244, 245, 248";
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
       rp.r += 2.4;
@@ -288,22 +292,23 @@ export function mountAmbientSpatialBackdrop(canvas) {
       }
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(186, 230, 253, ${rp.alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = `rgba(${rippleRgb}, ${(rp.alpha * (isDay ? 0.45 : 0.75)).toFixed(3)})`;
+      ctx.lineWidth = 1.05;
       ctx.stroke();
     }
 
-    // 6. Floating optical micro-motes
+    // 5. Floating achromatic optical micro-motes
+    const moteRgb = isDay ? "72, 78, 90" : "240, 242, 247";
     for (const m of motes) {
       m.x = (m.x + m.vx + 1) % 1;
       m.y = (m.y + m.vy + 1) % 1;
       const px = m.x * width;
       const py = m.y * height;
       const near = Math.max(0, 1 - Math.hypot(px - mxPx, py - myPx) / 280);
-      const alpha = 0.09 + near * 0.24;
-      ctx.fillStyle = `rgba(${m.hue}, ${alpha.toFixed(3)})`;
+      const alpha = (isDay ? 0.06 : 0.07) + near * 0.16;
+      ctx.fillStyle = `rgba(${moteRgb}, ${alpha.toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(px, py, m.r + near * 0.9, 0, Math.PI * 2);
+      ctx.arc(px, py, m.r + near * 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -740,18 +745,25 @@ export function mountAiWaveform(canvas) {
   let destroyed = false;
   let energy = 1.0;
 
-  const ribbons = [
-    { color: "rgba(76, 201, 240, 0.78)", freq: 2.1, speed: 1.9, amp: 0.34, phase: 0 },
-    { color: "rgba(168, 85, 247, 0.68)", freq: 2.7, speed: -1.5, amp: 0.28, phase: 1.3 },
-    { color: "rgba(251, 176, 59, 0.72)", freq: 1.7, speed: 1.3, amp: 0.26, phase: 2.5 },
-    { color: "rgba(52, 211, 153, 0.62)", freq: 3.2, speed: 2.2, amp: 0.2, phase: 3.9 },
+  const ribbonsObsidian = [
+    { color: "rgba(244, 245, 248, 0.82)", freq: 2.1, speed: 1.9, amp: 0.34, phase: 0 },
+    { color: "rgba(160, 168, 182, 0.58)", freq: 2.7, speed: -1.5, amp: 0.28, phase: 1.3 },
+    { color: "rgba(52, 211, 153, 0.64)", freq: 1.7, speed: 1.3, amp: 0.25, phase: 2.5 },
+    { color: "rgba(255, 107, 74, 0.52)", freq: 3.2, speed: 2.2, amp: 0.19, phase: 3.9 },
+  ];
+
+  const ribbonsDaylight = [
+    { color: "rgba(17, 19, 23, 0.76)", freq: 2.1, speed: 1.9, amp: 0.34, phase: 0 },
+    { color: "rgba(100, 108, 122, 0.52)", freq: 2.7, speed: -1.5, amp: 0.28, phase: 1.3 },
+    { color: "rgba(5, 150, 105, 0.68)", freq: 1.7, speed: 1.3, amp: 0.25, phase: 2.5 },
+    { color: "rgba(217, 56, 30, 0.56)", freq: 3.2, speed: 2.2, amp: 0.19, phase: 3.9 },
   ];
 
   function resize() {
     const r = canvas.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(260, r.width);
-    height = Math.max(54, r.height);
+    width = Math.max(200, r.width);
+    height = Math.max(42, r.height);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -760,12 +772,14 @@ export function mountAiWaveform(canvas) {
   function frame(now) {
     if (destroyed) return;
     const t = now * 0.001;
+    const isDay = document.documentElement.getAttribute("data-theme") === "daylight";
     energy += (1.0 - energy) * 0.04;
     ctx.clearRect(0, 0, width, height);
 
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = isDay ? "source-over" : "lighter";
     const midY = height * 0.5;
+    const ribbons = isDay ? ribbonsDaylight : ribbonsObsidian;
 
     for (const rb of ribbons) {
       ctx.beginPath();

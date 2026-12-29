@@ -40,19 +40,19 @@ export function mountStageFxOverlay(canvas) {
     [0.146, 0.500],
   ];
 
-  // 3 downward amber/coral splash curves on plate_flow1a.jpg
+  // 3 downward surgical coral splash curves on plate_flow1a.jpg
   const FLOW1A_WISPS = [
-    { p0: [0.365, 0.445], p1: [0.435, 0.535], p2: [0.275, 0.610], p3: [0.246, 0.715], rgb: "252, 196, 92" },
-    { p0: [0.372, 0.435], p1: [0.425, 0.545], p2: [0.485, 0.615], p3: [0.496, 0.715], rgb: "251, 162, 85" },
-    { p0: [0.674, 0.442], p1: [0.735, 0.485], p2: [0.708, 0.605], p3: [0.752, 0.715], rgb: "248, 130, 120" },
+    { p0: [0.365, 0.445], p1: [0.435, 0.535], p2: [0.275, 0.610], p3: [0.246, 0.715] },
+    { p0: [0.372, 0.435], p1: [0.425, 0.545], p2: [0.485, 0.615], p3: [0.496, 0.715] },
+    { p0: [0.674, 0.442], p1: [0.735, 0.485], p2: [0.708, 0.605], p3: [0.752, 0.715] },
   ];
 
   // 4 curved glass conduits on plate_gpro3.jpg (normalized 0..1)
   const GPRO3_CONDUITS = [
-    { p0: [0.430, 0.215], p1: [0.430, 0.475], p2: [0.225, 0.430], p3: [0.210, 0.542], rgb: "252, 200, 96" },
-    { p0: [0.475, 0.215], p1: [0.478, 0.455], p2: [0.415, 0.465], p3: [0.402, 0.542], rgb: "92, 225, 255" },
-    { p0: [0.522, 0.215], p1: [0.522, 0.455], p2: [0.585, 0.465], p3: [0.592, 0.542], rgb: "251, 168, 92" },
-    { p0: [0.568, 0.215], p1: [0.575, 0.455], p2: [0.770, 0.435], p3: [0.788, 0.542], rgb: "88, 178, 255" },
+    { p0: [0.430, 0.215], p1: [0.430, 0.475], p2: [0.225, 0.430], p3: [0.210, 0.542], kind: "emerald" },
+    { p0: [0.475, 0.215], p1: [0.478, 0.455], p2: [0.415, 0.465], p3: [0.402, 0.542], kind: "neutral" },
+    { p0: [0.522, 0.215], p1: [0.522, 0.455], p2: [0.585, 0.465], p3: [0.592, 0.542], kind: "coral" },
+    { p0: [0.568, 0.215], p1: [0.575, 0.455], p2: [0.770, 0.435], p3: [0.788, 0.542], kind: "neutral" },
   ];
 
   // Ambient river photons for Flow 1A
@@ -135,24 +135,39 @@ export function mountStageFxOverlay(canvas) {
     const t = now * 0.001;
     ctx.clearRect(0, 0, width, height);
 
+    const isDay = document.documentElement.getAttribute("data-theme") === "daylight";
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = isDay ? "source-over" : "lighter";
 
     if (mode === 1) {
-      // 1. Flow 1A horizontal stream photons
+      // 1. Flow 1A horizontal stream photons (pure silver/slate -> refined emerald)
       for (const p of riverPhotons) {
         p.u = (p.u + p.speed) % 1;
         const pt = evalFlow1APath(p.u, p.srcIdx, p.archDir, t);
-        const col = p.u > 0.62 ? "rgba(74, 222, 128, 0.72)" : "rgba(92, 225, 255, 0.72)";
-        drawGlowOrb(pt.x, pt.y, p.r * 4.2, "rgba(255,255,255,0.92)", col);
+        const core = isDay ? "rgba(17, 19, 24, 0.65)" : "rgba(255, 255, 255, 0.92)";
+        const halo =
+          p.u > 0.64
+            ? isDay
+              ? "rgba(5, 150, 105, 0.46)"
+              : "rgba(52, 211, 153, 0.64)"
+            : isDay
+              ? "rgba(100, 108, 122, 0.28)"
+              : "rgba(226, 230, 238, 0.52)";
+        drawGlowOrb(pt.x, pt.y, p.r * 3.8, core, halo);
       }
 
-      // 2. Downward amber/coral wisp droplets
+      // 2. Downward surgical coral wisp droplets
       for (const wp of wispPhotons) {
         wp.t = (wp.t + wp.speed) % 1;
         const w = FLOW1A_WISPS[wp.wIdx];
         const pt = evalCubicBezier(w.p0, w.p1, w.p2, w.p3, wp.t);
-        drawGlowOrb(pt.x, pt.y, 7.5, "#fffbeb", `rgba(${w.rgb}, 0.78)`);
+        drawGlowOrb(
+          pt.x,
+          pt.y,
+          7.0,
+          isDay ? "rgba(180, 35, 24, 0.85)" : "#fff5f2",
+          isDay ? "rgba(217, 56, 30, 0.42)" : "rgba(255, 107, 74, 0.68)"
+        );
       }
 
       // 3. Hero WhatsApp injected packet comets
@@ -165,12 +180,12 @@ export function mountStageFxOverlay(canvas) {
           continue;
         }
         const pt = evalFlow1APath(hp.u, 0, -1, t);
-        const rgb = hp.isClean ? "74, 222, 128" : "251, 191, 36";
+        const rgb = hp.isClean ? (isDay ? "5, 150, 105" : "52, 211, 153") : isDay ? "217, 56, 30" : "255, 107, 74";
         for (let tr = 1; tr <= 4; tr++) {
           const prev = evalFlow1APath(Math.max(0, hp.u - tr * 0.022), 0, -1, t);
-          drawGlowOrb(prev.x, prev.y, 14 - tr * 2, "rgba(255,255,255,0.5)", `rgba(${rgb}, ${0.42 - tr * 0.08})`);
+          drawGlowOrb(prev.x, prev.y, 13 - tr * 2, "rgba(255,255,255,0.6)", `rgba(${rgb}, ${0.4 - tr * 0.08})`);
         }
-        drawGlowOrb(pt.x, pt.y, 22, "#ffffff", `rgba(${rgb}, 0.95)`);
+        drawGlowOrb(pt.x, pt.y, 20, "#ffffff", `rgba(${rgb}, 0.9)`);
       }
 
       // 4. Upward emerald resolution surges into 1C Crystal Drum (0.855, 0.405)
@@ -185,18 +200,24 @@ export function mountStageFxOverlay(canvas) {
         const u = sg.t * sg.t * (3 - 2 * sg.t);
         const nx = sg.nx + (0.855 - sg.nx) * u;
         const ny = sg.ny + (0.405 - sg.ny) * u - Math.sin(sg.t * Math.PI) * 0.08;
-        drawGlowOrb(nx, ny, 22, "#ffffff", "rgba(74, 222, 128, 0.95)");
+        drawGlowOrb(nx, ny, 20, "#ffffff", isDay ? "rgba(5, 150, 105, 0.85)" : "rgba(52, 211, 153, 0.9)");
       }
     } else if (mode === 2) {
-      // 1. Concept Г-Pro 3: Flowing light photons down the 4 curved 3D glass conduits
+      // 1. Concept Г-Pro 3: Flowing neutral titanium/emerald/coral photons down the 4 curved 3D glass conduits
       for (const cp of conduitPhotons) {
         cp.t = (cp.t + cp.speed) % 1;
         const c = GPRO3_CONDUITS[cp.cIdx];
         const pt = evalCubicBezier(c.p0, c.p1, c.p2, c.p3, cp.t);
-        drawGlowOrb(pt.x, pt.y, 9.5, "#ffffff", `rgba(${c.rgb}, 0.72)`);
+        const rgb =
+          c.kind === "emerald"
+            ? isDay ? "5, 150, 105" : "52, 211, 153"
+            : c.kind === "coral"
+              ? isDay ? "217, 56, 30" : "255, 107, 74"
+              : isDay ? "55, 62, 74" : "235, 238, 245";
+        drawGlowOrb(pt.x, pt.y, 8.5, isDay ? `rgba(${rgb}, 0.85)` : "#ffffff", `rgba(${rgb}, ${isDay ? 0.36 : 0.62})`);
       }
 
-      // 2. Rotating optical radar sweep inside Block 4's etched 3D glass radar (center 0.810, 0.675)
+      // 2. Rotating neutral titanium/slate radar sweep inside Block 4's etched 3D glass radar (center 0.810, 0.675)
       const rcx = 0.810 * width;
       const rcy = 0.675 * height;
       const rx = 0.062 * width;
@@ -208,8 +229,13 @@ export function mountStageFxOverlay(canvas) {
       ctx.scale(1, ry / Math.max(1, rx));
       ctx.rotate(angle);
       const sweepGrad = ctx.createLinearGradient(0, 0, rx, 0);
-      sweepGrad.addColorStop(0, "rgba(92, 225, 255, 0.04)");
-      sweepGrad.addColorStop(1, "rgba(92, 225, 255, 0.28)");
+      if (isDay) {
+        sweepGrad.addColorStop(0, "rgba(17, 19, 24, 0.02)");
+        sweepGrad.addColorStop(1, "rgba(17, 19, 24, 0.16)");
+      } else {
+        sweepGrad.addColorStop(0, "rgba(244, 245, 248, 0.03)");
+        sweepGrad.addColorStop(1, "rgba(244, 245, 248, 0.22)");
+      }
       ctx.fillStyle = sweepGrad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -218,19 +244,26 @@ export function mountStageFxOverlay(canvas) {
       ctx.fill();
       ctx.restore();
     } else if (mode === 3) {
-      // Solo AI Screen: Multi-harmonic iridescent Apple Intelligence light ribbon inside curved 3D crystal slab
+      // Solo AI Screen: Refined titanium-silver & subtle emerald/coral harmonic ribbon inside curved 3D crystal slab
       waveEnergy += (1.0 - waveEnergy) * 0.045;
       const x0 = width * 0.19;
       const x1 = width * 0.81;
       const midY = height * 0.365;
-      const ampBase = height * 0.045 * waveEnergy;
+      const ampBase = height * 0.042 * waveEnergy;
 
-      const ribbons = [
-        { col: "rgba(92, 225, 255, 0.78)", freq: 2.1, spd: 1.9, amp: 1.0, ph: 0 },
-        { col: "rgba(192, 132, 252, 0.68)", freq: 2.7, spd: -1.5, amp: 0.82, ph: 1.3 },
-        { col: "rgba(251, 191, 36, 0.72)", freq: 1.7, spd: 1.3, amp: 0.76, ph: 2.5 },
-        { col: "rgba(74, 222, 128, 0.62)", freq: 3.1, spd: 2.2, amp: 0.58, ph: 3.8 },
-      ];
+      const ribbons = isDay
+        ? [
+            { col: "rgba(17, 19, 23, 0.62)", freq: 2.1, spd: 1.9, amp: 1.0, ph: 0 },
+            { col: "rgba(110, 118, 132, 0.45)", freq: 2.7, spd: -1.5, amp: 0.82, ph: 1.3 },
+            { col: "rgba(5, 150, 105, 0.56)", freq: 1.7, spd: 1.3, amp: 0.74, ph: 2.5 },
+            { col: "rgba(217, 56, 30, 0.48)", freq: 3.1, spd: 2.2, amp: 0.56, ph: 3.8 },
+          ]
+        : [
+            { col: "rgba(244, 245, 248, 0.78)", freq: 2.1, spd: 1.9, amp: 1.0, ph: 0 },
+            { col: "rgba(155, 162, 176, 0.55)", freq: 2.7, spd: -1.5, amp: 0.82, ph: 1.3 },
+            { col: "rgba(52, 211, 153, 0.60)", freq: 1.7, spd: 1.3, amp: 0.74, ph: 2.5 },
+            { col: "rgba(255, 107, 74, 0.50)", freq: 3.1, spd: 2.2, amp: 0.56, ph: 3.8 },
+          ];
 
       for (const rb of ribbons) {
         ctx.beginPath();

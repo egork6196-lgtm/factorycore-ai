@@ -1,11 +1,10 @@
 /* ============================================================================
-   FactoryCore Spatial AI — Концепт №2: Volumetric Apple Wet Liquid Glass System
-   - True multi-layered refractive 3D acrylic/crystal slabs over 16:9 WebGL2 + 4K FPV Twin
-   - Cursor-reactive specular caustic glare (--mx / --my), double Fresnel rims, 3D bottom extrusion
-   - AR optical tethers, standing sloshing liquid beaker, rolling 3D crystal drums, iridescent AI lens
+   FactoryCore Spatial AI — Концепт №2: Pure Neutral Liquid Glass System (A & B)
+   - Theme A ("daylight"): Apple Park Daylight & Pure Clear White Optical Glass
+   - Theme B ("obsidian"): Fey Pure Mineral Obsidian (#08090B) & Smoked Quartz
+   - Zero muddy blue tint, zero yellow-cyan gradient borders, zero glossy 2008 blue buttons
    ============================================================================ */
 
-/* Desktop 16:9 visual viewport wrapper (transparent pass-through on > 920px, framed 16:9 card on mobile) */
 .twin-visual-viewport {
   position: absolute;
   inset: 0;
@@ -25,7 +24,6 @@
   flex-wrap: wrap;
 }
 
-/* Seamless 16:9 flight video layer directly above WebGL2 canvas and below Liquid Glass DOM */
 .twin-flight-video {
   position: absolute;
   inset: 0;
@@ -69,37 +67,28 @@
     filter 240ms ease;
 }
 
-/* ==================== AUTHENTIC VOLUMETRIC APPLE WET LIQUID GLASS SLAB ==================== */
+/* ==================== PURE NEUTRAL APPLE LIQUID GLASS SLAB (ADAPTS TO A & B) ==================== */
 
 .wet-slab {
   position: absolute;
   border-radius: 1.35cqw;
   padding: 0.95cqw 1.15cqw;
-  /* Translucent wet crystal interior with subtle depth tint — underlying 3D architecture shines right through! */
+  color: var(--label-primary);
   background:
     radial-gradient(
       240px circle at var(--mx, 50%) var(--my, 15%),
-      rgba(255, 255, 255, 0.20) 0%,
-      rgba(120, 225, 255, 0.08) 36%,
-      rgba(255, 255, 255, 0.0) 72%
+      var(--slab-glare) 0%,
+      transparent 72%
     ),
     linear-gradient(
-      155deg,
-      rgba(36, 52, 76, 0.50) 0%,
-      rgba(16, 24, 38, 0.44) 52%,
-      rgba(10, 16, 27, 0.58) 100%
+      160deg,
+      var(--slab-bg-top) 0%,
+      var(--slab-bg-mid) 54%,
+      var(--slab-bg-bot) 100%
     );
-  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
-  backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
-  /* Multi-bounce Fresnel specular rim + 3D extruded acrylic bottom edge + ambient drop shadow */
-  box-shadow:
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.68),
-    inset 1px 0 0.5px rgba(255, 255, 255, 0.34),
-    inset -1px 0 0.5px rgba(125, 211, 252, 0.22),
-    inset 0 -3px 8px rgba(92, 225, 255, 0.14),
-    0 3px 0 rgba(165, 228, 255, 0.18),
-    0 20px 44px rgba(2, 6, 15, 0.66),
-    0 4px 14px rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
+  box-shadow: var(--slab-shadow);
   overflow: hidden;
   transition:
     transform 260ms var(--ease-spring),
@@ -107,20 +96,14 @@
     background 240ms ease;
 }
 
-/* Chromatic dispersion refractive border ring via CSS mask */
+/* Achromatic Optical Specular Rim (1px masked hairline, ZERO yellow/cyan border) */
 .wet-slab::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.15px;
-  background: linear-gradient(
-    138deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(103, 232, 249, 0.45) 32%,
-    rgba(255, 255, 255, 0.10) 60%,
-    rgba(251, 191, 36, 0.42) 100%
-  );
+  padding: 1px;
+  background: var(--rim-grad-neutral);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -129,37 +112,12 @@
   pointer-events: none;
 }
 
-/* Subtle top curved wet meniscus sheen */
-.wet-slab::after {
-  content: "";
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 0;
-  height: 36%;
-  border-radius: 0 0 50% 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-}
-
 .wet-slab.tone-amber::before {
-  background: linear-gradient(
-    138deg,
-    rgba(255, 251, 235, 0.86) 0%,
-    rgba(251, 191, 36, 0.62) 38%,
-    rgba(255, 255, 255, 0.12) 64%,
-    rgba(248, 113, 113, 0.50) 100%
-  );
+  background: var(--rim-grad-alert);
 }
 
 .wet-slab.tone-emerald::before {
-  background: linear-gradient(
-    138deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(52, 211, 153, 0.58) 38%,
-    rgba(255, 255, 255, 0.12) 65%,
-    rgba(56, 189, 248, 0.45) 100%
-  );
+  background: var(--rim-grad-emerald);
 }
 
 /* ==================== K0 MASTERPLAN SPATIAL LIQUID GLASS BUILDING BEACONS ==================== */
@@ -181,29 +139,25 @@
   animation: beaconMaterialize 340ms var(--ease-spring) both;
   min-width: 15.8cqw;
   max-width: 19.8cqw;
-  padding: 0.66cqw 0.86cqw;
+  padding: 0.68cqw 0.88cqw;
   border-radius: 1.15cqw;
   cursor: pointer;
   text-align: left;
   border: none;
+  color: var(--label-primary);
   background:
     radial-gradient(
       180px circle at var(--mx, 50%) var(--my, 20%),
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(92, 225, 255, 0.09) 42%,
-      transparent 75%
+      var(--slab-glare) 0%,
+      transparent 74%
     ),
-    linear-gradient(155deg, rgba(32, 47, 70, 0.54) 0%, rgba(12, 19, 31, 0.62) 100%);
-  -webkit-backdrop-filter: blur(20px) saturate(205%) brightness(1.09);
-  backdrop-filter: blur(20px) saturate(205%) brightness(1.09);
-  box-shadow:
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.72),
-    inset 0 -2.5px 6px rgba(92, 225, 255, 0.16),
-    0 2.5px 0 rgba(165, 228, 255, 0.20),
-    0 16px 34px rgba(2, 6, 15, 0.68);
+    linear-gradient(160deg, var(--slab-bg-top) 0%, var(--slab-bg-bot) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: var(--slab-shadow);
   transition:
-    transform 260ms var(--ease-spring),
-    box-shadow 260ms var(--ease-spring);
+    transform 240ms var(--ease-spring),
+    box-shadow 240ms var(--ease-spring);
 }
 
 .twin-beacon::before {
@@ -211,13 +165,8 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.1px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(92, 225, 255, 0.45) 45%,
-    rgba(251, 191, 36, 0.36) 100%
-  );
+  padding: 1px;
+  background: var(--rim-grad-neutral);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -227,31 +176,11 @@
 }
 
 .twin-beacon:hover {
-  transform: translate(-50%, calc(-100% - 0.38cqw)) scale(1.035);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -3px 10px rgba(92, 225, 255, 0.28),
-    0 3px 0 rgba(165, 228, 255, 0.32),
-    0 24px 48px rgba(4, 12, 28, 0.8),
-    0 0 26px rgba(92, 225, 255, 0.24);
+  transform: translate(-50%, calc(-100% - 0.36cqw)) scale(1.03);
 }
 
 .twin-beacon.is-alert::before {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 251, 235, 0.92) 0%,
-    rgba(251, 191, 36, 0.78) 45%,
-    rgba(248, 113, 113, 0.58) 100%
-  );
-}
-
-.twin-beacon.is-alert:hover {
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -3px 10px rgba(251, 191, 36, 0.30),
-    0 3px 0 rgba(253, 224, 71, 0.34),
-    0 24px 48px rgba(4, 12, 28, 0.82),
-    0 0 28px rgba(251, 191, 36, 0.28);
+  background: var(--rim-grad-alert);
 }
 
 .beacon-num {
@@ -263,41 +192,41 @@
   border-radius: 50%;
   font-size: 0.72cqw;
   font-weight: 700;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(92, 225, 255, 0.18));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  color: var(--label-primary);
   flex-shrink: 0;
 }
 
 .twin-beacon.is-alert .beacon-num {
-  background: linear-gradient(145deg, rgba(253, 224, 71, 0.36), rgba(245, 158, 11, 0.28));
-  color: #fef3c7;
+  background: var(--btn-alert-bg);
+  color: var(--sys-amber);
+  box-shadow: inset 0 0 0 1px var(--btn-alert-border);
 }
 
 .beacon-fly-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.25cqw;
-  padding: 0.16cqw 0.52cqw;
+  padding: 0.18cqw 0.54cqw;
   border-radius: 999px;
   font-size: 0.64cqw;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
-  color: #e0f2fe;
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  color: var(--label-secondary);
 }
 
-/* ==================== VOLUMETRIC WET CRYSTAL INNER CAPSULES & BUTTONS ==================== */
+/* ==================== INNER WELLS & TACTILE MONOCHROME / MICRO-SIGNAL BUTTONS ==================== */
 
 .wet-well {
   position: relative;
   border-radius: 0.88cqw;
   padding: 0.58cqw 0.74cqw;
-  background: linear-gradient(180deg, rgba(7, 12, 21, 0.46) 0%, rgba(13, 21, 34, 0.34) 100%);
-  box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.48),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
 }
 
 .wet-action-btn {
@@ -306,49 +235,43 @@
   align-items: center;
   justify-content: center;
   gap: 0.38cqw;
-  padding: 0.44cqw 0.86cqw;
+  padding: 0.44cqw 0.88cqw;
   border-radius: 999px;
   border: none;
   cursor: pointer;
   font-size: 0.74cqw;
   font-weight: 620;
   letter-spacing: -0.006em;
-  color: #fff;
-  background: linear-gradient(180deg, rgba(76, 201, 240, 0.42) 0%, rgba(37, 99, 235, 0.44) 100%);
-  box-shadow:
-    inset 0 1.2px 0.5px rgba(255, 255, 255, 0.78),
-    inset 0 -2px 4px rgba(14, 165, 233, 0.28),
-    0 6px 16px rgba(8, 47, 73, 0.45);
+  color: var(--cta-fg);
+  background: var(--cta-bg);
+  box-shadow: var(--cta-shadow);
   transition: transform 180ms var(--ease-spring), filter 180ms ease;
 }
 
 .wet-action-btn:hover {
-  transform: translateY(-1px) scale(1.025);
-  filter: brightness(1.13);
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(0.95);
 }
 
 .wet-action-btn.amber {
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.52) 0%, rgba(217, 119, 6, 0.54) 100%);
-  box-shadow:
-    inset 0 1.2px 0.5px rgba(255, 251, 235, 0.85),
-    inset 0 -2px 4px rgba(245, 158, 11, 0.32),
-    0 6px 16px rgba(120, 53, 15, 0.45);
+  background: var(--btn-alert-bg);
+  color: var(--btn-alert-fg);
+  box-shadow: inset 0 0 0 1px var(--btn-alert-border);
 }
 
 .wet-action-btn.emerald {
-  background: linear-gradient(180deg, rgba(52, 211, 153, 0.48) 0%, rgba(5, 150, 105, 0.52) 100%);
-  box-shadow:
-    inset 0 1.2px 0.5px rgba(236, 253, 245, 0.82),
-    inset 0 -2px 4px rgba(16, 185, 129, 0.30),
-    0 6px 16px rgba(6, 78, 59, 0.45);
+  background: var(--btn-emerald-bg);
+  color: var(--btn-emerald-fg);
+  box-shadow: inset 0 0 0 1px var(--btn-emerald-border);
 }
 
 .wet-action-btn.subtle {
-  background: rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: var(--btn-glass-bg);
+  color: var(--label-primary);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
 }
 
-/* ==================== 3D STANDING LIQUID GLASS CYLINDER (ACCOUNTING BANK BEAKER) ==================== */
+/* ==================== 3D STANDING OPTICAL GLASS CYLINDER (ACCOUNTING BANK BEAKER) ==================== */
 
 .wet-cylinder {
   position: relative;
@@ -357,35 +280,33 @@
   border-radius: 2.7cqw / 0.95cqw;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(186, 230, 253, 0.06) 28%,
-    rgba(14, 22, 36, 0.22) 68%,
-    rgba(255, 255, 255, 0.28) 100%
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(160, 168, 180, 0.06) 30%,
+    rgba(17, 19, 24, 0.14) 70%,
+    rgba(255, 255, 255, 0.26) 100%
   );
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
-    inset 0 -2px 6px rgba(56, 189, 248, 0.38),
-    0 10px 24px rgba(2, 8, 20, 0.55);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 0 0 0.5px var(--btn-glass-border),
+    0 8px 20px rgba(0, 0, 0, 0.18);
   overflow: hidden;
   flex-shrink: 0;
 }
 
 .wet-cylinder-liquid {
   position: absolute;
-  left: 5%;
-  right: 5%;
+  left: 6%;
+  right: 6%;
   bottom: 5%;
   height: var(--fill-pct, 74%);
   border-radius: 0 0 2.2cqw 2.2cqw / 0 0 0.75cqw 0.75cqw;
   background: linear-gradient(
     180deg,
-    rgba(103, 232, 249, 0.88) 0%,
-    rgba(14, 165, 233, 0.78) 55%,
-    rgba(16, 185, 129, 0.82) 100%
+    rgba(52, 211, 153, 0.78) 0%,
+    rgba(16, 185, 129, 0.68) 60%,
+    rgba(5, 150, 105, 0.82) 100%
   );
-  box-shadow:
-    inset 0 3px 6px rgba(255, 255, 255, 0.65),
-    0 0 18px rgba(56, 189, 248, 0.48);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.55);
   transition: height 520ms var(--ease-spring);
 }
 
@@ -397,7 +318,7 @@
   top: -0.45cqw;
   height: 0.9cqw;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.95) 0%, rgba(56, 189, 248, 0.75) 75%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(52, 211, 153, 0.7) 78%);
   animation: liquidSlosh 3.4s ease-in-out infinite;
 }
 
@@ -406,26 +327,26 @@
   50% { transform: translateY(0.14cqw) rotate(1.8deg); }
 }
 
-/* ==================== AR LASER TETHERS & PULSING ANCHOR RINGS ==================== */
+/* ==================== ARCHITECTURAL CAD LEADER TETHERS ==================== */
 
 .ar-tether-line {
-  stroke-dasharray: 5 5;
-  animation: arDashFlow 1.8s linear infinite;
+  stroke-dasharray: 4 4;
+  animation: arDashFlow 2.2s linear infinite;
 }
 
 @keyframes arDashFlow {
-  to { stroke-dashoffset: -20; }
+  to { stroke-dashoffset: -16; }
 }
 
 .ar-anchor-pulse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: arRingPulse 2.2s ease-out infinite;
+  animation: arRingPulse 2.4s ease-out infinite;
 }
 
 @keyframes arRingPulse {
-  0% { transform: scale(0.7); opacity: 0.95; }
-  100% { transform: scale(2.3); opacity: 0; }
+  0% { transform: scale(0.7); opacity: 0.85; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
 
 /* ==================== BOTTOM SPATIAL CAMPUS NAVIGATOR DOCK ==================== */
@@ -439,14 +360,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background:
-    linear-gradient(165deg, rgba(28, 39, 58, 0.68) 0%, rgba(13, 19, 30, 0.78) 100%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
-  backdrop-filter: blur(26px) saturate(195%);
+  background: var(--bar-glass);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
   box-shadow:
-    inset 0 1.2px 0.5px rgba(255, 255, 255, 0.45),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
-    0 14px 32px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 0.5px var(--btn-glass-border),
+    0 12px 28px rgba(0, 0, 0, 0.16);
 }
 
 .twin-dock-pill {
@@ -460,37 +380,40 @@
   font-size: 0.77rem;
   font-weight: 560;
   color: var(--label-secondary);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   transition: all 200ms var(--ease-spring);
   white-space: nowrap;
 }
 
 .twin-dock-pill:hover {
-  background: rgba(255, 255, 255, 0.13);
-  color: #fff;
+  background: var(--btn-glass-hover);
+  color: var(--label-primary);
   transform: translateY(-1px);
 }
 
 .twin-dock-pill.is-current {
-  background: linear-gradient(180deg, rgba(92, 225, 255, 0.30) 0%, rgba(56, 152, 255, 0.28) 100%);
-  color: #fff;
-  box-shadow:
-    inset 0 1.2px 0.5px rgba(255, 255, 255, 0.72),
-    0 4px 14px rgba(14, 116, 214, 0.35);
-}
-
-.twin-dock-pill.has-alert .dock-dot {
-  background: var(--sys-amber);
-  box-shadow: 0 0 8px var(--sys-amber);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
 }
 
 .dock-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--sys-cyan);
-  box-shadow: 0 0 7px var(--sys-cyan);
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.twin-dock-pill.is-current .dock-dot {
+  opacity: 1;
+  background: var(--sys-green);
+}
+
+.twin-dock-pill.has-alert .dock-dot {
+  opacity: 1;
+  background: var(--sys-amber);
 }
 
 /* ==================== EXTRUSION 6-LINE PILLS & AI WAVE CANVAS ==================== */
@@ -501,28 +424,29 @@
   border: none;
   cursor: pointer;
   font-size: 0.69cqw;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
+  font-weight: 590;
+  background: var(--btn-glass-bg);
   color: var(--label-secondary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   transition: all 180ms var(--ease-spring);
 }
 
 .ext-line-chip.is-selected {
-  background: rgba(92, 225, 255, 0.28);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
 }
 
 .ext-line-chip.is-problem {
-  background: rgba(251, 191, 36, 0.24);
-  color: #fde68a;
-  box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.65);
+  background: var(--btn-alert-bg);
+  color: var(--btn-alert-fg);
+  box-shadow: inset 0 0 0 1px var(--btn-alert-border);
 }
 
 .ext-line-chip.is-problem.is-selected {
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.52), rgba(217, 119, 6, 0.48));
-  color: #fff;
+  background: var(--sys-amber);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(217, 56, 30, 0.32);
 }
 
 .twin-wave-canvas {
@@ -538,9 +462,7 @@
 }
 
 /* ============================================================================
-   MOBILE & TABLET PORTRAIT ADAPTATION (<= 920px) — iOS 26 VOLUMETRIC WET LIQUID GLASS
-   - Preserves 100% of desktop (> 920px) untouched
-   - Splits 16:9 live 3D WebGL2 + 4K FPV Flight Viewport from scrollable Wet Liquid Glass Card Stack
+   MOBILE & TABLET PORTRAIT ADAPTATION (<= 920px) — DUAL PALETTE A & B
    ============================================================================ */
 
 @media (max-width: 920px) {
@@ -567,11 +489,10 @@
     overflow: hidden;
     flex-shrink: 0;
     pointer-events: auto;
-    background: #0b1018;
+    background: var(--bg-graphite);
     box-shadow:
-      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.45),
-      0 0 0 0.5px rgba(255, 255, 255, 0.16),
-      0 14px 32px rgba(0, 0, 0, 0.62);
+      0 0 0 0.5px var(--btn-glass-border),
+      0 12px 28px rgba(0, 0, 0, 0.16);
   }
 
   .twin-ar-svg {
@@ -603,18 +524,17 @@
     border-radius: 999px;
     border: none;
     cursor: pointer;
-    color: #f8fafc;
+    color: var(--label-primary);
     font-size: 0.68rem;
     font-weight: 640;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    background: linear-gradient(155deg, rgba(28, 44, 68, 0.72) 0%, rgba(10, 16, 28, 0.82) 100%);
-    -webkit-backdrop-filter: blur(12px) saturate(190%);
-    backdrop-filter: blur(12px) saturate(190%);
+    background: var(--bar-glass);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    backdrop-filter: blur(14px) saturate(145%);
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.75),
-      0 0 0 1px rgba(92, 225, 255, 0.42),
-      0 6px 16px rgba(0, 0, 0, 0.65);
+      0 0 0 0.75px var(--btn-glass-border),
+      0 6px 16px rgba(0, 0, 0, 0.22);
     transition: transform 160ms var(--ease-spring), box-shadow 160ms ease;
   }
 
@@ -628,19 +548,15 @@
   }
 
   .mob-pin-btn.is-selected {
-    background: linear-gradient(155deg, rgba(56, 189, 248, 0.78) 0%, rgba(37, 99, 235, 0.82) 100%);
-    box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
-      0 0 0 1.5px rgba(255, 255, 255, 0.8),
-      0 0 16px rgba(92, 225, 255, 0.65);
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    box-shadow: var(--cta-shadow);
   }
 
   .mob-pin-btn.is-alert {
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 251, 235, 0.85),
-      0 0 0 1px rgba(251, 191, 36, 0.78),
-      0 6px 16px rgba(0, 0, 0, 0.68),
-      0 0 14px rgba(251, 191, 36, 0.35);
+      0 0 0 1.2px var(--sys-amber),
+      0 6px 16px rgba(0, 0, 0, 0.26);
   }
 
   .mob-pin-num {
@@ -652,36 +568,38 @@
     border-radius: 50%;
     font-size: 0.66rem;
     font-weight: 700;
-    background: rgba(92, 225, 255, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    background: var(--btn-glass-bg);
+  }
+
+  .mob-pin-btn.is-selected .mob-pin-num {
+    background: rgba(128, 128, 128, 0.22);
   }
 
   .mob-pin-btn.is-alert .mob-pin-num {
-    background: rgba(251, 191, 36, 0.42);
-    color: #fef3c7;
+    background: var(--btn-alert-bg);
+    color: var(--sys-amber);
   }
 
   .mob-ar-dot {
     position: absolute;
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     transform: translate(-50%, -50%);
-    background: #5ce1ff;
-    box-shadow: 0 0 0 4px rgba(92, 225, 255, 0.26), 0 0 12px #5ce1ff;
+    background: var(--label-primary);
+    box-shadow: 0 0 0 4px rgba(128, 128, 128, 0.24);
   }
 
   .mob-ar-dot.is-emerald {
-    background: #4ade80;
-    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.26), 0 0 12px #4ade80;
+    background: var(--sys-green);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24);
   }
 
   .mob-ar-dot.is-amber {
-    background: #fcd34d;
-    box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.28), 0 0 12px #fcd34d;
+    background: var(--sys-amber);
+    box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.28);
   }
 
-  /* Scrollable Volumetric Wet Liquid Glass Card Stack below the 16:9 3D Viewport */
   #twinDomLayer {
     position: relative;
     inset: auto;
@@ -723,7 +641,6 @@
     transform: scale(0.985) !important;
   }
 
-  /* Optical iOS Typography & Tactile Sizing Overrides (eliminates microscopic cqw on 360-390px screens!) */
   #twinDomLayer .cqw-hero {
     font-size: 1.38rem !important;
   }
@@ -834,7 +751,6 @@
     min-height: 40px;
   }
 
-  /* Swipeable Single-Row iOS Liquid Glass Bottom Campus Dock */
   .twin-campus-dock {
     width: 100%;
     min-height: 46px;

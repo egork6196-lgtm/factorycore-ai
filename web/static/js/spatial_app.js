@@ -15,17 +15,32 @@ import {
 } from "./data.js";
 import { fmtMoney, fmtInt, esc } from "./format.js";
 import { glyph } from "./icons.js?v=12";
-import { mountAmbientSpatialBackdrop } from "./visuals.js?v=12";
-import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=14";
-import { mountStageFxOverlay } from "./stage_fx.js?v=12";
-import { renderNodePipeline } from "./node_pipeline.js?v=15";
-import { renderNodeCopilot } from "./node_copilot.js?v=15";
+import { mountAmbientSpatialBackdrop } from "./visuals.js?v=16";
+import { mountRaytracedWebGLStage } from "./webgl_stage.js?v=16";
+import { mountStageFxOverlay } from "./stage_fx.js?v=16";
+import { renderNodePipeline } from "./node_pipeline.js?v=16";
+import { renderNodeCopilot } from "./node_copilot.js?v=16";
+import {
+  getTheme,
+  applyTheme,
+  onThemeChange,
+  renderThemeSegmentHtml,
+  bindThemeSegmentEvents,
+} from "./theme.js?v=16";
 
-const PLATE_URLS = {
-  portal: "./assets/plate_portal.jpg?v=12",
-  flow1a: "./assets/plate_flow1a.jpg?v=12",
-  gpro3: "./assets/plate_gpro3.jpg?v=12",
-  ai_solo: "./assets/plate_ai_solo.jpg?v=12",
+const PLATE_BANKS = {
+  daylight: {
+    portal: "./assets/daylight/plate_portal.jpg?v=16",
+    flow1a: "./assets/daylight/plate_flow1a.jpg?v=16",
+    gpro3: "./assets/daylight/plate_gpro3.jpg?v=16",
+    ai_solo: "./assets/daylight/plate_ai_solo.jpg?v=16",
+  },
+  obsidian: {
+    portal: "./assets/obsidian/plate_portal.jpg?v=16",
+    flow1a: "./assets/obsidian/plate_flow1a.jpg?v=16",
+    gpro3: "./assets/obsidian/plate_gpro3.jpg?v=16",
+    ai_solo: "./assets/obsidian/plate_ai_solo.jpg?v=16",
+  },
 };
 
 const SPATIAL_ROLES = [
@@ -380,7 +395,7 @@ function ensureShellMounted() {
     <div id="bottomDockSlot" style="width:100%;display:flex;justify-content:center"></div>
   `;
 
-  webglStage = mountRaytracedWebGLStage(appEl.querySelector("#rtWebglCanvas"), PLATE_URLS);
+  webglStage = mountRaytracedWebGLStage(appEl.querySelector("#rtWebglCanvas"), PLATE_BANKS, getTheme());
   stageFx = mountStageFxOverlay(appEl.querySelector("#rtFxCanvas"));
 
   const updateMobSlabSpecular = (e) => {
@@ -400,7 +415,7 @@ function ensureShellMounted() {
 function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
   webglStage.setScene("portal", 0);
   stageFx.setMode(0);
-  stageFrameEl.classList.add("no-bottom-dock");
+  stageFrameEl.classList.add("no-bottom-dock", "is-portal-view");
   bottomDockSlot.innerHTML = "";
 
   const flowRoles = SPATIAL_ROLES.filter((r) => r.node === "pipeline");
@@ -416,7 +431,8 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
       </span>
     </div>
     <div class="ornament-actions">
-      <a class="glass-btn" href="./twin.html" style="text-decoration:none;border-color:rgba(92,225,255,0.38)">
+      ${renderThemeSegmentHtml()}
+      <a class="glass-btn" href="./twin.html" style="text-decoration:none">
         <span>Концепт 2: 3D-Завод ↗</span>
       </a>
       <button class="glass-btn glass-btn-primary" id="btnPortalSoloAi">
@@ -492,11 +508,13 @@ function renderPortalOnPlate(topSlot, domLayer, bottomDockSlot, stageFrameEl) {
         value="a.ershov@uralpolimerpak.ru"
         aria-label="Корпоративная почта"
       />
-      <button type="submit" class="rt-lens-tag" style="padding:0.42cqw 1.0cqw;font-size:0.76cqw;background:rgba(56,152,255,0.38);color:#fff">
+      <button type="submit" class="rt-lens-tag rt-cta-tag" style="padding:0.42cqw 1.0cqw;font-size:0.76cqw">
         Войти →
       </button>
     </form>
   `;
+
+  bindThemeSegmentEvents(topSlot);
 
   topSlot.querySelector("#btnPortalSoloAi").onclick = () => {
     saveSession("director");
@@ -546,7 +564,7 @@ function renderApp(extraOpts = {}) {
   if (extraOpts.initialViewMode) {
     copilotScreenMode = extraOpts.initialViewMode;
   }
-  stageFrameEl.classList.remove("no-bottom-dock");
+  stageFrameEl.classList.remove("no-bottom-dock", "is-portal-view");
 
   topSlot.innerHTML = `
     <div class="brand-cluster">
@@ -559,7 +577,8 @@ function renderApp(extraOpts = {}) {
     </div>
 
     <div class="ornament-actions">
-      <a class="glass-btn" href="./twin.html" style="text-decoration:none;border-color:rgba(92,225,255,0.38)">
+      ${renderThemeSegmentHtml()}
+      <a class="glass-btn" href="./twin.html" style="text-decoration:none">
         <span>Концепт 2: 3D-Завод ↗</span>
       </a>
       <div class="role-menu-wrap" id="roleMenuWrap">
@@ -610,6 +629,7 @@ function renderApp(extraOpts = {}) {
     </div>
   `;
 
+  bindThemeSegmentEvents(topSlot);
   const btnRoleDrop = topSlot.querySelector("#btnRoleDropdown");
   const rolePop = topSlot.querySelector("#rolePopoverMenu");
   btnRoleDrop.onclick = (e) => {
@@ -689,9 +709,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function boot() {
+  applyTheme(getTheme(), { persist: false });
   mountAmbientSpatialBackdrop(document.getElementById("ambientStageCanvas"));
   await loadAllData();
   renderApp();
+  onThemeChange((nextTh) => {
+    if (webglStage) webglStage.setTheme(nextTh);
+    renderApp();
+  });
 }
 
 boot();

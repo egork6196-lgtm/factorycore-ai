@@ -13,7 +13,7 @@ import {
 } from "./data.js";
 import { fmtMoney, fmtInt, fmtWeight, esc } from "./format.js";
 import { glyph } from "./icons.js?v=12";
-import { renderOdometerHtml, updateOdometer } from "./visuals.js?v=12";
+import { renderOdometerHtml, updateOdometer } from "./visuals.js?v=16";
 
 export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
   const { showToast, openForensicModal, webglStage, stageFx } = ctx;
@@ -229,16 +229,16 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
       <!-- 3 LEFT RAY-TRACED 3D CRYSTAL SOURCE PILLS -->
       <div class="c1-mob-wrap c1-mob-slab c1-mob-sources">
         <div class="rt-pin c1-source-pill" style="left:6.3%;top:27.8%;width:10.4%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
-          <span class="cqw-sub" style="color:#fff;font-weight:580">WhatsApp</span>
+          <span class="cqw-sub" style="color:var(--label-primary);font-weight:580">WhatsApp</span>
           <span class="cqw-micro tabular" style="color:var(--label-secondary)">24 заявки</span>
         </div>
         <div class="rt-pin c1-source-pill" style="left:5.0%;top:37.8%;width:9.7%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.5cqw">
-          <span class="cqw-sub" style="color:#fff;font-weight:580">Почта и ЭДО</span>
+          <span class="cqw-sub" style="color:var(--label-primary);font-weight:580">Почта и ЭДО</span>
           <span class="cqw-micro tabular" style="color:var(--label-secondary)">15</span>
         </div>
         <div class="rt-pin c1-source-pill" style="left:4.6%;top:47.9%;width:9.5%;height:4.4%;display:flex;align-items:center;justify-content:space-between;padding:0 0.55cqw">
-          <span class="cqw-sub" style="color:#fff;font-weight:580">Банк</span>
-          <span class="cqw-micro tabular" style="color:var(--sys-cyan)">+7,11 млн</span>
+          <span class="cqw-sub" style="color:var(--label-primary);font-weight:580">Банк</span>
+          <span class="cqw-micro tabular" style="color:var(--sys-green)">+7,11 млн</span>
         </div>
       </div>
 
@@ -275,7 +275,7 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
       <!-- GATHERED 3D CRYSTAL BLOCK 3: Чистая выгрузка в 1С + Rolling Digits inside Ray-Traced 3D Glass Drum -->
       <div class="c1-mob-wrap c1-mob-slab tone-emerald c1-mob-drum-card">
         <div class="rt-pin" style="left:76.2%;top:32.3%;width:18.8%;text-align:center">
-          <span class="cqw-sub" style="color:#fff;font-weight:580">
+          <span class="cqw-sub" style="color:var(--label-primary);font-weight:580">
             Чистая выгрузка в 1С · <span id="flowAutoCount" class="tabular">${fmtInt(autoOrdersCount)}</span> заказ
           </span>
         </div>
@@ -304,7 +304,7 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
       <footer class="ai-bottom-dock c1-pipe-dock materialize">
         <div class="c1-pipe-filters" style="display:flex;align-items:center;gap:7px">
           <span class="t-micro hide-xs-label">Поток перехватов:</span>
-          <button class="preset-chip" data-stage-filter="all" style="background:rgba(255,255,255,0.18);color:#fff">Весь поток (3)</button>
+          <button class="preset-chip is-active" data-stage-filter="all">Весь поток (3)</button>
           <button class="preset-chip" data-stage-filter="admin">1. Узел Админа</button>
           <button class="preset-chip" data-stage-filter="accountant">2. Узел Бухгалтера</button>
         </div>
@@ -436,9 +436,7 @@ export function renderNodePipeline(domLayer, bottomDockSlot, ctx) {
   function applyFilter(nextStage) {
     filterStage = nextStage;
     bottomDockSlot.querySelectorAll("[data-stage-filter]").forEach((b) => {
-      const active = b.getAttribute("data-stage-filter") === filterStage;
-      b.style.background = active ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)";
-      b.style.color = active ? "#ffffff" : "var(--label-secondary)";
+      b.classList.toggle("is-active", b.getAttribute("data-stage-filter") === filterStage);
     });
     refreshExceptionsOnly();
   }

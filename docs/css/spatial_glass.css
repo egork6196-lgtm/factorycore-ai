@@ -1,36 +1,190 @@
 /* ============================================================================
-   FactoryCore Spatial AI v6 — Ray-Traced 3D Wet Liquid Glass + WebGL2 System
-   - Sub-pixel coordinate-locked 16:9 stage (`container-type: inline-size` + `cqw`)
-   - Seamless feathered edge blend into full-viewport dark anodized slate-graphite
-   - Apple SF Pro Optical Typography (`-apple-system`, inverse size tracking, tabular-nums)
+   FactoryCore Spatial AI v7 — Dual Reference Design System (2026)
+   - Theme A [data-theme="daylight"]: Apple Park Daylight & Pure Clear iOS 26 Liquid Glass
+   - Theme B [data-theme="obsidian"]: Fey / Linear Pure Mineral Obsidian (#08090B) & Brushed Titanium
+   - 100% Achromatic Glass Foundations (R=G=B): ZERO blue/cyan tint, ZERO yellow/mustard borders
    ============================================================================ */
 
-:root {
+:root,
+html[data-theme="obsidian"] {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
 
-  --tracking-tight: -0.022em;
-  --tracking-snug: -0.014em;
-  --tracking-headline: -0.008em;
+  --tracking-tight: -0.024em;
+  --tracking-snug: -0.015em;
+  --tracking-headline: -0.009em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.011em;
+  --tracking-wide: 0.012em;
 
-  --bg-graphite: #0c1017;
-  --label-primary: rgba(252, 254, 255, 0.97);
-  --label-secondary: rgba(224, 234, 248, 0.78);
-  --label-tertiary: rgba(190, 206, 228, 0.56);
+  color-scheme: dark;
 
-  --sys-cyan: #5ce1ff;
-  --sys-blue: #3898ff;
-  --sys-green: #4ade80;
-  --sys-amber: #fcd34d;
-  --sys-coral: #fca5a5;
+  /* Pure Fey Mineral Obsidian Base (Zero blue navy, zero brown) */
+  --bg-graphite: #08090b;
+  --stage-gradient: linear-gradient(180deg, #0c0d10 0%, #08090b 54%, #060709 100%);
 
-  --bar-glass: rgba(17, 23, 33, 0.72);
-  --modal-glass: rgba(16, 22, 32, 0.86);
+  /* Anti-Halation Titanium Silver Typography */
+  --label-primary: #f4f5f8;
+  --label-secondary: #98a0ad;
+  --label-tertiary: #666e7b;
+
+  /* Restrained Micro-Signals (Zero 2010 electric cyan, zero egg-yolk yellow) */
+  --sys-cyan: #a3abb8;    /* Neutral Brushed Titanium Overline */
+  --sys-blue: #e5e7eb;
+  --sys-green: #34d399;   /* Fey Desaturated Bullish Emerald */
+  --sys-amber: #ff6b4a;   /* Surgical Signal Coral-Orange */
+  --sys-coral: #ff6b4a;
+
+  /* Neutral Smoked Quartz Liquid Glass Surfaces */
+  --bar-glass: rgba(16, 17, 20, 0.78);
+  --modal-glass: rgba(15, 16, 19, 0.92);
+  --popover-glass: rgba(16, 17, 20, 0.96);
+
+  --slab-glare: rgba(255, 255, 255, 0.09);
+  --slab-bg-top: rgba(24, 25, 30, 0.72);
+  --slab-bg-mid: rgba(15, 16, 20, 0.76);
+  --slab-bg-bot: rgba(11, 12, 15, 0.82);
+  --slab-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 44px rgba(0, 0, 0, 0.68),
+    0 2px 10px rgba(0, 0, 0, 0.45);
+
+  --rim-grad-neutral: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.08) 44%,
+    rgba(255, 255, 255, 0.03) 76%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  --rim-grad-alert: linear-gradient(
+    165deg,
+    rgba(255, 107, 74, 0.55) 0%,
+    rgba(255, 255, 255, 0.10) 46%,
+    rgba(255, 255, 255, 0.04) 76%,
+    rgba(255, 107, 74, 0.22) 100%
+  );
+  --rim-grad-emerald: linear-gradient(
+    165deg,
+    rgba(52, 211, 153, 0.46) 0%,
+    rgba(255, 255, 255, 0.10) 46%,
+    rgba(255, 255, 255, 0.04) 76%,
+    rgba(52, 211, 153, 0.18) 100%
+  );
+
+  --well-bg: rgba(255, 255, 255, 0.036);
+  --well-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+
+  --btn-glass-bg: rgba(255, 255, 255, 0.065);
+  --btn-glass-hover: rgba(255, 255, 255, 0.12);
+  --btn-glass-border: rgba(255, 255, 255, 0.11);
+
+  /* High-Contrast Solid Alabaster Primary CTA (Exact Fey / Linear Signature) */
+  --cta-bg: #f4f5f8;
+  --cta-fg: #090a0d;
+  --cta-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 #ffffff;
+
+  --btn-alert-bg: rgba(255, 107, 74, 0.15);
+  --btn-alert-fg: #ffd9d0;
+  --btn-alert-border: rgba(255, 107, 74, 0.42);
+
+  --btn-emerald-bg: rgba(16, 185, 129, 0.15);
+  --btn-emerald-fg: #d1fae5;
+  --btn-emerald-border: rgba(52, 211, 153, 0.40);
+
+  --input-bg: rgba(255, 255, 255, 0.055);
+  --input-border: rgba(255, 255, 255, 0.12);
+
+  --pin-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88), 0 2px 10px rgba(0, 0, 0, 0.58);
+  --odo-shadow: 0 1px 2px rgba(0, 0, 0, 0.82);
+
+  --orb-grad: radial-gradient(circle at 32% 28%, #ffffff 0%, #d4d8e0 44%, #525866 85%, #181a20 100%);
+  --orb-glow: rgba(255, 255, 255, 0.22);
 
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ==================== THEME A: APPLE PARK DAYLIGHT & PURE CLEAR iOS 26 LIQUID GLASS ==================== */
+
+html[data-theme="daylight"] {
+  color-scheme: light;
+
+  --bg-graphite: #eceef2;
+  --stage-gradient: linear-gradient(180deg, #f5f6f9 0%, #eceef2 55%, #e2e5ec 100%);
+
+  --label-primary: #111317;
+  --label-secondary: #4e5562;
+  --label-tertiary: #737b8a;
+
+  --sys-cyan: #525967;
+  --sys-blue: #111317;
+  --sys-green: #059669;
+  --sys-amber: #d9381e;
+  --sys-coral: #d9381e;
+
+  --bar-glass: rgba(255, 255, 255, 0.76);
+  --modal-glass: rgba(250, 251, 253, 0.92);
+  --popover-glass: rgba(252, 253, 255, 0.96);
+
+  --slab-glare: rgba(255, 255, 255, 0.88);
+  --slab-bg-top: rgba(255, 255, 255, 0.80);
+  --slab-bg-mid: rgba(248, 249, 252, 0.72);
+  --slab-bg-bot: rgba(242, 244, 248, 0.78);
+  --slab-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
+    0 14px 34px rgba(15, 18, 24, 0.08),
+    0 2px 8px rgba(15, 18, 24, 0.05);
+
+  --rim-grad-neutral: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.65) 45%,
+    rgba(17, 19, 24, 0.08) 100%
+  );
+  --rim-grad-alert: linear-gradient(
+    165deg,
+    rgba(217, 56, 30, 0.45) 0%,
+    rgba(255, 255, 255, 0.85) 48%,
+    rgba(217, 56, 30, 0.18) 100%
+  );
+  --rim-grad-emerald: linear-gradient(
+    165deg,
+    rgba(5, 150, 105, 0.38) 0%,
+    rgba(255, 255, 255, 0.85) 48%,
+    rgba(5, 150, 105, 0.16) 100%
+  );
+
+  --well-bg: rgba(17, 19, 24, 0.042);
+  --well-shadow:
+    inset 0 1px 2px rgba(15, 18, 24, 0.055),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.88);
+
+  --btn-glass-bg: rgba(17, 19, 24, 0.052);
+  --btn-glass-hover: rgba(17, 19, 24, 0.095);
+  --btn-glass-border: rgba(17, 19, 24, 0.09);
+
+  /* Sleek Solid Obsidian Pill CTA (Exact Reference A "Inspect Line >" Signature) */
+  --cta-bg: #111317;
+  --cta-fg: #ffffff;
+  --cta-shadow: 0 6px 16px rgba(17, 19, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  --btn-alert-bg: rgba(217, 56, 30, 0.10);
+  --btn-alert-fg: #b42318;
+  --btn-alert-border: rgba(217, 56, 30, 0.28);
+
+  --btn-emerald-bg: rgba(5, 150, 105, 0.10);
+  --btn-emerald-fg: #065f46;
+  --btn-emerald-border: rgba(5, 150, 105, 0.28);
+
+  --input-bg: rgba(17, 19, 24, 0.048);
+  --input-border: rgba(17, 19, 24, 0.11);
+
+  --pin-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.65);
+  --odo-shadow: none;
+
+  --orb-grad: radial-gradient(circle at 32% 28%, #ffffff 0%, #d1d5de 52%, #1e2128 100%);
+  --orb-glow: rgba(17, 19, 24, 0.12);
 }
 
 *,
@@ -51,8 +205,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  color-scheme: dark;
   overflow: hidden;
+  transition: background-color 260ms ease, color 220ms ease;
 }
 
 button,
@@ -68,17 +222,15 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== FULL-VIEWPORT AMBIENT GRAPHITE BACKDROP ==================== */
+/* ==================== FULL-VIEWPORT AMBIENT STUDIO BACKDROP (ZERO BLUE/ORANGE BLOBS) ==================== */
 
 .spatial-stage {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(900px 540px at 14% 10%, rgba(245, 158, 11, 0.11), transparent 68%),
-    radial-gradient(920px 560px at 86% 84%, rgba(56, 152, 255, 0.10), transparent 70%),
-    linear-gradient(180deg, #0e131b 0%, #0b0f16 55%, #090c12 100%);
+  background: var(--stage-gradient);
+  transition: background 280ms ease;
 }
 
 .ambient-stage-canvas {
@@ -102,7 +254,6 @@ textarea {
   gap: 8px;
 }
 
-/* Docked Top Chrome Bar (чётко вверху) */
 .top-chrome-bar {
   position: relative;
   z-index: 50;
@@ -112,39 +263,39 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 15px;
+  gap: 10px;
+  padding: 0 14px;
   border-radius: 999px;
   background: var(--bar-glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
-    0 12px 28px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 0.5px var(--btn-glass-border),
+    0 10px 26px rgba(0, 0, 0, 0.14);
 }
 
 .brand-cluster {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
 }
 
 .brand-orb {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #67e8f9 26%, #3898ff 64%, #1e293b 100%);
+  background: var(--orb-grad);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 0.8),
-    0 0 14px rgba(92, 225, 255, 0.45);
+    0 2px 8px var(--orb-glow);
 }
 
 .brand-title {
-  font-size: 0.89rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 620;
   letter-spacing: var(--tracking-headline);
   white-space: nowrap;
 }
@@ -155,13 +306,17 @@ textarea {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.065);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  font-size: 0.74rem;
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  font-size: 0.73rem;
   font-weight: 530;
   color: var(--label-secondary);
   letter-spacing: var(--tracking-wide);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .pulse-dot {
@@ -169,13 +324,12 @@ textarea {
   height: 6px;
   border-radius: 50%;
   background: var(--sys-green);
-  box-shadow: 0 0 9px var(--sys-green);
   animation: pulseGlow 2.4s ease-in-out infinite;
 }
 
 @keyframes pulseGlow {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.52; transform: scale(0.85); }
+  50% { opacity: 0.45; transform: scale(0.86); }
 }
 
 .ornament-actions {
@@ -183,6 +337,46 @@ textarea {
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
+}
+
+/* ==================== 1-CLICK DUAL PALETTE SEGMENTED SWITCHER (A · КВАРЦ | Б · ОБСИДИАН) ==================== */
+
+.theme-seg-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--well-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.theme-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  min-height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--label-secondary);
+  font-size: 0.73rem;
+  font-weight: 580;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.theme-seg-btn:hover {
+  color: var(--label-primary);
+}
+
+.theme-seg-btn.is-active {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 /* ==================== COORDINATE-LOCKED 16:9 RAY-TRACED WEBGL2 STAGE ==================== */
@@ -198,7 +392,6 @@ textarea {
   justify-content: center;
 }
 
-/* Exact 16:9 frame matching all 1344x756 ray-traced 3D plates with true alpha edge feathering (zero visible rectangle seam!) */
 .rt-stage-frame {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -262,14 +455,11 @@ textarea {
   z-index: 5;
 }
 
-/* ==================== HOLOGRAPHIC ETCHED TYPOGRAPHY ON 3D CRYSTAL (`cqw` SCALED!) ==================== */
+/* ==================== TYPOGRAPHY ON 3D CRYSTAL (`cqw` SCALED!) ==================== */
 
 .rt-pin {
   position: absolute;
-  /* Crisp optical shadow so white/colored SF Pro type stays >= 7:1 legible over refractive caustics */
-  text-shadow:
-    0 1px 3px rgba(4, 8, 15, 0.92),
-    0 2px 10px rgba(4, 8, 15, 0.68);
+  text-shadow: var(--pin-text-shadow);
 }
 
 .cqw-hero {
@@ -304,13 +494,13 @@ textarea {
 
 .cqw-micro {
   font-size: 0.69cqw;
-  font-weight: 540;
+  font-weight: 550;
   color: var(--label-tertiary);
   letter-spacing: var(--tracking-wide);
   line-height: 1.24;
 }
 
-/* ==================== TRANSPARENT ROLLING ODOMETER INSIDE RAY-TRACED 3D GLASS DRUMS ==================== */
+/* ==================== TRANSPARENT ROLLING ODOMETER ==================== */
 
 .rt-drum-slot {
   display: flex;
@@ -324,10 +514,8 @@ textarea {
   align-items: baseline;
   font-variant-numeric: tabular-nums;
   line-height: 1.06;
-  color: #ffffff;
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.95),
-    0 0 14px rgba(165, 243, 252, 0.36);
+  color: inherit;
+  text-shadow: var(--odo-shadow);
 }
 
 .odo-digit-col {
@@ -357,13 +545,13 @@ textarea {
   padding: 0 0.03em;
 }
 
-/* ==================== INTERACTIVE HITBOXES REGISTERED OVER 3D RAY-TRACED CRYSTAL BUTTONS ==================== */
+/* ==================== INTERACTIVE HITBOXES REGISTERED OVER 3D CRYSTAL BUTTONS ==================== */
 
 .rt-crystal-btn {
   position: absolute;
   border: none;
   border-radius: 0.65cqw;
-  background: rgba(255, 255, 255, 0.01);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -372,8 +560,8 @@ textarea {
   font-size: 0.78cqw;
   font-weight: 620;
   letter-spacing: var(--tracking-headline);
-  color: rgba(255, 252, 245, 0.97);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  color: var(--label-primary);
+  text-shadow: var(--pin-text-shadow);
   white-space: nowrap;
   transition:
     transform 110ms var(--ease-apple),
@@ -382,29 +570,14 @@ textarea {
 }
 
 .rt-crystal-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.28),
-    0 0 18px rgba(255, 215, 130, 0.28);
-}
-
-.rt-crystal-btn.tone-sapphire:hover {
-  box-shadow:
-    inset 0 0 14px rgba(186, 230, 253, 0.32),
-    0 0 18px rgba(56, 189, 248, 0.38);
-}
-
-.rt-crystal-btn.tone-emerald:hover {
-  box-shadow:
-    inset 0 0 14px rgba(167, 243, 208, 0.32),
-    0 0 18px rgba(52, 211, 153, 0.38);
+  background: var(--btn-glass-hover);
+  box-shadow: inset 0 0 0 1px var(--btn-glass-border);
 }
 
 .rt-crystal-btn:active {
   transform: scale(0.965);
 }
 
-/* Interactive hitbox over Block 2's 3D ray-traced crystal toggle switch */
 .rt-switch-hit {
   position: absolute;
   border: none;
@@ -415,10 +588,7 @@ textarea {
 }
 
 .rt-switch-hit.is-on {
-  background: radial-gradient(circle at 72% 50%, rgba(74, 222, 128, 0.42), rgba(56, 189, 248, 0.14) 70%);
-  box-shadow:
-    inset 0 0 8px rgba(167, 243, 208, 0.45),
-    0 0 14px rgba(52, 211, 153, 0.35);
+  background: radial-gradient(circle at 72% 50%, rgba(16, 185, 129, 0.28), transparent 72%);
 }
 
 .rt-switch-dot {
@@ -429,8 +599,7 @@ textarea {
   height: 0.65cqw;
   border-radius: 50%;
   transform: translateY(-50%);
-  background: #86efac;
-  box-shadow: 0 0 8px #4ade80;
+  background: var(--sys-green);
   opacity: 0;
   transition: opacity 200ms ease;
 }
@@ -439,42 +608,40 @@ textarea {
   opacity: 1;
 }
 
-/* Subtle micro-lens pill inside slabs */
 .rt-lens-tag {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 0.18cqw 0.55cqw;
+  padding: 0.20cqw 0.58cqw;
   border-radius: 999px;
   border: none;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  font-size: 0.65cqw;
-  font-weight: 560;
-  color: rgba(226, 238, 255, 0.92);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
+  font-size: 0.66cqw;
+  font-weight: 570;
+  color: var(--label-primary);
   cursor: pointer;
   transition: background 150ms ease;
 }
 
 .rt-lens-tag:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--btn-glass-hover);
 }
 
-/* Mid-stream floating glass tags in Flow 1A */
 .rt-stream-pill {
   padding: 0.28cqw 0.72cqw;
   border-radius: 999px;
-  background: rgba(16, 24, 36, 0.55);
-  -webkit-backdrop-filter: blur(10px) saturate(170%);
-  backdrop-filter: blur(10px) saturate(170%);
+  background: var(--bar-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 6px 16px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 0.5px var(--btn-glass-border),
+    0 6px 16px rgba(0, 0, 0, 0.14);
   font-size: 0.70cqw;
   font-weight: 570;
-  color: rgba(240, 249, 255, 0.95);
+  color: var(--label-primary);
+  text-shadow: none;
   pointer-events: none;
   animation: streamBob 4.4s ease-in-out infinite;
 }
@@ -484,7 +651,6 @@ textarea {
   50% { transform: translateY(-4px); }
 }
 
-/* Industrial glyph inside 3D blocks */
 .rt-glyph {
   display: inline-flex;
   align-items: center;
@@ -492,8 +658,8 @@ textarea {
   width: 1.45cqw;
   height: 1.45cqw;
   border-radius: 0.38cqw;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   flex-shrink: 0;
 }
 
@@ -508,7 +674,7 @@ textarea {
   display: block;
 }
 
-/* ==================== PORTAL ROLE LAUNCH ROWS INSIDE THE 2 RAY-TRACED SLABS ==================== */
+/* ==================== PORTAL ROLE LAUNCH ROWS ==================== */
 
 .rt-role-row {
   display: flex;
@@ -519,21 +685,20 @@ textarea {
   padding: 0.48cqw 0.75cqw;
   border-radius: 0.72cqw;
   border: none;
-  background: rgba(14, 20, 30, 0.36);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 2px 8px rgba(0, 0, 0, 0.25);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   text-align: left;
+  text-shadow: none;
   cursor: pointer;
   transition: background 150ms ease, transform 140ms var(--ease-apple);
 }
 
 .rt-role-row:hover {
-  background: rgba(56, 189, 248, 0.18);
+  background: var(--btn-glass-hover);
   transform: translateX(3px);
 }
 
-/* ==================== SOLO AI INPUT INSIDE RAY-TRACED CARVED CRYSTAL TROUGH ==================== */
+/* ==================== SOLO AI INPUT INSIDE CARVED CRYSTAL TROUGH ==================== */
 
 .rt-trough-form {
   display: flex;
@@ -547,17 +712,23 @@ textarea {
   background: transparent;
   border: none;
   outline: none;
-  color: #ffffff;
+  color: var(--label-primary);
   font-size: 0.88cqw;
-  font-weight: 480;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  font-weight: 490;
 }
 
 .rt-trough-input::placeholder {
-  color: rgba(215, 230, 248, 0.68);
+  color: var(--label-tertiary);
 }
 
-/* ==================== BOTTOM DOCKED BAR (ЧЁТКО ВНИЗУ) & CHROME CONTROLS ==================== */
+.rt-cta-tag {
+  background: var(--cta-bg) !important;
+  color: var(--cta-fg) !important;
+  box-shadow: var(--cta-shadow) !important;
+  text-shadow: none !important;
+}
+
+/* ==================== BOTTOM DOCKED BAR & CHROME CONTROLS ==================== */
 
 .ai-bottom-dock {
   position: relative;
@@ -571,22 +742,21 @@ textarea {
   padding: 0 12px 0 16px;
   border-radius: 999px;
   background: var(--bar-glass);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
-    0 14px 34px rgba(0, 0, 0, 0.58);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 0.5px var(--btn-glass-border),
+    0 12px 30px rgba(0, 0, 0, 0.16);
 }
 
 .ai-mini-orb {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: conic-gradient(from 40deg, #38bdf8, #a855f7, #fb7185, #fbbf24, #34d399, #38bdf8);
-  box-shadow: 0 0 14px rgba(168, 85, 247, 0.48);
-  animation: spinSlow 7s linear infinite;
+  background: conic-gradient(from 40deg, var(--label-primary), var(--label-tertiary), var(--sys-green), var(--label-primary));
+  animation: spinSlow 8s linear infinite;
 }
 
 @keyframes spinSlow {
@@ -602,12 +772,10 @@ textarea {
   min-height: 30px;
   border-radius: 999px;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   font-size: 0.79rem;
-  font-weight: 560;
+  font-weight: 570;
   color: var(--label-primary);
   cursor: pointer;
   white-space: nowrap;
@@ -615,19 +783,24 @@ textarea {
 }
 
 .glass-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--btn-glass-hover);
 }
 
 .glass-btn:active {
   transform: scale(0.97);
 }
 
+/* High-Contrast Monochrome CTA Pill (White-on-Obsidian in B, Obsidian-on-White in A!) */
 .glass-btn-primary {
-  background: linear-gradient(180deg, #2b8eff 0%, #0974df 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    0 4px 14px rgba(9, 116, 223, 0.42);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-weight: 620;
+  box-shadow: var(--cta-shadow);
+}
+
+.glass-btn-primary:hover {
+  background: var(--cta-bg);
+  filter: brightness(0.95);
 }
 
 .glass-input {
@@ -635,10 +808,8 @@ textarea {
   outline: none;
   border-radius: 999px;
   padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  background: var(--input-bg);
+  box-shadow: inset 0 0 0 0.5px var(--input-border);
   color: var(--label-primary);
   font-size: 0.84rem;
 }
@@ -651,18 +822,19 @@ textarea {
   padding: 4px 10px;
   border-radius: 999px;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--btn-glass-bg);
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   font-size: 0.74rem;
-  font-weight: 530;
+  font-weight: 540;
   color: var(--label-secondary);
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
 }
 
-.preset-chip:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+.preset-chip:hover,
+.preset-chip.is-active {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
 }
 
 /* Role Popover Menu */
@@ -677,13 +849,12 @@ textarea {
   width: 295px;
   padding: 9px;
   border-radius: 18px;
-  background: rgba(15, 21, 31, 0.94);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  backdrop-filter: blur(28px) saturate(185%);
+  background: var(--popover-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  backdrop-filter: blur(28px) saturate(145%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 0 0 0.5px rgba(255, 255, 255, 0.2),
-    0 24px 52px rgba(0, 0, 0, 0.78);
+    0 0 0 0.5px var(--btn-glass-border),
+    0 22px 48px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -715,15 +886,15 @@ textarea {
 }
 
 .role-popover-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--btn-glass-hover);
 }
 
 .role-popover-item.is-current {
-  background: rgba(92, 225, 255, 0.16);
-  color: #e0f2fe;
+  background: var(--btn-glass-bg);
+  font-weight: 620;
+  box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
 }
 
-/* Floating WhatsApp Injector Popover above bottom dock */
 .floating-injector-sheet {
   position: fixed;
   left: 50%;
@@ -733,13 +904,12 @@ textarea {
   z-index: 55;
   padding: 14px 18px;
   border-radius: 20px;
-  background: rgba(15, 21, 32, 0.92);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  backdrop-filter: blur(28px) saturate(185%);
+  background: var(--popover-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  backdrop-filter: blur(28px) saturate(145%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
-    0 0 0 0.5px rgba(255, 255, 255, 0.2),
-    0 24px 56px rgba(0, 0, 0, 0.78);
+    0 0 0 0.5px var(--btn-glass-border),
+    0 24px 56px rgba(0, 0, 0, 0.32);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -750,7 +920,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(5, 8, 13, 0.68);
+  background: rgba(8, 9, 12, 0.48);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   display: flex;
@@ -764,12 +934,11 @@ textarea {
   padding: 22px 24px;
   border-radius: 24px;
   background: var(--modal-glass);
-  -webkit-backdrop-filter: blur(32px) saturate(185%);
-  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+  backdrop-filter: blur(32px) saturate(145%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
-    0 0 0 0.5px rgba(255, 255, 255, 0.2),
-    0 28px 64px rgba(0, 0, 0, 0.8);
+    0 0 0 0.5px var(--btn-glass-border),
+    0 28px 64px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -778,8 +947,8 @@ textarea {
 .ai-metric-pill {
   padding: 11px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
 }
 
 .exc-pill {
@@ -788,12 +957,12 @@ textarea {
   padding: 2px 9px;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 580;
+  font-weight: 590;
 }
 
-.tone-critical { background: rgba(248, 113, 113, 0.2); color: #fecaca; }
-.tone-warning  { background: rgba(251, 191, 36, 0.2);  color: #fde68a; }
-.tone-ok       { background: rgba(74, 222, 128, 0.2);  color: #bbf7d0; }
+.tone-critical { background: var(--btn-alert-bg); color: var(--btn-alert-fg); }
+.tone-warning  { background: var(--btn-alert-bg); color: var(--btn-alert-fg); }
+.tone-ok       { background: var(--btn-emerald-bg); color: var(--btn-emerald-fg); }
 
 .search-hit-list {
   display: flex;
@@ -810,7 +979,8 @@ textarea {
   gap: 12px;
   padding: 9px 13px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.055);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
 }
 
 .glass-toast-stack {
@@ -829,19 +999,19 @@ textarea {
   gap: 11px;
   padding: 9px 15px;
   border-radius: 999px;
-  background: rgba(17, 24, 36, 0.92);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  background: var(--popover-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 14px 32px rgba(0, 0, 0, 0.65);
+    0 0 0 0.5px var(--btn-glass-border),
+    0 14px 32px rgba(0, 0, 0, 0.28);
   font-size: 0.81rem;
 }
 
 .t-title-md { font-size: 1.12rem; font-weight: 620; letter-spacing: var(--tracking-snug); }
 .t-body     { font-size: 0.9rem; line-height: 1.38; }
 .t-caption  { font-size: 0.79rem; color: var(--label-secondary); }
-.t-micro    { font-size: 0.71rem; font-weight: 540; color: var(--label-tertiary); letter-spacing: var(--tracking-wide); }
+.t-micro    { font-size: 0.71rem; font-weight: 550; color: var(--label-tertiary); letter-spacing: var(--tracking-wide); }
 
 .materialize {
   animation: appleMaterialize 260ms var(--ease-spring) both;
@@ -865,10 +1035,7 @@ textarea {
 }
 
 /* ============================================================================
-   SHARED SHELL & CONCEPT 1 MOBILE ADAPTATION (<= 920px) — iOS 26 WET LIQUID GLASS
-   - Preserves 100% of desktop (> 920px) coordinate-locked 16:9 stage untouched
-   - Native 100dvh iOS Spatial App Shell with safe-area insets, top 16:9 WebGL2 stage,
-     scrollable Volumetric Wet Liquid Glass card stack, and tactile bottom dock
+   SHARED SHELL & CONCEPT 1 MOBILE ADAPTATION (<= 920px) — DUAL PALETTE A & B
    ============================================================================ */
 
 @media (max-width: 920px) {
@@ -889,7 +1056,6 @@ textarea {
     overflow: hidden;
   }
 
-  /* Compact 2-Row iOS Liquid Glass Top Bar (never overflows horizontally, never clips popovers!) */
   .top-chrome-bar {
     width: 100%;
     height: auto;
@@ -897,22 +1063,22 @@ textarea {
     padding: 7px 11px;
     border-radius: 18px;
     flex-wrap: wrap;
-    gap: 6px 10px;
+    gap: 6px 8px;
   }
 
   .brand-cluster {
     flex: 1 1 auto;
     min-width: 0;
-    gap: 8px;
+    gap: 7px;
   }
 
   .brand-orb {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
   }
 
   .brand-title {
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -930,19 +1096,24 @@ textarea {
     gap: 4px;
   }
 
+  .theme-seg-btn {
+    padding: 3px 8px;
+    min-height: 26px;
+    font-size: 0.71rem;
+  }
+
   #btnTwinRole > span:first-child,
   #btnRoleDropdown > span:first-child {
-    max-width: 112px;
+    max-width: 108px;
     overflow: hidden;
     text-overflow: ellipsis;
     display: inline-block;
     vertical-align: bottom;
   }
 
-  /* Viewport-clamped Role Popover Menu (zero left/right clipping on 360px phones) */
   .role-popover-menu {
     position: fixed;
-    top: calc(88px + env(safe-area-inset-top, 0px));
+    top: calc(92px + env(safe-area-inset-top, 0px));
     left: 12px;
     right: 12px;
     width: auto;
@@ -959,7 +1130,6 @@ textarea {
     font-size: 0.83rem;
   }
 
-  /* Smooth Middle Scroll Slot between Top Chrome Bar and Bottom Dock */
   .rt-stage-slot {
     flex: 1;
     width: 100%;
@@ -975,7 +1145,6 @@ textarea {
     display: none;
   }
 
-  /* Concept 1 Split-Viewport Stage Frame */
   #rtStageFrame,
   #rtStageFrame.no-bottom-dock {
     width: 100% !important;
@@ -1000,11 +1169,15 @@ textarea {
     overflow: hidden;
     flex-shrink: 0;
     pointer-events: auto;
-    background: #0b1018;
+    background: var(--bg-graphite);
     box-shadow:
-      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.44),
-      0 0 0 0.5px rgba(255, 255, 255, 0.16),
-      0 14px 32px rgba(0, 0, 0, 0.62);
+      0 0 0 0.5px var(--btn-glass-border),
+      0 12px 28px rgba(0, 0, 0, 0.16);
+  }
+
+  /* Hide empty blank glass squares plate on mobile login portal so user sees crisp cards immediately */
+  .is-portal-view .rt-visual-viewport {
+    display: none;
   }
 
   #rtDomLayer {
@@ -1025,7 +1198,6 @@ textarea {
     display: flex;
   }
 
-  /* Reset absolute percentage coordinates inside Concept 1 DOM Layer on mobile */
   #rtDomLayer .rt-pin,
   #rtDomLayer .rt-crystal-btn,
   #rtDomLayer .rt-switch-hit {
@@ -1036,9 +1208,10 @@ textarea {
     bottom: auto !important;
     width: 100% !important;
     height: auto !important;
+    text-shadow: none !important;
   }
 
-  /* Authentic Volumetric Apple Wet Liquid Glass Slab for Concept 1 Mobile Cards */
+  /* Pure Neutral iOS 26 / Fey Liquid Glass Slab on Mobile */
   .c1-mob-slab {
     position: relative !important;
     border-radius: 20px;
@@ -1049,24 +1222,18 @@ textarea {
     background:
       radial-gradient(
         220px circle at var(--mx, 50%) var(--my, 18%),
-        rgba(255, 255, 255, 0.19) 0%,
-        rgba(92, 225, 255, 0.08) 38%,
-        transparent 72%
+        var(--slab-glare) 0%,
+        transparent 70%
       ),
       linear-gradient(
-        155deg,
-        rgba(34, 49, 72, 0.56) 0%,
-        rgba(15, 23, 36, 0.52) 54%,
-        rgba(10, 16, 26, 0.66) 100%
+        160deg,
+        var(--slab-bg-top) 0%,
+        var(--slab-bg-mid) 54%,
+        var(--slab-bg-bot) 100%
       );
-    -webkit-backdrop-filter: blur(22px) saturate(205%) brightness(1.08);
-    backdrop-filter: blur(22px) saturate(205%) brightness(1.08);
-    box-shadow:
-      inset 0 1.5px 0.5px rgba(255, 255, 255, 0.66),
-      inset 1px 0 0.5px rgba(255, 255, 255, 0.30),
-      inset 0 -3px 8px rgba(92, 225, 255, 0.13),
-      0 2.5px 0 rgba(165, 228, 255, 0.16),
-      0 16px 36px rgba(2, 6, 15, 0.64);
+    -webkit-backdrop-filter: blur(26px) saturate(140%);
+    backdrop-filter: blur(26px) saturate(140%);
+    box-shadow: var(--slab-shadow);
     overflow: hidden;
   }
 
@@ -1075,14 +1242,8 @@ textarea {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.1px;
-    background: linear-gradient(
-      138deg,
-      rgba(255, 255, 255, 0.80) 0%,
-      rgba(103, 232, 249, 0.44) 35%,
-      rgba(255, 255, 255, 0.10) 62%,
-      rgba(251, 191, 36, 0.38) 100%
-    );
+    padding: 1px;
+    background: var(--rim-grad-neutral);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -1092,26 +1253,13 @@ textarea {
   }
 
   .c1-mob-slab.tone-amber::before {
-    background: linear-gradient(
-      138deg,
-      rgba(255, 251, 235, 0.86) 0%,
-      rgba(251, 191, 36, 0.64) 40%,
-      rgba(255, 255, 255, 0.12) 66%,
-      rgba(248, 113, 113, 0.48) 100%
-    );
+    background: var(--rim-grad-alert);
   }
 
   .c1-mob-slab.tone-emerald::before {
-    background: linear-gradient(
-      138deg,
-      rgba(255, 255, 255, 0.84) 0%,
-      rgba(52, 211, 153, 0.58) 40%,
-      rgba(255, 255, 255, 0.12) 66%,
-      rgba(56, 189, 248, 0.44) 100%
-    );
+    background: var(--rim-grad-emerald);
   }
 
-  /* Optical iOS Typography inside Concept 1 DOM Layer */
   #rtDomLayer .cqw-hero {
     font-size: 1.48rem !important;
   }
@@ -1166,31 +1314,26 @@ textarea {
     max-width: 100%;
   }
 
-  /* Tactile Wet Liquid Glass Action Buttons on Concept 1 Mobile */
   #rtDomLayer .rt-crystal-btn {
     min-height: 40px;
     padding: 8px 15px;
     border-radius: 999px;
     font-size: 0.84rem !important;
-    background: linear-gradient(180deg, rgba(76, 201, 240, 0.38) 0%, rgba(37, 99, 235, 0.42) 100%);
-    box-shadow:
-      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.74),
-      inset 0 -2px 4px rgba(14, 165, 233, 0.25),
-      0 6px 14px rgba(8, 47, 73, 0.42);
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    box-shadow: var(--cta-shadow);
   }
 
   #rtDomLayer .rt-crystal-btn.tone-amber {
-    background: linear-gradient(180deg, rgba(251, 191, 36, 0.48) 0%, rgba(217, 119, 6, 0.50) 100%);
-    box-shadow:
-      inset 0 1.2px 0.5px rgba(255, 251, 235, 0.82),
-      0 6px 14px rgba(120, 53, 15, 0.42);
+    background: var(--btn-alert-bg);
+    color: var(--btn-alert-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-alert-border);
   }
 
   #rtDomLayer .rt-crystal-btn.tone-emerald {
-    background: linear-gradient(180deg, rgba(52, 211, 153, 0.44) 0%, rgba(5, 150, 105, 0.48) 100%);
-    box-shadow:
-      inset 0 1.2px 0.5px rgba(236, 253, 245, 0.80),
-      0 6px 14px rgba(6, 78, 59, 0.42);
+    background: var(--btn-emerald-bg);
+    color: var(--btn-emerald-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-emerald-border);
   }
 
   #rtDomLayer .rt-trough-form.c1-mob-trough {
@@ -1207,7 +1350,6 @@ textarea {
     flex: 1 1 0%;
   }
 
-  /* Node 1 (Поток 1А) Mobile Specific Grids & Cards */
   .c1-mob-sources {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr);
@@ -1222,8 +1364,8 @@ textarea {
     min-width: 0 !important;
     padding: 8px 9px !important;
     border-radius: 12px;
-    background: rgba(8, 13, 22, 0.44);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    background: var(--well-bg);
+    box-shadow: var(--well-shadow);
     gap: 2px;
   }
 
@@ -1255,12 +1397,11 @@ textarea {
     white-space: normal !important;
   }
 
-  /* Node 2 (Концепт Г-Pro 3 & Solo AI) Mobile Specific Grids & Cards */
   .c1-mob-summary-strip {
     padding: 8px 12px;
     border-radius: 14px;
-    background: rgba(15, 22, 34, 0.58);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    background: var(--bar-glass);
+    box-shadow: inset 0 0 0 0.5px var(--btn-glass-border);
   }
 
   .c1-mob-grid-gpro {
@@ -1287,7 +1428,8 @@ textarea {
     gap: 8px;
     padding: 7px 10px;
     border-radius: 12px;
-    background: rgba(8, 13, 22, 0.42);
+    background: var(--well-bg);
+    box-shadow: var(--well-shadow);
   }
 
   .c1-gpro-callouts .rt-pin {
@@ -1314,13 +1456,13 @@ textarea {
   #rtDomLayer .rt-switch-hit {
     width: 48px !important;
     height: 28px !important;
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    background: var(--input-bg);
+    box-shadow: inset 0 0 0 1px var(--input-border);
     flex-shrink: 0;
   }
 
   #rtDomLayer .rt-switch-hit.is-on {
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.65), rgba(52, 211, 153, 0.85));
+    background: var(--sys-green);
   }
 
   #rtDomLayer .rt-switch-dot {
@@ -1330,7 +1472,7 @@ textarea {
     left: 4px;
     opacity: 1;
     background: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
     transition: transform 200ms var(--ease-spring);
   }
 
@@ -1355,9 +1497,10 @@ textarea {
   .c1-solo-well {
     padding: 9px 8px !important;
     border-radius: 12px !important;
+    background: var(--well-bg) !important;
+    box-shadow: var(--well-shadow) !important;
   }
 
-  /* Bottom Docks, Floating Injector, Modals & Toasts on Mobile */
   .ai-bottom-dock {
     width: 100%;
     height: auto;
@@ -1458,7 +1601,7 @@ textarea {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1360px) {
   .live-pulse-badge {
     display: none;
   }

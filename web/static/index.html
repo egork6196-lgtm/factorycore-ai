@@ -1,38 +1,36 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="graphite">
+<html lang="ru" data-theme="daylight">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0c1017" />
+  <meta name="theme-color" content="#eceef2" />
+  <script>
+    try {
+      var t = localStorage.getItem("fc_palette_theme_v2");
+      if (t === "obsidian" || t === "daylight") {
+        document.documentElement.setAttribute("data-theme", t);
+      }
+    } catch (_) {}
+  </script>
   <title>FactoryCore Spatial AI — Автопилот операционки и ИИ-Ассистент руководителя</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='55%25' stop-color='%2334D399'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230D1118'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='url(%23g)' stroke-width='4.5'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23F8FAFC'/%3E%3C/svg%3E" />
-  <link rel="preload" as="image" href="./assets/plate_portal.jpg?v=12" />
-  <link rel="preload" as="image" href="./assets/plate_flow1a.jpg?v=12" />
-  <link rel="preload" as="image" href="./assets/plate_gpro3.jpg?v=12" />
-  <link rel="preload" as="image" href="./assets/plate_ai_solo.jpg?v=12" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090A0D'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23F4F5F8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2310B981'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/spatial_glass.css?v=15" />
+  <link rel="stylesheet" href="./css/spatial_glass.css?v=16" />
 </head>
 <body>
-  <!-- Full-Viewport Passive + Mouse-Reactive Graphite Studio Caustics -->
   <div class="spatial-stage" aria-hidden="true">
     <canvas id="ambientStageCanvas" class="ambient-stage-canvas"></canvas>
   </div>
 
-  <!-- Main Spatial Application Shell -->
   <div id="app" class="spatial-root"></div>
-
-  <!-- Floating Glass Toast Stack -->
   <div id="toastStack" class="glass-toast-stack" aria-live="polite"></div>
-
-  <!-- Floating Optical Modal Lens Mount -->
   <div id="modalMount"></div>
 
-  <script type="module" src="./js/spatial_app.js?v=15"></script>
+  <script type="module" src="./js/spatial_app.js?v=16"></script>
 </body>
 </html>

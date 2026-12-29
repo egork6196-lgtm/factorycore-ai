@@ -34,29 +34,47 @@ import {
   mountAiWaveform,
   renderOdometerHtml,
   updateOdometer,
-} from "./visuals.js?v=12";
-import { mountTwinStageEngine } from "./twin_webgl.js?v=4";
+} from "./visuals.js?v=16";
+import { mountTwinStageEngine } from "./twin_webgl.js?v=16";
+import {
+  getTheme,
+  applyTheme,
+  onThemeChange,
+  isDaylightTheme,
+  renderThemeSegmentHtml,
+  bindThemeSegmentEvents,
+} from "./theme.js?v=16";
 
-const PLATE_URLS = {
-  0: "./assets/twin/k0.jpg?v=2",
-  1: "./assets/twin/k1.jpg?v=2",
-  2: "./assets/twin/k2.jpg?v=2",
-  3: "./assets/twin/k3.jpg?v=2",
-  4: "./assets/twin/k4.jpg?v=2",
-  5: "./assets/twin/k5.jpg?v=2",
+const PLATE_BANKS = {
+  daylight: {
+    0: "./assets/twin_daylight/k0.jpg?v=16",
+    1: "./assets/twin_daylight/k1.jpg?v=16",
+    2: "./assets/twin_daylight/k2.jpg?v=16",
+    3: "./assets/twin_daylight/k3.jpg?v=16",
+    4: "./assets/twin_daylight/k4.jpg?v=16",
+    5: "./assets/twin_daylight/k5.jpg?v=16",
+  },
+  obsidian: {
+    0: "./assets/twin_obsidian/k0.jpg?v=16",
+    1: "./assets/twin_obsidian/k1.jpg?v=16",
+    2: "./assets/twin_obsidian/k2.jpg?v=16",
+    3: "./assets/twin_obsidian/k3.jpg?v=16",
+    4: "./assets/twin_obsidian/k4.jpg?v=16",
+    5: "./assets/twin_obsidian/k5.jpg?v=16",
+  },
 };
 
-const VIDEO_URLS = {
-  "0_to_1": "./assets/twin/fly_0_to_1.mp4?v=2",
-  "0_to_2": "./assets/twin/fly_0_to_2.mp4?v=2",
-  "0_to_3": "./assets/twin/fly_0_to_3.mp4?v=2",
-  "0_to_4": "./assets/twin/fly_0_to_4.mp4?v=2",
-  "0_to_5": "./assets/twin/fly_0_to_5.mp4?v=2",
-  "1_to_0": "./assets/twin/fly_1_to_0.mp4?v=2",
-  "2_to_0": "./assets/twin/fly_2_to_0.mp4?v=2",
-  "3_to_0": "./assets/twin/fly_3_to_0.mp4?v=2",
-  "4_to_0": "./assets/twin/fly_4_to_0.mp4?v=2",
-  "5_to_0": "./assets/twin/fly_5_to_0.mp4?v=2",
+const VIDEO_URLS_OBSIDIAN = {
+  "0_to_1": "./assets/twin_obsidian/fly_0_to_1.mp4?v=16",
+  "0_to_2": "./assets/twin_obsidian/fly_0_to_2.mp4?v=16",
+  "0_to_3": "./assets/twin_obsidian/fly_0_to_3.mp4?v=16",
+  "0_to_4": "./assets/twin_obsidian/fly_0_to_4.mp4?v=16",
+  "0_to_5": "./assets/twin_obsidian/fly_0_to_5.mp4?v=16",
+  "1_to_0": "./assets/twin_obsidian/fly_1_to_0.mp4?v=16",
+  "2_to_0": "./assets/twin_obsidian/fly_2_to_0.mp4?v=16",
+  "3_to_0": "./assets/twin_obsidian/fly_3_to_0.mp4?v=16",
+  "4_to_0": "./assets/twin_obsidian/fly_4_to_0.mp4?v=16",
+  "5_to_0": "./assets/twin_obsidian/fly_5_to_0.mp4?v=16",
 };
 
 const TWIN_ZONES = [
@@ -460,8 +478,9 @@ function ensureTwinShell() {
   stageEngine = mountTwinStageEngine({
     canvas: appEl.querySelector("#twinWebglCanvas"),
     videoEl: appEl.querySelector("#twinFlightVideo"),
-    plateUrls: PLATE_URLS,
-    videoUrls: VIDEO_URLS,
+    plateBanks: PLATE_BANKS,
+    videoUrlsObsidian: VIDEO_URLS_OBSIDIAN,
+    initialTheme: getTheme(),
   });
 
   // Live 60fps cursor & touch-following specular spotlight across every volumetric Wet Liquid Glass slab & beacon!
@@ -510,7 +529,7 @@ async function navigateToZone(targetZone, { clientX, clientY } = {}) {
   scrollStageTopOnMobile();
 
   if (clientX !== undefined && stageEngine) {
-    stageEngine.triggerShockwave(clientX, clientY, dest === 3 || dest === 4 ? [1.0, 0.75, 0.25] : [0.36, 0.88, 1.0]);
+    stageEngine.triggerShockwave(clientX, clientY, dest === 3 || dest === 4 ? [0.96, 0.42, 0.30] : [0.92, 0.94, 0.98]);
   }
 
   isFlying = true;
@@ -556,7 +575,9 @@ function renderTopBar() {
     </div>
 
     <div class="ornament-actions">
-      <a class="glass-btn" href="./index.html" style="text-decoration:none;border-color:rgba(92,225,255,0.38)" title="Переключить на Концепт 1 (Поток 1А + Г-Pro 3)">
+      ${renderThemeSegmentHtml()}
+
+      <a class="glass-btn" href="./index.html" style="text-decoration:none" title="Переключить на Концепт 1 (Поток 1А + Г-Pro 3)">
         <span>← Концепт 1</span>
       </a>
 
@@ -591,6 +612,7 @@ function renderTopBar() {
     </div>
   `;
 
+  bindThemeSegmentEvents(topSlot);
   const flyOutBtn = topSlot.querySelector("#btnFlyOutMasterplan");
   if (flyOutBtn) {
     flyOutBtn.onclick = (ev) => navigateToZone(0, { clientX: ev.clientX, clientY: ev.clientY });
@@ -676,23 +698,28 @@ function renderBottomCampusDock() {
 function drawArTethers(tethers = []) {
   const svg = document.getElementById("twinArSvg");
   if (!svg) return;
-  // ViewBox is 1000 x 562.5 (exact 16:9), so x% -> x*10, y% -> y*5.625!
+  const isDay = isDaylightTheme();
   svg.innerHTML = tethers
     .map((t) => {
       const ax = (t.ax * 10).toFixed(1);
       const ay = (t.ay * 5.625).toFixed(1);
       const bx = (t.bx * 10).toFixed(1);
       const by = (t.by * 5.625).toFixed(1);
-      const col = t.amber ? "#fcd34d" : t.emerald ? "#4ade80" : "#5ce1ff";
+      const col = t.amber
+        ? isDay ? "#d9381e" : "#ff6b4a"
+        : t.emerald
+          ? isDay ? "#059669" : "#34d399"
+          : isDay ? "#181b20" : "#e5e7eb";
+      const coreCol = isDay ? "#ffffff" : "#090a0d";
       const midY = ((Number(ay) + Number(by)) * 0.5).toFixed(1);
       return `
         <path d="M ${ax} ${ay} C ${ax} ${midY}, ${bx} ${midY}, ${bx} ${by}"
-              fill="none" stroke="${col}" stroke-opacity="0.26" stroke-width="2.2" />
+              fill="none" stroke="${col}" stroke-opacity="${isDay ? "0.22" : "0.24"}" stroke-width="2.0" />
         <path d="M ${ax} ${ay} C ${ax} ${midY}, ${bx} ${midY}, ${bx} ${by}"
-              class="ar-tether-line" fill="none" stroke="${col}" stroke-opacity="0.82" stroke-width="1.5" />
-        <circle cx="${ax}" cy="${ay}" r="11" class="ar-anchor-pulse" fill="none" stroke="${col}" stroke-width="1.8" />
+              class="ar-tether-line" fill="none" stroke="${col}" stroke-opacity="${isDay ? "0.68" : "0.75"}" stroke-width="1.35" />
+        <circle cx="${ax}" cy="${ay}" r="10" class="ar-anchor-pulse" fill="none" stroke="${col}" stroke-width="1.5" />
         <circle cx="${ax}" cy="${ay}" r="4.2" fill="${col}" />
-        <circle cx="${ax}" cy="${ay}" r="1.8" fill="#ffffff" />
+        <circle cx="${ax}" cy="${ay}" r="1.8" fill="${coreCol}" />
       `;
     })
     .join("");
@@ -848,7 +875,7 @@ function renderMasterplanZone(domLayer) {
           </div>
           <span class="beacon-fly-pill">Влёт ↘</span>
         </div>
-        <div class="cqw-title tabular" style="margin-top:0.30cqw;font-size:1.05cqw;color:${c.alert ? "var(--sys-amber)" : "var(--sys-cyan)"}">
+        <div class="cqw-title tabular" style="margin-top:0.30cqw;font-size:1.05cqw;color:${c.alert ? "var(--sys-amber)" : c.zone === 5 ? "var(--sys-green)" : "var(--label-primary)"}">
           ${esc(c.metric)}
         </div>
         <div class="cqw-micro" style="margin-top:0.16cqw;color:var(--label-secondary)">
@@ -963,8 +990,8 @@ function renderAdminOfficeZone(domLayer) {
         </div>
         <div class="wet-well">
           <div class="cqw-micro">Входящие каналы</div>
-          <div class="cqw-sub" style="margin-top:0.18cqw;color:#fff">WhatsApp · <b>24</b></div>
-          <div class="cqw-sub" style="color:#fff">Почта и ЭДО · <b>15</b></div>
+          <div class="cqw-sub" style="margin-top:0.18cqw;color:var(--label-primary)">WhatsApp · <b>24</b></div>
+          <div class="cqw-sub" style="color:var(--label-primary)">Почта и ЭДО · <b>15</b></div>
         </div>
       </div>
 
@@ -1028,8 +1055,9 @@ function renderAdminOfficeZone(domLayer) {
         const h = r.height;
         const t = now * 0.001;
         burst *= 0.94;
+        const isDay = isDaylightTheme();
         ctx.clearRect(0, 0, w, h);
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = isDay ? "source-over" : "lighter";
         for (let l = -2; l <= 2; l++) {
           ctx.beginPath();
           for (let s = 0; s <= 28; s++) {
@@ -1039,8 +1067,11 @@ function renderAdminOfficeZone(domLayer) {
             if (s === 0) ctx.moveTo(u * w, y);
             else ctx.lineTo(u * w, y);
           }
-          ctx.strokeStyle = l === 0 ? "rgba(92,225,255,0.62)" : "rgba(52,211,153,0.34)";
-          ctx.lineWidth = 1.5 + burst;
+          ctx.strokeStyle =
+            l === 0
+              ? isDay ? "rgba(17,19,24,0.34)" : "rgba(244,245,248,0.48)"
+              : isDay ? "rgba(5,150,105,0.28)" : "rgba(52,211,153,0.30)";
+          ctx.lineWidth = 1.4 + burst;
           ctx.stroke();
         }
         for (const p of pts) {
@@ -1048,9 +1079,12 @@ function renderAdminOfficeZone(domLayer) {
           const pinch = 1 - 0.72 * Math.exp(-Math.pow((p.u - 0.52) * 4.2, 2));
           const x = p.u * w;
           const y = h * 0.5 + p.lane * 5.5 * pinch + Math.sin(p.u * 10 - t * 3.2 + p.lane) * 6 * pinch;
-          ctx.fillStyle = p.u > 0.55 ? "rgba(74,222,128,0.92)" : "rgba(92,225,255,0.92)";
+          ctx.fillStyle =
+            p.u > 0.55
+              ? isDay ? "rgba(5,150,105,0.88)" : "rgba(52,211,153,0.90)"
+              : isDay ? "rgba(17,19,24,0.72)" : "rgba(244,245,248,0.88)";
           ctx.beginPath();
-          ctx.arc(x, y, 2.2 + burst * 1.2, 0, Math.PI * 2);
+          ctx.arc(x, y, 2.1 + burst * 1.1, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1181,7 +1215,7 @@ function renderAccountingZone(domLayer) {
         </div>
         <div style="flex:1">
           <div class="cqw-micro">Поступления сегодня (Безнал / Отсрочка / Предоплата)</div>
-          <div style="font-size:1.36cqw;font-weight:680;margin-top:0.18cqw;color:var(--sys-cyan)">
+          <div style="font-size:1.36cqw;font-weight:680;margin-top:0.18cqw;color:var(--label-primary)">
             ${renderOdometerHtml(`+${fmtMln(accCashRub)}`, { drum: false, id: "accCashOdo" })}
           </div>
           <div class="cqw-micro" style="margin-top:0.2cqw;color:var(--label-secondary)">
@@ -1380,7 +1414,7 @@ function renderExtrusionHallZone(domLayer) {
 
       <div class="wet-well">
         <div class="cqw-micro">Диагностика ИИ по датчикам станка, весам оператора и энергосчётчику</div>
-        <div class="cqw-sub" style="margin-top:0.2cqw;color:#fff">${esc(line.status)}</div>
+        <div class="cqw-sub" style="margin-top:0.2cqw;color:var(--label-primary)">${esc(line.status)}</div>
       </div>
 
       <div style="display:flex;gap:0.45cqw;flex-wrap:wrap">
@@ -1408,7 +1442,7 @@ function renderExtrusionHallZone(domLayer) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45cqw">
         <div class="wet-well">
           <div class="cqw-micro">Выпуск за 24 часа</div>
-          <div class="cqw-title tabular" style="margin-top:0.15cqw;color:var(--sys-cyan)">${fmtTons(prodSum.output_tons)}</div>
+          <div class="cqw-title tabular" style="margin-top:0.15cqw;color:var(--label-primary)">${fmtTons(prodSum.output_tons)}</div>
           <div class="cqw-micro">${fmtPct(prodSum.plan_pct)} к плану</div>
         </div>
         <div class="wet-well">
@@ -1488,7 +1522,7 @@ function renderWeighbridgeZone(domLayer) {
       <div class="wet-well">
         <div class="cqw-micro">Сверка «Факт на тензовесах ↔ Черновик УПД в 1С»</div>
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:0.2cqw">
-          <span class="cqw-title tabular" style="color:var(--sys-cyan)">Перевес +195 кг</span>
+          <span class="cqw-title tabular" style="color:var(--label-primary)">Перевес +195 кг</span>
           <span class="cqw-headline tabular" style="color:var(--sys-green)">+${fmtMln(acc.weight_underbill_rub)}/год</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.38cqw;gap:0.4cqw">
@@ -1527,7 +1561,7 @@ function renderWeighbridgeZone(domLayer) {
 
       <!-- LIVE QR ROLL PASSPORT (matching Filipp's exact production workflow!) -->
       <div class="wet-well" style="display:flex;align-items:center;gap:0.65cqw">
-        <div class="twin-qr-icon-box" style="width:2.5cqw;height:2.5cqw;border-radius:0.5cqw;background:rgba(92,225,255,0.16);display:flex;align-items:center;justify-content:center;color:var(--sys-cyan);flex-shrink:0">
+        <div class="twin-qr-icon-box" style="width:2.5cqw;height:2.5cqw;border-radius:0.5cqw;background:var(--btn-glass-bg);box-shadow:inset 0 0 0 0.5px var(--btn-glass-border);display:flex;align-items:center;justify-content:center;color:var(--label-primary);flex-shrink:0">
           ${glyph("qrRoll")}
         </div>
         <div style="min-width:0">
@@ -1641,11 +1675,11 @@ function renderDirectorOfficeZone(domLayer) {
             ? `
             <div class="cqw-micro" style="color:var(--sys-cyan)">Вопрос: «${esc(lastDirectorAi.q)}»</div>
             <div class="cqw-headline" style="margin-top:0.18cqw">${esc(lastDirectorAi.headline)}</div>
-            <div class="cqw-sub" style="margin-top:0.22cqw;white-space:pre-line;color:#fff">${esc(lastDirectorAi.answer)}</div>
+            <div class="cqw-sub" style="margin-top:0.22cqw;white-space:pre-line;color:var(--label-primary)">${esc(lastDirectorAi.answer)}</div>
           `
             : `
             <div class="cqw-headline" style="color:var(--sys-amber)">Главные точки внимания директора сейчас:</div>
-            <div class="cqw-sub" style="margin-top:0.22cqw;color:#fff">
+            <div class="cqw-sub" style="margin-top:0.22cqw;color:var(--label-primary)">
               1. <b>Цех · Линия №3 (Громов):</b> брак 10,3% (норма 3,4%) + ночной перерасход 0,84 кВт·ч/кг.<br/>
               2. <b>Весовая · СибСнаб-Урал:</b> просрочка 1,24 млн ₽ (34 дн.), перевес +195 кг.<br/>
               3. <b>Офис · Кузнецова И.:</b> 60% несанкционированных скидок ниже прайса гранулы.
@@ -1697,7 +1731,7 @@ function renderDirectorOfficeZone(domLayer) {
       <div class="wet-well">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span class="cqw-micro">Масштаб оборота завода:</span>
-          <span class="cqw-headline tabular" id="dirTurnLbl" style="color:var(--sys-cyan)">${fmtInt(roiTurnoverMln)} млн ₽ / год</span>
+          <span class="cqw-headline tabular" id="dirTurnLbl" style="color:var(--label-primary)">${fmtInt(roiTurnoverMln)} млн ₽ / год</span>
         </div>
         <input
           type="range"
@@ -1706,7 +1740,7 @@ function renderDirectorOfficeZone(domLayer) {
           max="4500"
           step="50"
           value="${roiTurnoverMln}"
-          style="width:100%;margin-top:0.35cqw;accent-color:#5ce1ff;cursor:pointer"
+          style="width:100%;margin-top:0.35cqw;accent-color:var(--cta-bg);cursor:pointer"
         />
       </div>
 
@@ -1817,6 +1851,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function bootTwin() {
+  applyTheme(getTheme(), { persist: false });
   mountAmbientSpatialBackdrop(document.getElementById("ambientStageCanvas"));
   await loadAllData();
   const store = getData();
@@ -1827,6 +1862,12 @@ async function bootTwin() {
   renderTopBar();
   renderBottomCampusDock();
   renderZoneOverlay();
+
+  onThemeChange((nextTh) => {
+    if (stageEngine) stageEngine.setTheme(nextTh);
+    renderTopBar();
+    renderZoneOverlay();
+  });
 }
 
 bootTwin();
