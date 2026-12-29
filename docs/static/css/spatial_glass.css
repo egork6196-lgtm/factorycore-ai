@@ -599,9 +599,11 @@ input:focus-visible {
   background: var(--glass-thick-bg);
   color: var(--ink-1);
   font-family: var(--font-sf);
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  padding: 7px 30px 7px 13px;
+  max-width: 245px;
+  text-overflow: ellipsis;
+  padding: 7px 28px 7px 13px;
   border-radius: 999px;
   cursor: pointer;
   box-shadow: inset 0 1px 0 var(--specular-top), 0 2px 8px rgba(0, 0, 0, 0.08);

@@ -13,8 +13,8 @@ import {
   sendTgDigest,
 } from "./data.js";
 import { fmtMoney, fmtInt, esc } from "./format.js";
-import { renderNodePipeline } from "./node_pipeline.js";
-import { renderNodeCopilot } from "./node_copilot.js";
+import { renderNodePipeline } from "./node_pipeline.js?v=6";
+import { renderNodeCopilot } from "./node_copilot.js?v=6";
 
 const SPATIAL_ROLES = [
   // УЗЕЛ 1: ИИ-Конвейер заявок и оплат

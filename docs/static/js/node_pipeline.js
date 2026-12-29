@@ -24,7 +24,7 @@ import {
   renderOdometerHtml,
   updateOdometer,
   mountOpticalPipeline,
-} from "./visuals.js";
+} from "./visuals.js?v=6";
 
 export function renderNodePipeline(container, ctx) {
   const { session, showToast } = ctx;

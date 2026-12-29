@@ -30,7 +30,7 @@ import {
   renderRadialGaugeSvg,
   mountFluidSankey,
   mountAiWaveform,
-} from "./visuals.js";
+} from "./visuals.js?v=6";
 
 export function renderNodeCopilot(container, ctx) {
   const { session, showToast, openTelegramModal, openEntityLens } = ctx;
